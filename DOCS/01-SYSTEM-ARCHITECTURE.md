@@ -106,3 +106,6 @@ Cloudflare Pages: `npm run build` → `dist/`; `functions/` compiled by Pages au
 
 ## v3.5 additions
 Core: `ai/tools.ts` (tool schemas + 4-protocol native serialisation), `ai/verifyLoop.ts` (honest receipts, bounded loop), `ai/resilientStream.ts` (3.4), `runtime/tsCheck.ts` + lazy `typecheckWorker.ts`/`typecheck.ts` (real TypeScript diagnostics), `runtime/previewAudit.ts` (network/DOM audit host logic). Layering unchanged: `ui → store → core`; the new core files import nothing from `ui/` or `store/`.
+
+## v3.7 Verify-loop data flow (Milestone B)
+`store/chat.ts` (Build turn applied) → `store/autoVerify.ts` → `runVerifyLoop` (core) → **verify**: preview esbuild-wasm result + `typecheckProject` (lazy worker) + `observePreview` over the bridge (`store/previewPorts.ts` is the port; `ui/preview/Preview.tsx` registers `requestAudit`/`requestScreenshot` so `store/*` never imports `ui/*`) → `buildReceipt` → `ChatMessage.receipt` (IndexedDB `chat:<projectId>`) → `ui/chat/VerifyReceiptBadge.tsx`. **fix**: `runToolLoop` → `streamChat({ tools })` → `StreamChunk{tool-call}` → `executeToolCalls` (`toolExecutors.ts`, locks via `applyOp`) → ops + one `AI: verify-loop fixes` checkpoint; whole-turn Undo still restores `checkpointBefore`. CodeMirror diagnostics call the same `typecheckProject` (`ui/code/tsDiagnostics.ts`).

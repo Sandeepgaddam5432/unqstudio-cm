@@ -5,9 +5,10 @@ import { forkFromCheckpoint } from '@/core/vfs/projects'
 import { applyPendingOps, runTurn, summarizeOps, type HistoryItem, type TurnEvent } from '@/core/ai/orchestrator'
 import { estimateCost } from '@/core/ai/tokens'
 import { statusText } from '@/core/ai/resilientStream'
-import { AGENT_TOOLS_PROMPT, agentStepsToBuild, clampAgentSteps, formatErrors, runAgentLoop } from '@/core/ai/agentLoop'
+import { runAutoVerify } from './autoVerify'
+import type { VerifyReceipt } from '@/core/ai/verifyLoop'
 import type { BuildStep } from '@/core/ai/buildSteps'
-import { buildHealPrompt } from '@/core/ai/selfHeal'
+import { clampAgentSteps } from '@/core/ai/agentLoop'
 import { clampHealSteps, pollUntil, selfHealLoop, type HealError } from '@/core/ai/selfHeal'
 import { findModel } from '@/core/ai/providers'
 import type { OpRecord } from '@/core/ai/apply'
@@ -49,6 +50,8 @@ export interface ChatMessage {
   error?: { message: string; hint?: string }
   /** v3.4 live stream status line, e.g. "Writing /src/App.tsx · 148 lines…" / "Stream stalled at line 148 — resuming automatically (1/2)…". */
   liveStatus?: string
+  /** v3.7 honest `✓ Verified` receipt from the auto-verify loop (persisted with the chat in IndexedDB). */
+  receipt?: VerifyReceipt
 }
 
 interface ChatState {
@@ -130,28 +133,20 @@ export const useChat = create<ChatState>((set, get) => {
     if (useSettings.getState().flags.agentLoop !== false) {
       const amax = clampAgentSteps(useSettings.getState().agentMaxSteps)
       set({ heal: { attempt: 0, max: amax, phase: 'waiting', originId } })
-      const live: import('@/core/ai/agentLoop').AgentStep[] = []
       try {
-        const res = await runAgentLoop({
-          verify: async () => { const errors = await waitBuild(); return { ok: errors.length === 0, errors: errors.map((e) => ({ message: e.message, file: e.file, line: e.line })) } },
-          readFile: (path) => vfs.read(path),
-          listFiles: () => vfs.paths().filter((p) => !p.endsWith('/.keep')),
-          search: (q) => vfs.search(q).slice(0, 20).map((h) => ({ path: h.path, line: h.line, text: h.text })),
-          isAborted: () => healAbort,
-          onStep: (s) => { live.splice(0, live.length, ...[...live.filter((x) => x.id !== s.id), s]); set({ agent: { originId, steps: agentStepsToBuild(live) } }) },
-          model: async (p) => {
-            set({ heal: { attempt: p.step, max: p.max, phase: 'healing', originId } })
-            const errs = usePreview.getState()
-            const text = p.observations.length ? `OBSERVATIONS\n${p.observations.join('\n\n')}` : buildHealPrompt([...errs.buildErrors, ...errs.runtimeErrors].map((e) => ({ message: e.message, file: e.file, line: e.line, column: e.column, snippet: e.snippet, source: e.source })), (path) => vfs.read(path), { attempt: p.step, max: p.max })
-            const ok = await get().send({ text: `${AGENT_TOOLS_PROMPT}\n\n${text}`, mode: 'build', auto: true })
-            if (!ok) return { text: '', applied: 0 }
-            const last = [...get().messages].reverse().find((m) => m.role === 'assistant')
-            return { text: (last?.parts ?? []).filter((x) => x.kind === 'text').map((x) => x.text).join(''), applied: last?.ops?.filter((o) => o.status === 'applied').length ?? 0 }
-          },
-        }, { maxSteps: amax, startWithVerify: true })
-        if (res.status === 'green' && res.stepsUsed > 0) toast.success('Build healed', `Green after ${res.stepsUsed} agent step${res.stepsUsed === 1 ? '' : 's'}.`)
-        else if (res.status === 'max-steps') toast.info('Agent stopped at its step limit', `${formatErrors(res.errors).split('\n').length} issue(s) remain — you can undo the turn or send a follow-up.`)
-        logEvent('ai', `agent loop ${res.status} after ${res.stepsUsed} step(s)`)
+        const r = await runAutoVerify({
+          originId, waitBuild, history: () => buildHistory(get().messages), isAborted: () => healAbort,
+          onAgent: (steps) => set({ agent: { originId, steps } }),
+          onHeal: (h) => set({ heal: { ...h, originId } }),
+          onController: (c) => set({ controller: c }),
+        })
+        update(originId, (m) => ({
+          ...(r.loop.receipt ? { receipt: r.loop.receipt } : {}),
+          ...(r.ops.length ? { ops: [...(m.ops ?? []), ...r.ops], checkpointAfter: r.checkpointAfter ?? m.checkpointAfter } : {}),
+        }))
+        if (r.loop.status === 'verified' && r.loop.steps > 0) toast.success('Build healed & verified', `Green after ${r.loop.steps} fix round${r.loop.steps === 1 ? '' : 's'}.`)
+        else if (r.loop.status === 'max-steps' || r.loop.status === 'no-progress') toast.info('Verification stopped', `${r.loop.remaining.length} problem(s) remain — you can undo the turn or send a follow-up.`)
+        logEvent('ai', `verify loop ${r.loop.status} after ${r.loop.steps} step(s) · receipt ${r.loop.receipt?.status ?? 'none'}`)
       } finally { set({ heal: null, agent: null }) }
       return
     }

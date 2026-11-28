@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, CornerDownLeft, Sparkles, X } from 'lucide-react'
 import { Button, Spinner } from '@/ui/primitives'
-import { activeConfig } from '@/store/aiConfig'
+import { utilityConfig } from '@/store/aiConfig'
 import { streamChat } from '@/core/ai/stream'
 import { buildInlineMessages, diffPreview, extractReplacement } from '@/core/ai/inlineEdit'
 import { cn } from '@/lib/cn'
@@ -17,11 +17,12 @@ export function InlineEditWidget({ path, target, onAccept, onClose }: { path: st
   const [error, setError] = useState('')
   const ctl = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
+  const chip = utilityConfig().model.split('/').pop() ?? ''
   useEffect(() => { input.current?.focus(); return () => ctl.current?.abort() }, [])
 
   const run = async () => {
     if (!instruction.trim() || phase === 'streaming') return
-    const cfg = activeConfig()
+    const cfg = utilityConfig() // v3.7 smart routing
     if (!cfg.provider || cfg.error) { setError(cfg.error === 'locked' ? 'Unlock your key vault first.' : 'Connect a model first (Settings → Providers Hub).'); setPhase('error'); return }
     ctl.current = new AbortController()
     setPhase('streaming'); setPartial(''); setError('')
@@ -48,6 +49,7 @@ export function InlineEditWidget({ path, target, onAccept, onClose }: { path: st
         <input ref={input} value={instruction} onChange={(e) => setInstruction(e.target.value)} disabled={phase === 'streaming'} placeholder={`Edit lines ${target.startLine}–${target.endLine}… e.g. add loading skeleton & aria labels`} aria-label="Edit instruction"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint" />
         {phase === 'streaming' ? <Spinner size={13} /> : <Button size="icon-sm" variant="ghost" aria-label="Run edit" onClick={() => void run()} disabled={!instruction.trim()}><CornerDownLeft size={13} /></Button>}
+        {chip && <span data-inline-model className="hidden max-w-[7rem] shrink-0 truncate rounded-full bg-subtle px-1.5 py-0.5 text-[10px] text-faint sm:inline" title={`Running on ${chip}`}>{chip}</span>}
         <Button size="icon-sm" variant="ghost" aria-label="Close inline edit" onClick={onClose}><X size={13} /></Button>
       </div>
       {phase === 'streaming' && <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-subtle p-2 font-mono text-[11px] leading-snug text-muted">{partial || 'Thinking…'}</pre>}

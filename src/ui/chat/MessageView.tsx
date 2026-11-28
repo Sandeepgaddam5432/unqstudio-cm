@@ -13,6 +13,7 @@ import { useSettings } from '@/store/settings'
 import { haptic } from '@/lib/haptics'
 import { BuildActivityCard } from './BuildActivityCard'
 import { VersionCard } from './VersionCard'
+import { VerifyReceiptBadge } from './VerifyReceiptBadge'
 
 function ThinkBlock({ text, done }: { text: string; done?: boolean }) {
   const auto = useChatPrefs((p) => p.autoExpandThink)
@@ -74,7 +75,7 @@ function OpCard({ op, msgId }: { op: OpRecord; msgId: string }) {
 
 
 /** v3.4 partial-salvage card: completed files are already saved; the cut-off file is resumable in one tap. */
-function RecoveryCard({ m }: { m: ChatMessage }) {
+export function RecoveryCard({ m }: { m: ChatMessage }) {
   const { recover, busy } = useChat()
   const ops = m.ops ?? []
   const cut = ops.filter((o) => o.status === 'interrupted' && o.op !== 'delete')
@@ -167,6 +168,7 @@ export function MessageView({ m, isLast }: { m: ChatMessage; isLast: boolean }) 
           {isLast && !busy && <Button size="xs" variant="ghost" onClick={() => retry(m.id)}><RefreshCw size={11} />Retry</Button>}
         </div>
       )}
+      {m.receipt && !m.streaming && <VerifyReceiptBadge receipt={m.receipt} onFix={(r) => void send({ text: `The automatic verification reported problems. Please fix them:\n${r.rows.filter((x) => x.state === 'fail').map((x) => `- ${x.label}: ${x.value}`).join('\n')}\nRe-check the build, TypeScript errors and the preview console.`, mode: 'build' })} />}
       <VersionCard m={m} />
       {m.mode === 'plan' && isLast && showFooter && !m.error && m.text.trim() && (
         <div data-plan-card className="mt-2 rounded-2xl border border-accent/30 bg-accent/5 p-3">

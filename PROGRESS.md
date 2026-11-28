@@ -1,4 +1,4 @@
-# PROGRESS — UnQStudio v3.6.1
+# PROGRESS — UnQStudio v3.7.0
 
 | Milestone | Status |
 |---|---|
@@ -46,3 +46,8 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 ## v3.6.0 — Phase 3/5 core logic
 - [x] leakScanner · hunkDiff · projectBrain · npmSearch · a11yChecks · erd (all unit-tested) · [ ] every UI surface for them (MISSING) · [ ] share function / deploy history / insights (MISSING) · [ ] Phase 4 redesign (MISSING).
 | v3.6.1 100x master roadmap (`DOCS/10`) + doc cleanup | ✅ done (docs only; no capability status changed) |
+
+## v3.7.0 — Milestone B
+- [x] Gates at v3.7.0: verify:docs ✓ · tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · vite build ✓ (index 626.49 kB, typecheckWorker 7,354.62 kB) · Chromium e2e 206/206 ✓
+- [x] RecoveryCard + live status unit tests and Chromium checks (P0 #0 → VERIFIED) · [x] native tools on the wire (4 protocols + XML fallback, unit-tested) · [x] `toolExecutors.ts` (12 tools, unit-tested) · [x] `runToolLoop` + `store/autoVerify.ts` verify loop · [x] lazy `typecheckWorker` chunk proven in `dist/` · [x] CodeMirror squiggles + Diagnostics bar (#16 VERIFIED in Chromium) · [x] `✓ Verified` receipt badge (unit + Chromium) · [x] smart model routing (unit-tested)
+- [ ] Auto-verify loop observed against a live LLM (no API key in CI) · [ ] `ask_user` / `update_rules` UI (Milestone C `v3.8.0`) · [ ] automatic vision judgement for the Visual receipt row

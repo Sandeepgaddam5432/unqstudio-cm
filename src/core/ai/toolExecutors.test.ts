@@ -1,0 +1,168 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest'
+import { MemoryAdapter } from '@/core/vfs/memoryAdapter'
+import { createProject } from '@/core/vfs/projects'
+import { VirtualFileSystem } from '@/core/vfs/vfs'
+import { executeToolCall, executeToolCalls, safeRegex, type ToolExecDeps } from './toolExecutors'
+import { observePreview, type PreviewObservation } from '@/core/runtime/previewAudit'
+import type { ToolCall } from './tools'
+
+const FILES: Record<string, string> = {
+  '/src/components/CartButton.tsx': 'export interface CartButtonProps { label: string }\nexport function CartButton({ label }: CartButtonProps) { return <button>{label}</button> }\n',
+  '/src/components/index.ts': "export * from './CartButton'\n",
+  '/src/pages/Checkout.tsx': "import { CartButton } from '../components/CartButton'\nexport default function Checkout() { return <CartButton label=\"Pay\" /> }\n",
+  '/src/App.tsx': "import Checkout from './pages/Checkout'\nexport default function App() { return <Checkout /> }\nconst todo = 1 // TODO fix\n",
+  '/src/hooks/useCart.ts': 'export function useCart() { return [] }\n',
+}
+async function setup(extra: Partial<ToolExecDeps> = {}) {
+  const adapter = new MemoryAdapter()
+  const meta = await createProject(adapter, { name: 'T', files: FILES })
+  const vfs = await VirtualFileSystem.open(adapter, meta.id)
+  return { vfs, deps: { vfs, ...extra } as ToolExecDeps }
+}
+const call = (name: string, args: Record<string, unknown> = {}, id = name): ToolCall => ({ id, name, args })
+
+describe('read-only executors', () => {
+  it('list_files shows lines, sizes and [LOCKED] tags', async () => {
+    const { vfs, deps } = await setup(); await vfs.lock('/src/App.tsx')
+    const r = await executeToolCall(call('list_files'), deps)
+    expect(r.content).toMatch(/\/src\/App\.tsx {2}\(3 lines, [\d.]+ (B|KB)\) \[LOCKED\]/)
+    expect(r.content).toContain('/src/hooks/useCart.ts')
+    expect(r.content).not.toMatch(/useCart\.ts.*LOCKED/)
+  })
+  it('read_file slices with line numbers, clamps ranges, reports missing files with suggestions', async () => {
+    const { deps } = await setup()
+    const r = await executeToolCall(call('read_file', { path: '/src/App.tsx', startLine: 2, endLine: 99 }), deps)
+    expect(r.content).toContain('(lines 2-3 of 3)')
+    expect(r.content).toMatch(/2\| export default function App/)
+    expect(r.content).not.toMatch(/1\| import/)
+    const clamp = await executeToolCall(call('read_file', { path: '/src/App.tsx', startLine: -5, endLine: 1 }), deps)
+    expect(clamp.content).toContain('(lines 1-1 of 3)')
+    const missing = await executeToolCall(call('read_file', { path: '/src/Chekout.tsx' }), deps)
+    expect(missing.ok).toBe(false); expect(missing.content).toContain('FILE NOT FOUND')
+    const near = await executeToolCall(call('read_file', { path: '/nope/Checkout.tsx' }), deps)
+    expect(near.content).toContain('/src/pages/Checkout.tsx')
+  })
+  it('grep_search returns path:line:snippet, honours glob/case, caps matches, falls back on invalid regex', async () => {
+    const { deps } = await setup()
+    expect((await executeToolCall(call('grep_search', { pattern: 'Todo' }), deps)).content).toContain('/src/App.tsx:3:')
+    expect((await executeToolCall(call('grep_search', { pattern: 'Todo', caseSensitive: true }), deps)).content).toBe('(no matches)')
+    expect((await executeToolCall(call('grep_search', { pattern: 'export', glob: '/src/hooks/**' }), deps)).content.split('\n')).toEqual(['/src/hooks/useCart.ts:1:export function useCart() { return [] }'])
+    expect(safeRegex('foo(').test('a foo( b')).toBe(true) // invalid regex → literal
+    expect((await executeToolCall(call('grep_search', { pattern: 'foo(' }), deps)).ok).toBe(true)
+    const big = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`/src/big${i}.ts`, 'needle\n'.repeat(20)]))
+    const b = await setup(); await b.vfs.writeMany(big)
+    const r = await executeToolCall(call('grep_search', { pattern: 'needle' }), b.deps)
+    expect(r.content.split('\n').filter((l) => l.includes(':needle')).length).toBe(60); expect(r.content).toContain('more match')
+  })
+  it('find_symbols uses repoMap + projectBrain: exports, props, re-exports and reverse importers', async () => {
+    const { deps } = await setup()
+    const r = await executeToolCall(call('find_symbols', { query: 'cartbutton' }), deps)
+    expect(r.content).toContain('CartButton (component) — /src/components/CartButton.tsx')
+    expect(r.content).toContain('props: CartButtonProps')
+    expect(r.content).toContain('re-exported by: /src/components/index.ts')
+    expect(r.content).toMatch(/usedBy: .*\/src\/pages\/Checkout\.tsx/)
+    expect((await executeToolCall(call('find_symbols', { query: 'use', kind: 'hook' }), deps)).content).toContain('useCart (hook)')
+    expect((await executeToolCall(call('find_symbols', { query: 'cartbutton', kind: 'hook' }), deps)).content).toContain('no exported symbol')
+  })
+})
+
+describe('mutating executors enforce locks via applyOp', () => {
+  it('create/update/patch/delete apply; locked files are skipped-locked and never written', async () => {
+    const { vfs, deps } = await setup()
+    expect((await executeToolCall(call('create_file', { path: '/src/new.ts', content: 'export const n = 1\n' }), deps)).edit).toBe('applied')
+    expect(vfs.read('/src/new.ts')).toBe('export const n = 1\n')
+    expect((await executeToolCall(call('update_file', { path: '/src/nope.ts', content: 'x' }), deps)).edit).toBe('failed')
+    expect((await executeToolCall(call('patch_file', { path: '/src/new.ts', patch: '<<<<<<< SEARCH\nn = 1\n=======\nn = 2\n>>>>>>> REPLACE' }), deps)).edit).toBe('applied')
+    expect(vfs.read('/src/new.ts')).toContain('n = 2')
+    await vfs.lock('/src/App.tsx')
+    const locked = await executeToolCall(call('update_file', { path: '/src/App.tsx', content: 'hacked' }), deps)
+    expect(locked.edit).toBe('skipped-locked'); expect(locked.ok).toBe(false); expect(locked.content).toContain('LOCKED')
+    expect(vfs.read('/src/App.tsx')).toContain('Checkout')
+    expect((await executeToolCall(call('delete_file', { path: '/src/App.tsx' }), deps)).edit).toBe('skipped-locked')
+    expect((await executeToolCall(call('delete_file', { path: '/src/new.ts' }), deps)).edit).toBe('applied')
+    expect(vfs.has('/src/new.ts')).toBe(false)
+  })
+  it('validates arguments before running anything', async () => {
+    const { vfs, deps } = await setup()
+    const r = await executeToolCall(call('create_file', { path: '/x.ts' }), deps)
+    expect(r.ok).toBe(false); expect(r.content).toContain('missing required argument "content"'); expect(vfs.has('/x.ts')).toBe(false)
+    expect((await executeToolCall(call('bogus'), deps)).content).toContain('Unknown tool')
+  })
+})
+
+describe('verify_project / inspect_preview / ask_user / update_rules', () => {
+  const diag = { file: '/src/App.tsx', line: 3, col: 7, code: 2322, message: "Type 'string' is not assignable to type 'number'.", severity: 'error' as const }
+  it('verify_project reports build + TypeScript diagnostics from the injected real ports', async () => {
+    const { deps } = await setup({ build: async () => ({ ok: true, ms: 120, errors: [] }), typecheck: async () => ({ ok: false, diagnostics: [diag], ms: 900 }) })
+    const r = await executeToolCall(call('verify_project'), deps)
+    expect(r.ok).toBe(false)
+    expect(r.content).toContain('Build: OK (120ms)'); expect(r.content).toContain('/src/App.tsx:3:7 TS2322 error')
+    expect(r.verify?.ts?.diagnostics).toHaveLength(1)
+    const clean = await setup({ build: async () => ({ ok: true, ms: 1, errors: [] }), typecheck: async () => ({ ok: true, diagnostics: [], ms: 1 }) })
+    expect((await executeToolCall(call('verify_project'), clean.deps)).ok).toBe(true)
+    const skipTs = await executeToolCall(call('verify_project', { typecheck: false }), clean.deps)
+    expect(skipTs.content).toContain('TypeScript: skipped')
+    const failBuild = await setup({ build: async () => ({ ok: false, ms: 5, errors: [{ message: 'Unexpected }', file: '/src/App.tsx', line: 2 }] }) })
+    expect((await executeToolCall(call('verify_project'), failBuild.deps)).content).toContain('Build FAILED (1 error)')
+  })
+  const obs = (over: Partial<PreviewObservation> = {}): PreviewObservation => ({ consoleErrors: [], network: [], failedNetwork: [], findings: [], observedMs: 50, earlyExit: false, ...over })
+  it('inspect_preview attaches a screenshot only for vision models with visualVerify on; otherwise records skipped / unsupported', async () => {
+    const shot = vi.fn(async () => 'data:image/png;base64,AAA')
+    const mk = (vision: boolean, visualVerify: boolean) => setup({ preview: { observe: async () => obs(), screenshot: shot, vision, visualVerify } })
+    const a = await executeToolCall(call('inspect_preview'), (await mk(true, true)).deps)
+    expect(a.image).toBe('data:image/png;base64,AAA'); expect(a.screenshot).toBe('attached'); expect(a.content).toContain('Screenshot attached')
+    const b = await executeToolCall(call('inspect_preview'), (await mk(false, true)).deps)
+    expect(b.image).toBeUndefined(); expect(b.screenshot).toBe('unsupported'); expect(b.content).toContain('no vision')
+    const c = await executeToolCall(call('inspect_preview'), (await mk(true, false)).deps)
+    expect(c.screenshot).toBe('skipped'); expect(shot).toHaveBeenCalledTimes(1)
+    const bad = await setup({ preview: { observe: async () => obs({ consoleErrors: ['boom'] }), vision: false, visualVerify: true } })
+    expect((await executeToolCall(call('inspect_preview'), bad.deps)).ok).toBe(false)
+    expect((await executeToolCall(call('inspect_preview'), (await setup()).deps)).content).toContain('no live preview')
+  })
+  it('ask_user / update_rules return an honest note without hooks and call hooks when present', async () => {
+    const { deps } = await setup()
+    const a = await executeToolCall(call('ask_user', { question: 'Which colour?' }), deps)
+    expect(a.ok).toBe(false); expect(a.content).toContain('NOT asked')
+    expect((await executeToolCall(call('update_rules', { rule: 'Use pnpm' }), deps)).content).toContain('NOT saved')
+    const hooked = await setup({ onAskUser: async (q) => q.options?.[0] ?? '', onUpdateRules: async (r) => `Saved to ${r.section}` })
+    expect((await executeToolCall(call('ask_user', { question: 'Q?', options: ['red', 'blue'] }), hooked.deps)).content).toBe('User answered: red')
+    expect((await executeToolCall(call('update_rules', { rule: 'r', section: 'Stack' }), hooked.deps)).content).toBe('Saved to Stack')
+  })
+})
+
+describe('executeToolCalls batching', () => {
+  it('runs read-only calls concurrently (Promise.all), then mutations sequentially, returning results in call order', async () => {
+    const log: string[] = []
+    const { deps } = await setup({
+      applyOp: async (_v, op, path) => { log.push(`start:${op}:${path}`); await new Promise((r) => setTimeout(r, 5)); log.push(`end:${op}:${path}`); return { status: 'applied', added: 1, removed: 0 } },
+      build: async () => { log.push('build:start'); await new Promise((r) => setTimeout(r, 20)); log.push('build:end'); return { ok: true, ms: 1, errors: [] } },
+      typecheck: async () => { log.push('ts:start'); await new Promise((r) => setTimeout(r, 20)); log.push('ts:end'); return { ok: true, diagnostics: [], ms: 1 } },
+    })
+    const calls = [call('create_file', { path: '/a.ts', content: 'a' }, '1'), call('verify_project', {}, '2'), call('create_file', { path: '/b.ts', content: 'b' }, '3'), call('read_file', { path: '/src/App.tsx' }, '4')]
+    const out = await executeToolCalls(calls, deps)
+    expect(out.map((r) => r.call.id)).toEqual(['1', '2', '3', '4'])
+    expect(log.indexOf('build:end')).toBeLessThan(log.indexOf('start:create:/a.ts')) // reads finish before mutations start
+    expect(log.indexOf('end:create:/a.ts')).toBeLessThan(log.indexOf('start:create:/b.ts')) // mutations never overlap
+  })
+  it('parallel read-only batch overlaps in time', async () => {
+    let active = 0, peak = 0
+    const slow = async () => { active++; peak = Math.max(peak, active); await new Promise((r) => setTimeout(r, 10)); active--; return { ok: true, ms: 1, errors: [] } }
+    const { deps } = await setup({ build: slow, typecheck: async () => { await slow(); return { ok: true, diagnostics: [], ms: 1 } } })
+    await executeToolCalls([call('verify_project', {}, 'a'), call('verify_project', {}, 'b')], deps)
+    expect(peak).toBeGreaterThanOrEqual(2)
+  })
+  it('aborted runs refuse to execute', async () => {
+    const { vfs, deps } = await setup({ isAborted: () => true })
+    const [r] = await executeToolCalls([call('create_file', { path: '/z.ts', content: 'z' })], deps)
+    expect(r!.content).toContain('Aborted'); expect(vfs.has('/z.ts')).toBe(false)
+  })
+})
+
+describe('observePreview fast settle', () => {
+  it('returns after settleMs on a clean render instead of waiting the full window', async () => {
+    let t = 0
+    const o = await observePreview({ getConsoleErrors: () => [], getNetwork: () => [], runAudit: async () => null, observeMs: 4000, settleMs: 1200, pollMs: 100, now: () => t, sleep: async (ms) => { t += ms } })
+    expect(o.observedMs).toBeGreaterThanOrEqual(1200); expect(o.observedMs).toBeLessThan(1500); expect(o.earlyExit).toBe(false)
+  })
+})

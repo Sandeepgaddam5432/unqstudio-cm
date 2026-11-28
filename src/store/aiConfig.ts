@@ -93,6 +93,19 @@ export function configFor(providerId: string, model?: string): ActiveConfig {
 }
 export const activeConfig = (): ActiveConfig => configFor(useSettings.getState().activeProvider)
 
+/**
+ * v3.7 smart routing: the configured Fast / Utility model (prompt enhancer, inline ⌘K edit) when it is set, its provider is
+ * enabled and a key (or a local endpoint) is available — otherwise gracefully the active flagship model.
+ */
+export function utilityConfig(): ActiveConfig {
+  const st = useSettings.getState()
+  if (st.fastProvider && st.fastModel) {
+    const c = configFor(st.fastProvider, st.fastModel)
+    if (c.provider && !c.error && isProviderEnabled(c.provider)) return c
+  }
+  return activeConfig()
+}
+
 setModelLookup((pid, mid) => {
   const p = resolveProvider(pid)
   const m = p && modelsForProvider(p).find((x) => x.id === mid)

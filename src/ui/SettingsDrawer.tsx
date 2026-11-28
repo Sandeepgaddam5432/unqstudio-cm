@@ -11,6 +11,17 @@ import { PromptsTab } from '@/ui/settings/PromptsTab'
 import { DataTab } from '@/ui/settings/DataTab'
 import { DebugTab } from '@/ui/settings/DebugTab'
 import { FeaturesTab } from '@/ui/settings/FeaturesTab'
+import { allProviders, isProviderEnabled, modelsForProvider, providerHasKey } from '@/store/aiConfig'
+
+const SAME = '__same__'
+/** v3.7 smart routing picker: provider-grouped models of every enabled+connected provider (no raw <select>). */
+function FastModelPicker() {
+  const s = useSettings()
+  const options = [{ value: SAME, label: 'Same as active model', hint: 'Prompt enhancer and inline ⌘K use your active model' }]
+  for (const p of allProviders().filter((x) => isProviderEnabled(x) && (providerHasKey(x) || x.noKey))) for (const m of modelsForProvider(p).slice(0, 80)) options.push({ value: `${p.id}::${m.id}`, label: m.name || m.id, hint: m.id, group: p.name } as (typeof options)[number])
+  const value = s.fastProvider && s.fastModel ? `${s.fastProvider}::${s.fastModel}` : SAME
+  return <SelectSheet value={value} aria-label="Fast / Utility model" title="Fast / Utility model" width={260} options={options} onChange={(v) => { if (v === SAME) s.set({ fastProvider: '', fastModel: '' }); else { const i = v.indexOf('::'); s.set({ fastProvider: v.slice(0, i), fastModel: v.slice(i + 2) }) } }} />
+}
 
 function ChatAndEditor() {
   const { mode, setMode } = useApp()
@@ -37,6 +48,18 @@ function ChatAndEditor() {
           <div className="flex items-center justify-between rounded-xl border border-line p-3">
             <div><p className="text-sm font-medium">Max heal attempts</p><p className="text-xs text-muted">Automatic follow-up turns per request.</p></div>
             <Segmented value={String(Math.min(3, Math.max(1, s.maxAutoHealSteps ?? 3)))} onChange={(v) => s.set({ maxAutoHealSteps: Number(v) })} items={[{ id: '1', label: '1' }, { id: '2', label: '2' }, { id: '3', label: '3' }]} />
+          </div>
+        </div>
+      </Section>
+      <Section title="Smart model routing" description="Cheap, quick tasks (prompt enhancer, inline ⌘K edit) can run on a fast model while builds use your flagship model. If the fast model has no key it falls back to the active model.">
+        <div className="space-y-2" data-fast-model>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+            <div className="min-w-0"><p className="text-sm font-medium">Fast / Utility model</p><p className="text-xs text-muted">Default: same as the active model.</p></div>
+            <FastModelPicker />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+            <div><p className="text-sm font-medium">Visual verify (vision models)</p><p className="text-xs text-muted">Let inspect_preview attach a preview screenshot when the active model supports images; otherwise the receipt records Visual as skipped.</p></div>
+            <Switch checked={s.flags.visualVerify !== false} onChange={(v) => s.setFlag('visualVerify', v)} label="Visual verify" />
           </div>
         </div>
       </Section>

@@ -1,6 +1,6 @@
 # HANDOFF
 
-**State:** v3.6.1 — `DOCS/10-100X-MASTER-ROADMAP.md` added (41 capabilities, frontier specs, audited status: 5 VERIFIED · 22 PARTIAL · 10 MISSING · 4 TRACK-B); v3.6.0 core logic still UI-unwired.
+**State:** v3.7.0 — Milestone B wired end-to-end: native tool calling on all 4 wires + XML fallback, real tool executors, auto-verify loop with honest `✓ Verified` receipt, TypeScript worker → CodeMirror squiggles, preview vision snapshot, fast-model routing, RecoveryCard tests. Roadmap tally: 6 VERIFIED · 22 PARTIAL · 9 MISSING · 4 TRACK-B (`DOCS/10` §6). Next: Milestone C (`v3.8.0`) — `ask_user` card, `/.unq/rules.md`, Project Brain in context.
 **Run everything:** `npm run verify:docs && npx tsc --noEmit && npm run lint && npm test && npm run build && npm run e2e`.
 **E2E environment:** needs `npx playwright install chromium` and the system libs (libnss3, libnspr4, libatk1.0-0, libatk-bridge2.0-0, libgbm1, libxkbcommon0, libasound2, libxi6, …). Without root, unpack the `.deb`s into a folder and export `LD_LIBRARY_PATH`.
 **Optional deployment config:** `VITE_SITE_URL` (custom domain; default https://unqstudio-cm.pages.dev), `VITE_GOOGLE_CLIENT_ID`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (see `DOCS/05-AUTH-SEO-DEPLOY.md`).

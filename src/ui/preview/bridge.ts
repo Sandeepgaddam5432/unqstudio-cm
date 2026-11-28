@@ -23,3 +23,19 @@ export function requestAudit(timeoutMs = 5000): Promise<DomAuditReport | null> {
     postToPreview(f, { type: 'audit:run', id })
   })
 }
+
+/* ── v3.7 vision snapshot (screenshot → dataUrl) ─────────────────────────────────────────────────────────────── */
+const shotWaiters = new Map<string, (dataUrl: string | null) => void>()
+/** Called by Preview.tsx for every `screenshot` bridge reply (resolves `null` when the page could not be rasterised). */
+export const resolveScreenshot = (id: string, dataUrl: string | null) => { shotWaiters.get(id)?.(dataUrl); shotWaiters.delete(id) }
+/** Ask the live preview for a PNG snapshot. Resolves `null` when no preview is mounted, rasterising is unsupported or `timeoutMs` elapses. */
+export function requestScreenshot(timeoutMs = 6000): Promise<string | null> {
+  const f = frame
+  if (!f?.contentWindow) return Promise.resolve(null)
+  const id = 'vs_' + Math.random().toString(36).slice(2)
+  return new Promise((resolve) => {
+    const t = setTimeout(() => { shotWaiters.delete(id); resolve(null) }, timeoutMs)
+    shotWaiters.set(id, (r) => { clearTimeout(t); resolve(r) })
+    postToPreview(f, { type: 'screenshot', id })
+  })
+}

@@ -1,5 +1,8 @@
 import { parseArtifacts } from './parser'
 import type { BuildStep } from './buildSteps'
+import { assistantToolCallMessage, imageMessage, parseXmlToolCalls, toolResultMessage, type ToolCall as NativeCall, type ToolSpec, type WireKind } from './tools'
+import type { StreamChunk, LLMMessage } from './types'
+import type { ToolResult } from './toolExecutors'
 
 /**
  * Bounded multi-step agent loop (v3.0). Pure orchestration over injected tools so it runs against the real VFS and
@@ -11,6 +14,7 @@ import type { BuildStep } from './buildSteps'
  *   <read_file path="/src/App.tsx" />   <list_files />   <search_project query="useState" />   <verify_build />
  */
 export type AgentTool = 'read_file' | 'list_files' | 'search_project' | 'verify_build' | 'create_file' | 'update_file' | 'patch_file' | 'delete_file'
+  | 'grep_search' | 'find_symbols' | 'verify_project' | 'inspect_preview' | 'ask_user' | 'update_rules'
 export interface ToolCall { tool: 'read_file' | 'list_files' | 'search_project' | 'verify_build'; path?: string; query?: string }
 export interface AgentError { message: string; file?: string; line?: number }
 export type EditStatus = 'applied' | 'skipped-locked' | 'failed'
@@ -138,4 +142,78 @@ export async function runAgentLoop(deps: AgentDeps, opts: AgentOptions): Promise
 /** Convert loop steps to BuildActivityCard rows. */
 export function agentStepsToBuild(steps: AgentStep[]): BuildStep[] {
   return steps.filter((s) => s.tool !== 'model').map((s) => ({ id: s.id, label: s.label, state: s.state === 'active' ? 'active' : s.state === 'error' ? 'error' : 'done', path: s.tool.endsWith('_file') && s.state === 'done' ? s.path : undefined }))
+}
+
+/* ── v3.7 native tool loop ───────────────────────────────────────────────────────────────────────────────────────
+ * ReAct-style loop over REAL provider tool calls (`streamChat({ tools })` → `StreamChunk{type:'tool-call'}`), executed by
+ * `toolExecutors.executeToolCalls`. When an endpoint rejects tool schemas, `streamChat` falls back to the XML protocol and the
+ * loop continues in text mode (assistant text + a user message carrying the results). Bounded, abortable, lock-aware. */
+export const NATIVE_TOOLS_SYSTEM = `You are in an autonomous verify-and-fix session. Automatic verification found the problems listed in the user message. Use the provided tools: read_file / grep_search / find_symbols to understand the code, patch_file / update_file / create_file / delete_file to fix it (locked files cannot be modified), and verify_project to confirm the build and TypeScript are green. Do NOT emit <create_file>-style artifact tags in this session — edit ONLY through tool calls. When everything is green, reply with a one-sentence summary and no tool calls.`
+
+export interface ToolLoopDeps {
+  kind: WireKind
+  tools: ToolSpec[]
+  /** One provider request. `extra` = text-mode history (XML fallback); `rawMessages` = wire-native tool messages. */
+  stream: (a: { tools?: ToolSpec[]; xml: boolean; rawMessages: Record<string, unknown>[]; extra: LLMMessage[] }) => AsyncIterable<StreamChunk>
+  exec: (calls: NativeCall[]) => Promise<ToolResult[]>
+  isAborted?: () => boolean
+  onStep?: (s: AgentStep) => void
+}
+export interface ToolLoopResult { status: 'answered' | 'max-steps' | 'aborted'; stepsUsed: number; applied: number; skippedLocked: string[]; text: string; results: ToolResult[]; steps: AgentStep[]; mode: 'native' | 'xml' }
+
+/** Anthropic/Gemini require every result of one assistant turn in ONE user message — merge consecutive tool-result messages. */
+export function mergeToolResults(kind: WireKind, msgs: Record<string, unknown>[]): Record<string, unknown>[] {
+  if (kind !== 'anthropic' && kind !== 'gemini') return msgs
+  const key = kind === 'anthropic' ? 'content' : 'parts'
+  return [{ role: 'user', [key]: msgs.flatMap((m) => (m[key] as unknown[]) ?? []) }]
+}
+
+export async function runToolLoop(deps: ToolLoopDeps, opts: { maxSteps: number }): Promise<ToolLoopResult> {
+  const max = clampAgentSteps(opts.maxSteps)
+  const steps: AgentStep[] = []
+  const results: ToolResult[] = []
+  const skippedLocked: string[] = []
+  const raw: Record<string, unknown>[] = []
+  const extra: LLMMessage[] = []
+  let mode: 'native' | 'xml' = 'native', applied = 0, seq = 0, text = ''
+  const emit = (s: Omit<AgentStep, 'id'>): AgentStep => { const st = { ...s, id: `tl${++seq}` }; steps.push(st); deps.onStep?.(st); return st }
+  const settle = (s: AgentStep, patch: Partial<AgentStep>) => { const done = { ...s, ...patch }; steps[steps.indexOf(s)] = done; deps.onStep?.(done); return done }
+  const aborted = () => !!deps.isAborted?.()
+  const finish = (status: ToolLoopResult['status'], used: number): ToolLoopResult => ({ status, stepsUsed: used, applied, skippedLocked, text, results, steps, mode })
+
+  for (let step = 1; step <= max; step++) {
+    if (aborted()) return finish('aborted', step - 1)
+    const pending = emit({ tool: 'model', label: `Agent step ${step}/${max}`, state: 'active' })
+    let t = ''
+    let calls: NativeCall[] = []
+    for await (const c of deps.stream({ tools: mode === 'native' ? deps.tools : undefined, xml: mode === 'xml', rawMessages: raw, extra })) {
+      if (c.type === 'text') t += c.text
+      else if (c.type === 'tool-call') calls.push(c.call)
+      else if (c.type === 'tool-fallback') mode = 'xml'
+      if (aborted()) break
+    }
+    if (mode === 'xml' && !calls.length) calls = parseXmlToolCalls(t)
+    settle(pending, { state: 'done' })
+    text = t.replace(/<tool\s+name\s*=\s*["'][a-z_]+["']\s*>[\s\S]*?<\/tool>/g, '').trim() || text
+    if (aborted()) return finish('aborted', step)
+    if (!calls.length) return finish('answered', step)
+
+    const rows = calls.map((c) => emit({ tool: c.name as AgentTool, label: `${c.name.replace(/_/g, ' ')}…`, state: 'active', path: typeof c.args.path === 'string' ? c.args.path : undefined }))
+    const out = await deps.exec(calls)
+    out.forEach((r, i) => {
+      settle(rows[i]!, { label: r.label, state: r.ok ? 'done' : 'error', path: r.path ?? rows[i]!.path })
+      results.push(r)
+      if (r.edit === 'applied') applied++
+      if (r.edit === 'skipped-locked' && r.path) skippedLocked.push(r.path)
+    })
+    if (mode === 'native') {
+      raw.push(assistantToolCallMessage(deps.kind, calls, t))
+      raw.push(...mergeToolResults(deps.kind, out.map((r) => toolResultMessage(deps.kind, r.call, r.content))))
+      for (const r of out) if (r.image) raw.push(imageMessage(deps.kind, 'Screenshot of the live preview (check alignment, spacing, contrast, broken layouts).', r.image))
+    } else {
+      extra.push({ role: 'assistant', content: t || '(tool calls)' }, { role: 'user', content: `TOOL RESULTS\n${out.map((r) => `[${r.call.name}] ${r.content}`).join('\n\n')}` })
+    }
+    if (aborted()) return finish('aborted', step)
+  }
+  return finish('max-steps', max)
 }

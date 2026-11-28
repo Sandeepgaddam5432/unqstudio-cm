@@ -3,8 +3,8 @@
  * (openai · anthropic · gemini · ollama), parsed back from native streams/responses, with a universal XML fallback for
  * endpoints/models that reject tool schemas. Pure data + (de)serialisation — execution lives in the store/agent loop.
  *
- * Status: schemas, serialisation, stream accumulation, fallback and parallel-batching are implemented + unit-tested.
- * NOT yet wired into `streamChat` (it still streams text only) — see DOCS/08 (PARTIAL).
+ * v3.7: wired into `streamChat` (all four wire protocols, `StreamRequest.tools` → `StreamChunk{type:'tool-call'}`) with an automatic
+ * XML fallback; executed by `toolExecutors.ts`. Unit-tested with scripted wire fixtures (no live provider calls).
  */
 export type WireKind = 'openai' | 'anthropic' | 'gemini' | 'ollama'
 export type ToolName =
@@ -170,4 +170,22 @@ export function validateToolArgs(call: ToolCall): string | null {
     if (t === 'array' && !Array.isArray(v)) return `${call.name}: "${k}" must be an array`
   }
   return null
+}
+
+/** System prompt describing the XML tool protocol (used when an endpoint rejects native tool schemas). */
+export function xmlToolsPrompt(specs: ToolSpec[]): string {
+  const lines = specs.map((t) => `- ${t.name}(${Object.entries(t.parameters.properties).map(([k]) => k).join(', ')}): ${t.description}`)
+  return `You can call project tools. To call one, emit exactly <tool name="TOOL_NAME">{"arg":"value"}</tool> (JSON arguments). You may emit several read-only calls at once; results arrive in the next message.\nTools:\n${lines.join('\n')}`
+}
+
+/** Wire message carrying a screenshot (vision models) back into a tool loop. */
+export function imageMessage(kind: WireKind, text: string, dataUrl: string): Record<string, unknown> {
+  const m = /^data:([^;]+);base64,(.*)$/.exec(dataUrl)
+  const mime = m?.[1] ?? 'image/png', data = m?.[2] ?? ''
+  switch (kind) {
+    case 'openai': return { role: 'user', content: [{ type: 'text', text }, { type: 'image_url', image_url: { url: dataUrl } }] }
+    case 'anthropic': return { role: 'user', content: [{ type: 'text', text }, { type: 'image', source: { type: 'base64', media_type: mime, data } }] }
+    case 'gemini': return { role: 'user', parts: [{ text }, { inlineData: { mimeType: mime, data } }] }
+    case 'ollama': return { role: 'user', content: text, images: [data] }
+  }
 }

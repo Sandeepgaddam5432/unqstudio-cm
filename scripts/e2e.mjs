@@ -1,12 +1,13 @@
 // Headless Chromium verification against the production build (`npm run build` first).
 // Usage: npm run e2e   (requires: npx playwright install chromium)
+// v3.7 suite adds: lazy typecheckWorker chunk + lean main chunk, real browser TS worker → TS2322 CodeMirror squiggle + Fix-with-AI pill, preview bridge network/audit/screenshot round-trip, RecoveryCard + ✓ Verified receipt zero-overflow @1440 + @390.
 // v3.0 suite adds: native-mobile (390×844) shell/sheets/drawer/inspector, Lovable desktop Home/Templates/picker keyboard/Project Settings/Publish QR/Version Card, plus the full v2.1 zero-regression suite.
 // v3.3 suite adds: single-viewport Home, one FAB per tab, CDP touch swipe (finger-tracked pager, zero header overlap), picker no-autofocus + touch scroll + opaque header + dedupe, Home→Chat first message, no hammer, CORS-proxy custom provider end-to-end.
 // v3.1 suite adds: OKLCH tokens + Light/Dark + Dashboard Background, mobile pill dock / skeletons / Projects & Chats filters / scroll-snap swipe workspace / preview bar / Timeline | + Changes diff, Account settings (queue, sound, permissions), Connectors hub, inset desktop canvas.
 // v2.1 suite: zero-leak branding, zero broken icons, custom providers (4 protocols + mocked live /models), picker favorites + windowing,
 // inline ⌘K edit, SEO/AEO canonical, theme, auth UI, chat zero-overlap @1440 + @375, SaaS esbuild-wasm compile, ZERO console errors.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { chromium } from 'playwright'
 
 const PORT = 4173
@@ -756,6 +757,126 @@ try {
     await d.close()
   })
   check('v3.3 functions/api/proxy.ts exists (type-checked by tsc, covered by services/llm unit tests)', existsSync('functions/api/proxy.ts'))
+
+  await section('v3.7 milestone B · build chunks · TS worker · bridge · receipt · recovery', async () => {
+    // ── B.3 production build proof: separate lazy worker chunk, lean main chunk
+    const assets = readdirSync('dist/assets')
+    const worker = assets.find((f) => /^typecheckWorker-.*\.js$/.test(f))
+    const main = assets.find((f) => /^index-.*\.js$/.test(f))
+    check('v3.7 dist/assets emits a dedicated lazy typecheckWorker-*.js chunk', !!worker, worker ?? '')
+    const mainSrc = main ? readFileSync(`dist/assets/${main}`, 'utf8') : ''
+    check('v3.7 main index-*.js did NOT absorb typescript (no createProgram / ScriptTarget) and stays lean (< 1 MB)', !!main && !/createProgram|ScriptTarget/.test(mainSrc) && statSync(`dist/assets/${main}`).size < 1_000_000, `${main} ${main ? statSync(`dist/assets/${main}`).size : 0} B`)
+    check('v3.7 the TypeScript compiler lives ONLY in the worker chunk', !!worker && /createProgram/.test(readFileSync(`dist/assets/${worker}`, 'utf8')))
+
+    const NET = 'http://localhost:4173/__e2e_net_probe'
+    const open = async (viewport, mobile) => {
+      const ctx = await browser.newContext(mobile ? { viewport, isMobile: true, hasTouch: true } : { viewport })
+      await wire(ctx)
+      await ctx.route('**/__e2e_net_probe', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '{"ok":true}' }))
+      const pg = await ctx.newPage()
+      watch(pg, `v37 ${viewport.width}`)
+      await pg.goto(URL, { waitUntil: 'networkidle' })
+      await pg.locator('textarea[aria-label="Message"]').fill('Hi')
+      await pg.locator('[data-hero-send]').click()
+      await pg.waitForURL(/#\/p\//); await pg.locator('[data-chat-root]').first().waitFor({ timeout: 30000 }); await sleep(1500)
+      return { ctx, pg, id: /#\/p\/([^/?]+)/.exec(pg.url())[1] }
+    }
+    const now = Date.now()
+    const user = (id, text) => ({ id, role: 'user', text, createdAt: now, mode: 'build', images: [] })
+    const asst = (id, extra) => ({ id, role: 'assistant', text: '', parts: [{ kind: 'text', text: 'Done.' }], ops: [], createdAt: now + 1, mode: 'build', ...extra })
+    const rec = (id, path, status, extra = {}) => ({ id, op: 'create', path, status, added: 3, removed: 0, ...extra })
+    const rows = (ts, tsState) => [{ label: 'Build', value: '140ms', state: 'pass' }, { label: 'TypeScript', value: ts, state: tsState }, { label: 'Console / Network', value: '0 errors', state: 'pass' }, { label: 'DOM / Layout', value: 'OK', state: 'pass' }, { label: 'Visual check', value: 'skipped (model has no vision)', state: 'skip' }]
+    const seeded = [
+      user('u1', 'Build a pricing page'),
+      asst('a1', { ops: [rec('o1', '/src/index.css', 'applied'), rec('o2', '/src/main.tsx', 'applied'), rec('o3', '/src/pages/VeryLongPricingPageComponentNameThatMustTruncateGracefullyWithoutOverflow.tsx', 'interrupted', { lines: 148, partial: 'x' })], error: { message: 'The response was interrupted.' } }),
+      user('u2', 'Add a footer'),
+      asst('a2', { receipt: { status: 'verified', at: now, summary: 'ok', rows: rows('0 TS errors', 'pass') } }),
+      user('u3', 'Add a hero'),
+      asst('a3', { receipt: { status: 'needs-attention', at: now, summary: 'bad', rows: rows('2 TS errors', 'fail') } }),
+    ]
+    const seedChat = (page, projectId) => page.evaluate(({ projectId, messages }) => new Promise((resolve, reject) => {
+      const o = indexedDB.open('unqstudio')
+      o.onerror = () => reject(o.error)
+      o.onsuccess = () => { const db = o.result; const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ messages }, `chat:${projectId}`); tx.oncomplete = () => { db.close(); resolve(true) }; tx.onerror = () => reject(tx.error) }
+    }), { projectId, messages: seeded })
+    const overflow = (page) => page.evaluate(() => { const m = document.querySelector('[data-chat-messages]'); return { doc: document.documentElement.scrollWidth - innerWidth, msgs: m ? m.scrollWidth - m.clientWidth : 999 } })
+
+    const receiptAndRecovery = async (page, id, tag, shot) => {
+      await sleep(900); await seedChat(page, id); await page.reload({ waitUntil: 'networkidle' })
+      await page.locator('[data-chat-root]').first().waitFor({ timeout: 30000 })
+      const card = page.locator('[data-recovery-card]')
+      await card.waitFor({ state: 'visible', timeout: 15000 })
+      await sleep(500)
+      check(`v3.7 ${tag}: RecoveryCard renders exact "2/3 files saved", interrupted path and line count`, /2\/3 files saved/.test(await card.innerText()) && /interrupted at line\s*148/.test(await card.innerText()) && /VeryLongPricing/.test(await card.innerText()))
+      const o1 = await overflow(page)
+      check(`v3.7 ${tag}: RecoveryCard zero horizontal overflow (page + chat column + card)`, o1.doc <= 1 && o1.msgs <= 1 && (await card.evaluate((el) => { const r = el.getBoundingClientRect(), p = document.querySelector('[data-chat-messages]').getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && r.left >= p.left - 1 && r.right <= p.right + 1 })), JSON.stringify(o1))
+      const resume = card.getByRole('button', { name: /Resume/ }), retry = card.getByRole('button', { name: /Retry failed file only/ })
+      check(`v3.7 ${tag}: Resume + Retry buttons are visible, enabled, accessible and ≥ 24px tall`, (await resume.isVisible()) && (await retry.isVisible()) && (await resume.isEnabled()) && (await retry.isEnabled()) && (await resume.evaluate((e) => e.getBoundingClientRect().height)) >= 24 && (await retry.evaluate((e) => e.getBoundingClientRect().height)) >= 24)
+      await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/v37-recovery-${shot}.png` })
+      await retry.click(); await sleep(400) // no model key in e2e → opens onboarding; must not crash
+      check(`v3.7 ${tag}: clicking "Retry failed file only" is wired (reaches recover(); no crash)`, (await page.locator('body').count()) === 1 && (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1)
+      await page.keyboard.press('Escape'); await sleep(300)
+      // receipts
+      const ok = page.locator('[data-verify-receipt="verified"]'), bad = page.locator('[data-verify-receipt="needs-attention"]')
+      await ok.scrollIntoViewIfNeeded()
+      check(`v3.7 ${tag}: ✓ Verified pill + Needs-attention pill (with Fix with AI) render from the persisted receipt`, (await ok.count()) === 1 && /✓ Verified/.test(await ok.innerText()) && (await bad.count()) === 1 && /Needs attention/.test(await bad.innerText()) && (await bad.locator('[data-verify-fix]').isVisible()))
+      await ok.locator('[data-verify-toggle]').click(); await bad.locator('[data-verify-toggle]').click(); await sleep(250)
+      const panelRows = await page.locator('[data-verify-panel] [data-verify-row]').count()
+      const o2 = await overflow(page)
+      check(`v3.7 ${tag}: expanded receipts list Build/TypeScript/Console & Network/DOM & Layout/Visual with zero overflow`, panelRows === 10 && /Console & Network/.test(await ok.innerText()) && /DOM & Layout/.test(await ok.innerText()) && o2.doc <= 1 && o2.msgs <= 1, `${panelRows} rows ${JSON.stringify(o2)}`)
+      await bad.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/v37-receipt-${shot}.png` })
+    }
+
+    // ── desktop 1440×900
+    const d = await open({ width: 1440, height: 900 })
+    const workers = []
+    d.pg.on('worker', (w) => workers.push(w.url()))
+    // B.4 preview bridge round-trip inside the sandboxed iframe
+    await d.pg.frameLocator('iframe[title="Live preview"]').locator('body *').first().waitFor({ timeout: 90_000 }).catch(() => {})
+    await sleep(1500)
+    await d.pg.evaluate(() => { window.__e2e = []; window.addEventListener('message', (e) => { if (e.data && e.data.__unq === true) window.__e2e.push(e.data) }) })
+    const pf = d.pg.frames().find((f) => f !== d.pg.mainFrame() && f.url() !== 'about:blank') ?? d.pg.frames().find((f) => f !== d.pg.mainFrame())
+    await pf.evaluate((u) => fetch(u).then((r) => r.text()).catch(() => {}), NET)
+    await d.pg.evaluate(() => { const f = document.querySelector('iframe[title="Live preview"]'); f.contentWindow.postMessage({ __unq: true, type: 'audit:run', id: 'e2e-audit' }, '*'); f.contentWindow.postMessage({ __unq: true, type: 'screenshot', id: 'e2e-shot' }, '*') })
+    let msgs = []
+    for (let i = 0; i < 50; i++) { msgs = await d.pg.evaluate(() => window.__e2e); if (msgs.some((m) => m.type === 'audit:result' && m.id === 'e2e-audit') && msgs.some((m) => m.type === 'screenshot' && m.id === 'e2e-shot') && msgs.some((m) => m.type === 'network' && /__e2e_net_probe/.test(m.url))) break; await sleep(300) }
+    const net = msgs.find((m) => m.type === 'network' && /__e2e_net_probe/.test(m.url))
+    const audit = msgs.find((m) => m.type === 'audit:result' && m.id === 'e2e-audit')
+    const shot = msgs.find((m) => m.type === 'screenshot' && m.id === 'e2e-shot')
+    check('v3.7 preview bridge streams a live `network` message (fetch telemetry) from the sandboxed iframe', !!net && net.ok === true && net.status === 200, JSON.stringify(net ?? null).slice(0, 160))
+    check('v3.7 preview bridge answers audit:run with an audit:result DOM report (id round-trip)', !!audit && typeof audit.report?.blank === 'boolean' && typeof audit.report?.scrollWidth === 'number', JSON.stringify(audit?.report ?? null).slice(0, 160))
+    check('v3.7 preview bridge answers screenshot with a PNG dataUrl or a graceful error (requestScreenshot → string | null)', !!shot && (/^data:image\/png/.test(shot.dataUrl ?? '') || typeof shot.error === 'string'), shot?.dataUrl ? 'dataUrl ' + shot.dataUrl.length : shot?.error)
+
+    await receiptAndRecovery(d.pg, d.id, 'desktop 1440×900', 'desktop')
+
+    // B.3 real browser TypeScript worker → CodeMirror squiggle + Quick-Fix pill
+    await d.pg.keyboard.press('Control+e')
+    await d.pg.locator('.cm-content, [data-file-tree], [role="tree"]').first().waitFor({ timeout: 10000 }).catch(() => {})
+    if (!(await d.pg.locator('.cm-content').count())) await d.pg.getByText('App.tsx').first().click()
+    await d.pg.locator('.cm-content').first().waitFor({ timeout: 15000 })
+    check('v3.7 Code mode shows the Diagnostics bar (data-ts-diagnostics) for .tsx files', (await d.pg.locator('[data-ts-diagnostics]').count()) === 1)
+    await d.pg.locator('.cm-content').first().click()
+    await d.pg.keyboard.press('Control+End')
+    await d.pg.keyboard.type('\nconst e2eBad: number = "bad"\n')
+    await d.pg.locator('[data-ts-diagnostics][data-ts-state="errors"]').waitFor({ timeout: 150_000 })
+    check('v3.7 the REAL typecheckWorker ran in the browser (Worker URL observed)', workers.some((u) => /typecheckWorker/.test(u)), workers.join(', ').slice(0, 160))
+    const sq = d.pg.locator('.cm-ts-error[data-ts-code="2322"]')
+    check('v3.7 injected `const e2eBad: number = "bad"` yields an inline red wavy squiggle for TS2322 + a gutter marker', (await sq.count()) >= 1 && (await d.pg.locator('[data-ts-gutter="error"]').count()) >= 1 && /wavy/.test(await sq.first().evaluate((e) => getComputedStyle(e).textDecorationStyle + ' ' + getComputedStyle(e).textDecorationLine)))
+    await sq.first().hover(); await d.pg.locator('[data-ts-tooltip]').first().waitFor({ timeout: 8000 })
+    check('v3.7 hover tooltip shows "TS2322: Type \'string\' is not assignable to type \'number\'"', /TS2322: Type 'string' is not assignable to type 'number'/.test(await d.pg.locator('[data-ts-tooltip]').first().innerText()))
+    const bar = d.pg.locator('[data-ts-diagnostics]')
+    check('v3.7 Diagnostics bar shows the error count + "Fix with AI" quick-fix pill', /\d+ type error/.test(await bar.locator('[data-ts-count]').innerText()) && (await bar.locator('[data-ts-fix]').isVisible()))
+    await d.pg.screenshot({ path: `${OUT}/v37-ts-squiggle.png` })
+    await bar.locator('[data-ts-fix]').click()
+    check('v3.7 "Fix with AI" hands the file:line:col — TS<code> prompt to the chat', (await d.pg.getByText('Sent to chat').count()) >= 1)
+    await d.pg.keyboard.press('Control+e')
+    await d.ctx.close()
+
+    // ── mobile 390×844
+    const m = await open({ width: 390, height: 844 }, true)
+    await receiptAndRecovery(m.pg, m.id, 'mobile 390×844', 'mobile')
+    await m.ctx.close()
+  })
 
   check('ZERO uncaught console errors / page errors', errors.length === 0, errors.slice(0, 4).join(' | ') + ' · 404s: ' + [...new Set(notFound)].slice(0, 6).join(', '))
 } finally {

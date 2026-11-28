@@ -1,6 +1,6 @@
 <p align="center"><img src="public/logo.svg" width="96" alt="UnQStudio logo"></p>
 
-# UnQStudio · v3.6.1
+# UnQStudio · v3.7.0
 
 **A 100 % static, client-side AI software-engineering studio.** Describe an app, bring your own LLM key, and watch it
 compile with `esbuild-wasm` into a sandboxed live preview — no backend, no WebContainers, nothing leaves your device.
@@ -48,7 +48,7 @@ Deploys as a plain `dist/` folder on Cloudflare Pages.
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run test         # all unit tests (vitest, Node >= 22) — 53 files / 655 tests at v3.6.1
+npm run test         # all unit tests (vitest, Node >= 22) — 59 files / 712 tests at v3.7.0 (main `index-*.js` 626.49 kB; lazy `typecheckWorker-*.js` 7,354.62 kB, TypeScript lives only there)
 npm run verify:docs  # doc-sync guard (also: npm run docs:map to regenerate the code map)
 npm run sync:catalog # refresh public/catalog-snapshot.json: directory + OpenRouter + LiteLLM (alias: sync:models; runs on prebuild)
 npm run gen:seo      # rewrite canonical URLs from VITE_SITE_URL (runs on prebuild)

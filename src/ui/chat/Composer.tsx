@@ -8,7 +8,7 @@ import { filterSkillChoices, skillChoices, type SkillChoice } from '@/core/skill
 import { usePrefs } from '@/store/prefs'
 import { useComposerSkills } from '@/store/composerSkills'
 import { type AIMode } from '@/store/settings'
-import { activeConfig } from '@/store/aiConfig'
+import { utilityConfig } from '@/store/aiConfig'
 import { useApp } from '@/store/app'
 import { useVault } from '@/store/vault'
 import { enhancePrompt } from '@/core/ai/orchestrator'
@@ -118,7 +118,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
 
   const enhance = async () => {
     if (!value.trim() || enhancing) return
-    const cfg = activeConfig()
+    const cfg = utilityConfig() // v3.7 smart routing: Fast / Utility model when configured, else the active model
     if (cfg.error || !cfg.provider) { useApp.getState().setOnboardingOpen(true); return }
     setEnhancing(true)
     try {

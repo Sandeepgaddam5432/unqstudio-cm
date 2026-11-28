@@ -21,10 +21,12 @@ export interface FeatureFlags {
   agentLoop: boolean
   reasoningUI: boolean
   includeAllFiles: boolean
+  /** v3.7: capture a preview screenshot for vision models during `inspect_preview` / verification (default on). */
+  visualVerify: boolean
 }
 
 export const DEFAULT_FLAGS: FeatureFlags = {
-  approvalTray: false, autoCheckpoint: true, showTokenMeter: true, autoFixErrors: false, autoHeal: true, agentLoop: true, reasoningUI: true, includeAllFiles: true,
+  approvalTray: false, autoCheckpoint: true, showTokenMeter: true, autoFixErrors: false, autoHeal: true, agentLoop: true, reasoningUI: true, includeAllFiles: true, visualVerify: true,
 }
 
 export interface SettingsState {
@@ -37,6 +39,9 @@ export interface SettingsState {
   maxAutoHealSteps: number
   /** v3.0: max agent loop steps (1–5, default 3). */
   agentMaxSteps: number
+  /** v3.7 smart routing: cheap/fast model for prompt-enhance + inline ⌘K edit. Empty = inherit the active model. */
+  fastProvider: string
+  fastModel: string
   aiMode: AIMode
   flags: FeatureFlags
   customPrompts: CustomPrompt[]
@@ -57,6 +62,8 @@ export const useSettings = create<SettingsState>()(
       userModels: {},
       maxAutoHealSteps: 3,
       agentMaxSteps: 3,
+      fastProvider: '',
+      fastModel: '',
       aiMode: 'build',
       flags: DEFAULT_FLAGS,
       customPrompts: [],

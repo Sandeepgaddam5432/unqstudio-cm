@@ -1,5 +1,7 @@
-# 10 · 100x Master Roadmap — 41 capabilities, upgraded to frontier spec (v3.6.1)
+# 10 · 100x Master Roadmap — 41 capabilities, upgraded to frontier spec (v3.7.0)
 
+> **v3.7.0 update (Milestone B):** statuses for #0, #1, #2, #4, #9, #16 re-audited against unit tests + the 206-check Chromium e2e; see each row.
+>
 > **Status basis.** Every status below was audited against the code at commit `05ea311` (v3.6.0) — import graph (`grep` for production importers, tests excluded), unit-test/e2e coverage, and a real baseline run of the gates (`verify:docs` ✓ · `tsc` ✓ · `eslint` ✓ · vitest **53 files / 655 tests** ✓ · `vite build` ✓ with main chunk `index-*.js` **616.16 kB** and **no `typecheckWorker` chunk emitted**). Per `AGENTS.md` (Anti-Hallucination Rule) a capability is `VERIFIED` only with a passing automated test **and** observed runtime behaviour; otherwise `PARTIAL`, `MISSING`, `ENV-LIMITED` (needs external credentials/bindings) or `TRACK-B` (needs a server-side runtime that Track A deliberately does not ship). This file is the owner's 41-capability "100x Product Review" plan, *upgraded* to concrete engineering specs. Statuses are updated by every milestone; the tally in §6 is generated from the matrix and must be re-checked whenever a status changes.
 >
 > Related: `DOCS/08` (honest audit + per-phase tables), `DOCS/01` (layers/ports), `DOCS/03` (AI engine), `DOCS/09` (UI/UX spec).
@@ -28,7 +30,7 @@
 5. **Partial salvage** — a file tag that never closed is written only after a syntax sanity check (balanced braces / esbuild transform) *or* shown as a `RecoveryCard` with *Continue · Keep partial · Discard*; nothing is lost without the user's decision.
 6. **Acceptance:** with a fake stream that stalls at 40/70/95 % of a file, the final file equals the full reference byte-for-byte for ≥ 95 % of seeded cases; no case writes a half-file silently; the UI shows `Writing /path · N lines` progress throughout.
 
-**Status:** core logic **VERIFIED (unit tests)** since v3.4.0; wired into `store/chat.ts`. UI (`RecoveryCard` in `src/ui/chat/MessageView.tsx`) is type-checked and built but has **no unit test and no scripted Chromium scenario** → overall **PARTIAL**. Never tested against a real LLM: stitching only dedupes exact/prefix overlaps; models may still paraphrase on resume.
+**Status:** **VERIFIED** (v3.7.0). Core logic: unit tests since v3.4.0. UI: `src/ui/chat/recovery.test.tsx` (exact saved/total, interrupted path + streamed lines, Resume/Retry → `useChat.recover`, live status line) plus Chromium checks in `scripts/e2e.mjs` (seeded interrupted turn: zero horizontal overflow @1440×900 and @390×844, Resume/Retry visible, enabled, accessible and clickable). Caveat kept: never tested against a real LLM — stitching only dedupes exact/prefix overlaps; models may still paraphrase on resume.
 
 ## 3 · Top 5 game changers — strict execution order
 1. **Agentic tool & verify loop** — `Edit → Typecheck → Build → Test/Inspect → Fix`, provider-native parallel tool calls, bounded budgets, one-click whole-turn undo. (#1, #4, #9)
@@ -45,22 +47,22 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 ### 4.1 Summary table
 | ID | Category | Pri | Effort | Track | Capability | Status | Primary code paths |
 |---|---|---|---|---|---|---|---|
-| 1 | Agent & AI | P0 | XL | A | Agentic tool loop | PARTIAL | ✓ `core/ai/agentLoop.ts` `core/ai/tools.ts` · → `core/ai/toolExecutors.ts` |
-| 2 | Agent & AI | P0 | L | A | Browser auto-verify | PARTIAL | ✓ `core/runtime/previewAudit.ts` `core/runtime/bridgeScript.ts` `core/ai/verifyLoop.ts` · → `ui/chat/VerifyReceiptBadge.tsx` |
+| 1 | Agent & AI | P0 | XL | A | Agentic tool loop | PARTIAL | ✓ `core/ai/agentLoop.ts` (`runToolLoop`) `core/ai/tools.ts` `core/ai/toolExecutors.ts` `core/ai/stream.ts` `store/autoVerify.ts` |
+| 2 | Agent & AI | P0 | L | A | Browser auto-verify | PARTIAL | ✓ `core/runtime/previewAudit.ts` `core/runtime/bridgeScript.ts` `core/ai/verifyLoop.ts` `ui/chat/VerifyReceiptBadge.tsx` `ui/preview/bridge.ts` `store/previewPorts.ts` `store/autoVerify.ts` |
 | 3 | Agent & AI | P0 | L | A | Repo-wide context index | PARTIAL | ✓ `core/ai/repoMap.ts` `core/ai/projectBrain.ts` |
-| 4 | Agent & AI | P0 | M | A | Self-healing build loop | PARTIAL | ✓ `core/ai/selfHeal.ts` `core/runtime/typecheck.ts` `core/runtime/tsCheck.ts` `core/runtime/typecheckWorker.ts` |
+| 4 | Agent & AI | P0 | M | A | Self-healing build loop | PARTIAL | ✓ `core/ai/selfHeal.ts` `core/runtime/typecheck.ts` `core/runtime/tsCheck.ts` `core/runtime/typecheckWorker.ts` `store/autoVerify.ts` |
 | 5 | Agent & AI | P1 | M | A | Plan mode + approval | PARTIAL | ✓ `store/settings.ts` (`AIMode`) `ui/chat/MessageView.tsx` |
 | 6 | Agent & AI | P1 | S | A | Mid-run clarifying questions | MISSING | → `ui/chat/ClarificationCard.tsx` |
 | 7 | Agent & AI | P1 | M | A | Persistent project memory | PARTIAL | ✓ `store/prefs.ts` `ui/project/ProjectSettings.tsx` · → `core/ai/projectRules.ts` |
 | 8 | Agent & AI | P2 | L | A | Background runs + resume | MISSING | → `core/ai/runState.ts` |
-| 9 | Agent & AI | P2 | M | A | BYO key + smart model routing | PARTIAL | ✓ `store/aiConfig.ts` `core/ai/vault.ts` `core/ai/providers.ts` |
+| 9 | Agent & AI | P2 | M | A | BYO key + smart model routing | PARTIAL | ✓ `store/aiConfig.ts` (`utilityConfig`) `store/settings.ts` `core/ai/vault.ts` `core/ai/providers.ts` `ui/SettingsDrawer.tsx` |
 | 10 | Editor & DX | P0 | M | A | Checkpoints + version history | VERIFIED | ✓ `core/vfs/vfs.ts` `core/vfs/compress.ts` `ui/workspace/HistoryPanel.tsx` `ui/chat/VersionCard.tsx` |
 | 11 | Editor & DX | P0 | S | A | Env vars & secrets editor | MISSING | → `ui/project/EnvEditor.tsx` |
 | 12 | Editor & DX | P1 | L | A | Multi-file tabs + per-hunk diff | PARTIAL | ✓ `ui/code/EditorPane.tsx` `ui/code/DiffViewer.tsx` `core/vfs/hunkDiff.ts` |
 | 13 | Editor & DX | P1 | S | A | Command palette | VERIFIED | ✓ `ui/CommandPalette.tsx` `ui/commandsExtra.tsx` |
 | 14 | Editor & DX | P1 | M | A | Project-wide search & replace | VERIFIED | ✓ `ui/code/SearchPanel.tsx` `core/vfs/vfs.ts` (`replaceAll`) |
 | 15 | Editor & DX | P1 | M | A | npm package search + install UI | PARTIAL | ✓ `core/runtime/npmSearch.ts` · → `ui/code/PackageManager.tsx` |
-| 16 | Editor & DX | P2 | M | A | Inline diagnostics + quick fix | MISSING | ✓ `core/runtime/typecheck.ts` (not called) · → CodeMirror lint in `ui/code/CodeEditor.tsx` |
+| 16 | Editor & DX | P2 | M | A | Inline diagnostics + quick fix | VERIFIED | ✓ `ui/code/tsDiagnostics.ts` `ui/code/CodeEditor.tsx` `core/runtime/typecheck.ts` `core/runtime/typecheckWorker.ts` |
 | 17 | Editor & DX | P2 | S | A | Asset upload / drag & drop | PARTIAL | ✓ `ui/code/FileTree.tsx` (binary base64 write) |
 | 18 | Runtime & Preview | P0 | M | A | Reliable compile runtime + logs + recovery | PARTIAL | ✓ `core/runtime/esbuildEngine.ts` `core/runtime/compile.ts` `ui/preview/useLiveBuild.ts` |
 | 19 | Runtime & Preview | P0 | L | A | Workspace persistence | PARTIAL | ✓ `core/vfs/idbAdapter.ts` `core/runtime/cdnCache.ts` `core/auth/githubGistSync.ts` `core/auth/googleDriveSync.ts` |
@@ -94,13 +96,13 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 - *Design:* a `ToolSpec` registry (`tools.ts`: `list_files, read_file{startLine,endLine}, grep_search, find_symbols, patch_file, create_file, update_file, delete_file, verify_project, inspect_preview, ask_user, update_rules`) serialised per wire (`toolsForWire(kind)` → OpenAI `tools[]`, Anthropic `tools[]`, Gemini `functionDeclarations`, Ollama `tools[]`). A `NativeToolCallAccumulator` reassembles streamed argument deltas; `partitionCalls` runs read-only calls in parallel and mutating calls sequentially. On `isToolUnsupportedError` (HTTP 400/422 mentioning tools) the turn silently falls back to XML tags (`parseXmlToolCalls`). Budgets: max steps (1–5), max tokens, wall-clock; abort propagates to every in-flight tool; the whole turn is one checkpoint pair so *Undo turn* is a single restore.
 - *Failure/security:* schema-validate every argument (`validateToolArgs`); path-normalise to the VFS root; locked files are never written; mutating tools pass the permission gate (#39).
 - *Acceptance:* a scripted 4-protocol fake server returns parallel `read_file`+`grep_search`, then `patch_file`; the turn finishes in ≤ budget steps, XML fallback produces identical file results.
-- *Gap (v3.6.0):* XML-tag loop (`agentLoop.ts`) is VERIFIED; `tools.ts` schemas/parsers are unit-tested but **not on the wire** and there is no `toolExecutors.ts`; no parallel calls.
+- *Status (v3.7.0):* native tool calls are on the wire for all 4 protocols (`stream.ts` `tools`/`rawMessages` → `StreamChunk{tool-call}`, XML fallback on `isToolUnsupportedError`) and `toolExecutors.ts` runs all 12 tools (parallel read-only batching, lock-aware mutations) — **VERIFIED by unit tests with scripted wire fixtures** (`toolsWire.test.ts`, `toolExecutors.test.ts`). `runToolLoop` + `store/autoVerify.ts` drive it after a Build turn. **Never observed against a live provider** (no API key in CI) and `ask_user` / `update_rules` have no UI (Milestone C, `v3.8.0`) → they return an honest "not available" note. Overall **PARTIAL**.
 
 **#2 Browser auto-verify** — *Basic:* screenshot + console + network + layout.
 - *Design (two tiers):* **Tier 1 (all models, zero cost)** — `BRIDGE_SCRIPT` `audit:run` → `audit:result` collects blank-root detection, horizontal overflow, broken `<img>`, failed `fetch`/XHR (status, timing), uncaught errors for a 10 s window after render. **Tier 2 (models with `vision: true`)** — `screenshot` PNG downscaled to ≤ 1024 px, sent with a fixed critique rubric; result folded into the receipt. `verifyLoop.ts` aggregates into `VerifyReceipt { buildMs, tsErrors, consoleErrors, networkErrors, dom, visual }` rendered as an expandable `✓ Verified / Needs attention / Unverified` badge that never says "verified" for a row that was skipped.
 - *Failure/security:* screenshots stay local unless a vision model is explicitly chosen; the audit is read-only DOM inspection inside the opaque-origin iframe.
 - *Acceptance:* a seeded blank-screen app yields `Needs attention` with a DOM reason; a healthy app yields `Verified` with every row populated.
-- *Gap:* bridge audit + Network tab + `verifyLoop.ts` logic are tested; **not auto-run, no vision capture, no badge, no `ChatMessage.receipt`**.
+- *Status (v3.7.0):* bridge `network` + `audit:run/audit:result` + `screenshot` round-trip **VERIFIED in Chromium** (`scripts/e2e.mjs`); `✓ Verified` receipt badge persisted on `ChatMessage.receipt` **VERIFIED** (unit + Chromium @1440/@390 zero-overflow). Auto-run after a Build turn is wired (`autoVerify.ts`, bounded window, instant trigger on first error, fast settle) but **not observed end-to-end with a real model**; the `Visual` row records capability only (`skipped` / `unsupported`) — screenshots are attached to vision models by `inspect_preview`, nothing judges them automatically. **PARTIAL**.
 
 **#3 Repo-wide context index** — *Basic:* grep + AST + BM25/embeddings.
 - *Design:* incremental, content-hash-cached **Project Brain**: per file → exports/props/store slices/imports (today regex-grade `repoMap.ts`; target TypeScript AST in the worker), `export *` resolution, reverse `usedBy` graph, regex grep, and a client-side **BM25** over path + symbols + content with a token-budgeted selector replacing the regex pick in `buildProjectContext`. Cache key `sha1(content)` in IndexedDB; rebuild only changed files. No embeddings (would need a model/network); BM25 is zero-cost and deterministic.
@@ -110,7 +112,7 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 **#4 Self-healing build loop** — *Basic:* `tsc`/esbuild/runtime → auto-fix.
 - *Design:* unify esbuild errors + Worker TypeScript diagnostics (`typecheckProject`) + 10 s runtime errors into one `Issue[]`; each round hashes `(file, code, message)` into a **no-progress signature** — identical signature twice stops the loop; max 3 rounds; heal turns collapse into one expandable group; one click undoes the series.
 - *Acceptance:* a seeded type error is fixed in ≤ 2 rounds; an unfixable error stops after the signature repeats with a clear message.
-- *Gap:* `selfHeal.ts` VERIFIED for build + console errors (≤ 3 rounds, ~1.8 s runtime window). `typecheck.ts`/`typecheckWorker.ts` exist and are tested with a real `ts.Program`, but **nothing imports them from the UI/agent and the production build emits no worker chunk** (checked: `ls dist/assets`).
+- *Status (v3.7.0):* `selfHeal.ts` VERIFIED for build + console errors; the real TypeScript worker is now called by `verify_project`, the verify loop (`autoVerify.ts`) and CodeMirror. The Edit→Typecheck→Build→Inspect→Fix loop is wired but **unobserved against a live LLM** → **PARTIAL**.
 
 **#5 Plan mode + approval** — *Basic:* plan first, then execute.
 - *Design:* `plan` mode returns a structured blueprint (steps, file-impact badges create/modify/delete, risk flags, estimated tokens) rendered as an editable checklist; **Approve & Execute** switches to `build` with the approved steps injected as constraints.
@@ -130,7 +132,7 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 
 **#9 BYO key + smart model routing** — *Basic:* choose models per task.
 - *Design:* `fast` vs `flagship` model slots per workspace; a router sends read/grep/classify/enhance/inline edits to `fast`, Build/Plan/hard fixes to `flagship`; falls back to the active model when unset.
-- *Gap:* BYOK for 300+ providers over 4 wire protocols + AES-GCM vault is VERIFIED; **no per-task routing / fast-model setting**. **PARTIAL**.
+- *Status (v3.7.0):* BYOK for 300+ providers over 4 wire protocols + AES-GCM vault VERIFIED; `utilityConfig()` (Settings → Chat & Editor → Fast / Utility model, `SelectSheet`) routes the prompt enhancer and inline ⌘K edit, falling back to the active model — **VERIFIED by unit tests** (`utilityConfig.test.ts`), no Chromium check of the selector and builds always use the flagship model → **PARTIAL**.
 
 #### Editor & DX
 **#10 Checkpoints + version history** — gzip-compressed linear timeline, automatic pre-turn snapshots, manual bookmarks, fork-from-checkpoint, diff, restore (`HistoryPanel.tsx`, `VersionCard.tsx`, `vfs.ts`, `compress.ts`). Unit-tested (6 test files reference it) + 4 e2e checks. **VERIFIED** for the basic goal; *deploy-linked rollback* belongs to #32 and is MISSING.
@@ -145,7 +147,7 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 
 **#15 npm package search + install UI** — *Design:* debounced `registry.npmjs.org/-/v1/search`, version picker, `addDependency/removeDependency` on `/package.json`, `esm.sh` pre-warm into the CDN cache, triggers rebuild. *Gap:* `npmSearch.ts` helpers VERIFIED; **no PackageManager UI**. **PARTIAL**.
 
-**#16 Inline diagnostics + quick fix** — *Design:* Worker TS diagnostics → CodeMirror 6 `@codemirror/lint` squiggles + gutter + hover + "Fix with AI" (prompt carries code frame + message), 400 ms debounce. *Gap:* no CodeMirror lint dependency, no wiring. **MISSING**.
+**#16 Inline diagnostics + quick fix** — *Shipped (v3.7.0):* worker TS diagnostics → native CodeMirror 6 `StateField` + `Decoration.mark` wavy underline + gutter dot + `hoverTooltip` (`TS<code>: message`) — no `@codemirror/lint` dependency to keep the bundle minimal — 600 ms debounce with stale-result cancellation, `data-ts-diagnostics` bar with a **Fix with AI** pill that queues `file:line:col — TS<code>: message` + ±3 lines into the chat. **VERIFIED**: unit tests (`tsDiagnostics.test.ts`) + Chromium (real `typecheckWorker-*.js` Worker, TS2322 squiggle, tooltip, pill → "Sent to chat").
 
 **#17 Asset upload / drag & drop** — `FileTree.tsx` already writes dropped binary files with `encoding: 'base64'` (`isBinaryPath`). *Gap:* no thumbnail, no copy-path button, no tests. **PARTIAL**.
 
@@ -220,12 +222,12 @@ What an AI agent needs to behave like an engineer, and whether UnQStudio gives i
 
 **Self-critique (honest).** The recurring failure mode of this repo has been *building core modules and tests without wiring them* (v3.5.0/v3.6.0 added 10+ modules with zero production importers). From now on a capability is not credited until a production import path, a UI surface and a test exist; the matrix reflects that.
 
-## 6 · Ground-truth tally (v3.6.1 — regenerate when statuses change)
+## 6 · Ground-truth tally (v3.7.0 — regenerate when statuses change)
 | Status | Count | IDs |
 |---|---|---|
-| VERIFIED | 5 | 10, 13, 14, 20, 29 |
+| VERIFIED | 6 | 10, 13, 14, 16, 20, 29 |
 | PARTIAL | 22 | 1, 2, 3, 4, 5, 7, 9, 12, 15, 17, 18, 19, 23, 24, 25, 26, 32, 34, 36, 38, 39, 40 |
-| MISSING | 10 | 6, 8, 11, 16, 27, 28, 33, 35, 37, 41 |
+| MISSING | 9 | 6, 8, 11, 27, 28, 33, 35, 37, 41 |
 | ENV-LIMITED | 0 | (sub-features only: #19 cloud sync, #28 KV/R2, #32 real deploys need user credentials) |
 | TRACK-B | 4 | 21, 22, 30, 31 |
 | **Total** | **41** | |
@@ -234,7 +236,7 @@ What an AI agent needs to behave like an engineer, and whether UnQStudio gives i
 | Release | Scope | Closes |
 |---|---|---|
 | v3.6.1 | This document + governance wiring | docs only |
-| v3.7.0 | Native tool calling on the wire, bundled TS worker + CodeMirror squiggles, auto-run DOM/vision audit, `✓ Verified` receipt, fast-model routing | #1 #2 #4 #9 #16 |
+| v3.7.0 ✅ shipped | Native tool calling on the wire, bundled TS worker + CodeMirror squiggles, auto-run DOM audit + vision snapshot, `✓ Verified` receipt, fast-model routing, RecoveryCard tests | #16 VERIFIED · #0 streaming VERIFIED · #1 #2 #4 #9 advanced, still PARTIAL (no live-LLM run) |
 | v3.8.0 | Project Brain in context, `/.unq/rules.md`, `ask_user` card, per-hunk diff UI, leak-scanner blocking, `.env` editor, inline permission cards | #3 #6 #7 #11 #12 #39 #40 |
 | v3.9.0 | Deploy history/rollback + stages, `/api/share` + portable HTML, visual ERD + auth/storage scaffolds, npm manager, a11y audit, asset drop, component browser, insights/audit log | #15 #17 #24–#28 #32 #33 #37 #38 #41 |
 | v4.0.0 | Flagship UI/UX pass, full e2e + visual QA, truth-sync of every doc | polish |

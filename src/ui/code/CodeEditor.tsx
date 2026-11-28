@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Wrench } from 'lucide-react'
 import { Annotation, Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, drawSelection, dropCursor, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
@@ -16,6 +16,11 @@ import { useWorkspace, type Reveal } from '@/store/workspace'
 import { toast } from '@/store/toast'
 import { expandToLines, surroundingContext } from '@/core/ai/inlineEdit'
 import { InlineEditWidget, type InlineEditTarget } from './InlineEditWidget'
+import { fixPrompt, tsDiagnostics, type EditorDiagnostic } from './tsDiagnostics'
+import { TS_CHECK_EXTS } from '@/core/runtime/tsCheck'
+import { typecheckProject } from '@/core/runtime/typecheck'
+import { useChatBus } from '@/store/chatBus'
+import { Button } from '@/ui/primitives'
 
 const External = Annotation.define<boolean>()
 
@@ -85,6 +90,7 @@ export default function CodeEditor({ path, value, dark, onChange, isDirty, revea
   const wrap = useRef<HTMLDivElement>(null)
   const [sel, setSel] = useState<{ left: number; top: number } | null>(null)
   const [inline, setInline] = useState<InlineEditTarget | null>(null)
+  const [ts, setTs] = useState<{ state: 'idle' | 'checking' | 'done'; diags: EditorDiagnostic[]; skipped?: string; ms?: number }>({ state: 'idle', diags: [] })
   const openRef = useRef<(v: EditorView) => void>(() => {})
   openRef.current = (v: EditorView) => {
     const m = v.state.selection.main
@@ -111,6 +117,11 @@ export default function CodeEditor({ path, value, dark, onChange, isDirty, revea
           EditorView.domEventHandlers({ keydown: (e, v) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !v.state.selection.main.empty) { e.preventDefault(); e.stopPropagation(); openRef.current(v); return true } return false } }),
           keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, indentWithTab]),
           lang(path), base, hl.current.of(highlight(dark)),
+          tsDiagnostics({
+            path, getFiles: () => useWorkspace.getState().vfs?.textFiles() ?? {}, check: (files) => typecheckProject(files),
+            onPending: () => setTs((t) => ({ ...t, state: 'checking' })),
+            onResult: (r) => setTs({ state: 'done', diags: r.diagnostics, skipped: r.skipped, ms: r.ms }),
+          }),
           EditorView.updateListener.of((u) => {
             if (u.selectionSet || u.docChanged) {
               const m = u.state.selection.main
@@ -124,6 +135,7 @@ export default function CodeEditor({ path, value, dark, onChange, isDirty, revea
       }),
     })
     view.current = v
+    setTs({ state: 'idle', diags: [] })
     return () => { v.destroy(); view.current = null }
   }, [path])
 
@@ -161,8 +173,20 @@ export default function CodeEditor({ path, value, dark, onChange, isDirty, revea
   }
 
   return (
-    <div ref={wrap} className="relative h-full overflow-hidden" data-code-editor-wrap>
-      <div ref={host} className="h-full overflow-hidden" />
+    <div ref={wrap} className="relative flex h-full flex-col overflow-hidden" data-code-editor-wrap>
+      <div ref={host} className="min-h-0 flex-1 overflow-hidden" />
+      {TS_CHECK_EXTS.test(path) && (() => {
+        const errs = ts.diags.filter((d) => d.severity === 'error')
+        return (
+          <div data-ts-diagnostics data-ts-state={ts.state === 'checking' ? 'checking' : ts.skipped ? 'skipped' : errs.length ? 'errors' : 'clean'} role="status" aria-live="polite" className="flex min-h-[28px] min-w-0 shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1 text-[11px]">
+            {ts.state === 'checking' ? <span className="text-muted">Checking types…</span>
+              : ts.skipped ? <span className="min-w-0 truncate text-muted">Type check skipped: {ts.skipped}</span>
+              : errs.length ? <><span data-ts-count className="shrink-0 font-medium tabular-nums text-danger">{errs.length} type error{errs.length === 1 ? '' : 's'}</span><span className="min-w-0 flex-1 truncate text-muted">TS{errs[0]!.code}: {errs[0]!.message}</span>
+                <Button size="xs" variant="primary" data-ts-fix aria-label="Fix with AI" onClick={() => { useChatBus.getState().enqueue({ text: fixPrompt(path, view.current?.state.doc.toString() ?? value, ts.diags), mode: 'build' }); toast.info('Sent to chat', 'The type errors and surrounding lines were queued for the AI.') }}><Wrench size={11} />Fix with AI</Button></>
+              : <span className="text-success" data-ts-count>No type errors</span>}
+          </div>
+        )
+      })()}
       {sel && !inline && (
         <button onMouseDown={(e) => e.preventDefault()} onClick={() => view.current && openRef.current(view.current)} style={{ left: sel.left, top: sel.top }} data-testid="inline-edit-button"
           className="absolute z-10 flex h-6 items-center gap-1 rounded-full border border-line-strong bg-panel px-2 text-[11px] font-medium text-muted shadow-pop transition-colors duration-150 hover:text-fg">

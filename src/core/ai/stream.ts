@@ -2,6 +2,7 @@ import type { ProviderDef } from './providers'
 import { pickFetch } from '@/services/llm/proxy'
 import { normalizeBaseUrl } from '@/services/llm/urls'
 import { liveEndpoint } from './modelFetcher'
+import { NativeToolCallAccumulator, isToolUnsupportedError, parseXmlToolCalls, toolsForWire, xmlToolsPrompt } from './tools'
 import { ProviderError, type ContentPart, type StreamChunk, type StreamRequest } from './types'
 
 /* ── SSE ─────────────────────────────────────────────────── */
@@ -63,6 +64,8 @@ export function buildOpenAIRequest(req: StreamRequest): { url: string; init: Req
   if (!NO_STREAM_OPTIONS.has(req.provider.id)) body.stream_options = { include_usage: true }
   if (req.temperature !== undefined) body.temperature = req.temperature
   if (req.maxTokens) body.max_tokens = req.maxTokens
+  if (req.rawMessages?.length) (body.messages as unknown[]).push(...req.rawMessages)
+  if (req.tools?.length) Object.assign(body, toolsForWire('openai', req.tools))
   return { url: `${base}/chat/completions`, init: { method: 'POST', headers, body: JSON.stringify(body), signal: req.signal } }
 }
 
@@ -93,7 +96,9 @@ export function buildAnthropicRequest(req: StreamRequest): { url: string; init: 
     ...(req.provider.browserAccess === false ? {} : { 'anthropic-dangerous-direct-browser-access': 'true' }),
     ...(req.provider.headers ?? {}),
   }
+  if (req.rawMessages?.length) messages.push(...(req.rawMessages as typeof messages))
   const body: Record<string, unknown> = { model: req.model, max_tokens: req.maxTokens ?? 16000, system, messages, stream: true }
+  if (req.tools?.length) Object.assign(body, toolsForWire('anthropic', req.tools))
   if (req.temperature !== undefined) body.temperature = req.temperature
   return { url: `${anthropicBase(base)}/messages`, init: { method: 'POST', headers, body: JSON.stringify(body), signal: req.signal } }
 }
@@ -143,7 +148,9 @@ export function buildGeminiRequest(req: StreamRequest): { url: string; init: Req
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: typeof m.content === 'string' ? [{ text: m.content }] : m.content.map((p) => (p.type === 'text' ? { text: p.text } : { inlineData: { mimeType: splitDataUrl(p.dataUrl).media_type, data: splitDataUrl(p.dataUrl).data } })),
   }))
+  if (req.rawMessages?.length) contents.push(...(req.rawMessages as typeof contents))
   const body: Record<string, unknown> = { contents }
+  if (req.tools?.length) Object.assign(body, toolsForWire('gemini', req.tools))
   if (system) body.systemInstruction = { parts: [{ text: system }] }
   const gen: Record<string, unknown> = {}
   if (req.temperature !== undefined) gen.temperature = req.temperature
@@ -206,7 +213,9 @@ export function buildOllamaRequest(req: StreamRequest): { url: string; init: Req
       images: m.content.flatMap((p) => (p.type === 'image' ? [splitDataUrl(p.dataUrl).data] : [])),
     }
   })
+  if (req.rawMessages?.length) messages.push(...(req.rawMessages as typeof messages))
   const body: Record<string, unknown> = { model: req.model, messages, stream: true }
+  if (req.tools?.length) Object.assign(body, toolsForWire('ollama', req.tools))
   const options: Record<string, unknown> = {}
   if (req.temperature !== undefined) options.temperature = req.temperature
   if (req.maxTokens) options.num_predict = req.maxTokens
@@ -272,39 +281,84 @@ export function explainNetworkError(e: unknown, provider: ProviderDef): Provider
   )
 }
 
-export async function* streamChat(req: StreamRequest): AsyncGenerator<StreamChunk> {
-  const f = req.fetchImpl ?? pickFetch(req.provider.viaProxy)
+const buildFor = (req: StreamRequest) => {
   const kind = req.provider.kind
-  const { url, init } = kind === 'anthropic' ? buildAnthropicRequest(req) : kind === 'gemini' ? buildGeminiRequest(req) : kind === 'ollama' ? buildOllamaRequest(req) : buildOpenAIRequest(req)
+  return kind === 'anthropic' ? buildAnthropicRequest(req) : kind === 'gemini' ? buildGeminiRequest(req) : kind === 'ollama' ? buildOllamaRequest(req) : buildOpenAIRequest(req)
+}
+
+async function openStream(req: StreamRequest, f: typeof fetch): Promise<ReadableStream<Uint8Array>> {
+  const { url, init } = buildFor(req)
   let res: Response
   try { res = await f(url, init) } catch (e) { throw explainNetworkError(e, req.provider) }
   if (!res.ok) throw await explainHttpError(res, req.provider)
   if (!res.body) throw new ProviderError('The provider returned an empty response body.')
+  return res.body
+}
+
+/** Feed one raw JSON event to the native tool-call accumulator (malformed events are ignored, like the text parsers do). */
+const feed = (acc: NativeToolCallAccumulator | null, raw: string) => { if (!acc) return; try { acc.push(JSON.parse(raw)) } catch { /* ignore */ } }
+
+/** Request for the XML tool protocol: no native schema, the tool catalogue is described in a system message instead. */
+export const withXmlTools = (req: StreamRequest): StreamRequest => ({ ...req, tools: undefined, rawMessages: undefined, messages: [{ role: 'system', content: xmlToolsPrompt(req.tools ?? []) }, ...req.messages] })
+
+async function* parseBody(body: ReadableStream<Uint8Array>, req: StreamRequest, acc: NativeToolCallAccumulator | null): AsyncGenerator<StreamChunk> {
+  const kind = req.provider.kind
+  const calls = function* () { if (acc) for (const call of acc.finish()) yield { type: 'tool-call', call } as StreamChunk }
+  if (kind === 'ollama') {
+    for await (const line of ndjsonLines(body)) {
+      const { chunks, done } = parseOllamaLine(line)
+      feed(acc, line)
+      for (const c of chunks) yield c
+      if (done) { yield* calls(); return }
+    }
+    yield* calls()
+    return
+  }
+  if (kind === 'gemini') {
+    const gs: GeminiState = { inThink: false, pending: '' }
+    for await (const ev of sseEvents(body)) { feed(acc, ev.data); for (const c of parseGeminiData(ev.data, gs)) yield c }
+    for (const c of thinkSplit(gs, '', true)) yield c
+    if (gs.usage) yield { type: 'usage', usage: gs.usage }
+    yield* calls()
+    return
+  }
+  const state = { inputTokens: 0 }
+  for await (const ev of sseEvents(body)) {
+    feed(acc, ev.data)
+    const out = kind === 'anthropic' ? parseAnthropicEvent(ev, state) : parseOpenAIData(ev.data)
+    if (out === 'done') {
+      if (kind !== 'anthropic') continue // keep reading: usage may follow [DONE]-less
+      yield* calls()
+      return
+    }
+    for (const c of out) yield c
+  }
+  yield* calls()
+}
+
+export async function* streamChat(req: StreamRequest): AsyncGenerator<StreamChunk> {
+  const f = req.fetchImpl ?? pickFetch(req.provider.viaProxy)
+  const wantTools = !!req.tools?.length
+  let native = wantTools
+  let body: ReadableStream<Uint8Array>
+  let used = req
+  try { body = await openStream(req, f) } catch (e) {
+    // v3.7: endpoints/models that reject tool schemas transparently fall back to the XML tool protocol — the turn never crashes.
+    if (wantTools && e instanceof ProviderError && isToolUnsupportedError(e.status, e.message)) {
+      native = false
+      used = withXmlTools(req)
+      yield { type: 'tool-fallback', reason: e.message }
+      body = await openStream(used, f)
+    } else throw e
+  }
   try {
-    if (kind === 'ollama') {
-      for await (const line of ndjsonLines(res.body)) {
-        const { chunks, done } = parseOllamaLine(line)
-        for (const c of chunks) yield c
-        if (done) return
-      }
-      return
+    const acc = native ? new NativeToolCallAccumulator(req.provider.kind) : null
+    let text = ''
+    for await (const c of parseBody(body, used, acc)) {
+      if (!native && wantTools && c.type === 'text') text += c.text
+      yield c
     }
-    if (kind === 'gemini') {
-      const gs: GeminiState = { inThink: false, pending: '' }
-      for await (const ev of sseEvents(res.body)) for (const c of parseGeminiData(ev.data, gs)) yield c
-      for (const c of thinkSplit(gs, '', true)) yield c
-      if (gs.usage) yield { type: 'usage', usage: gs.usage }
-      return
-    }
-    const state = { inputTokens: 0 }
-    for await (const ev of sseEvents(res.body)) {
-      const out = kind === 'anthropic' ? parseAnthropicEvent(ev, state) : parseOpenAIData(ev.data)
-      if (out === 'done') {
-        if (kind !== 'anthropic') continue // keep reading: usage may follow [DONE]-less
-        return
-      }
-      for (const c of out) yield c
-    }
+    if (!native && wantTools) for (const call of parseXmlToolCalls(text)) yield { type: 'tool-call', call }
   } catch (e) { throw explainNetworkError(e, req.provider) }
 }
 

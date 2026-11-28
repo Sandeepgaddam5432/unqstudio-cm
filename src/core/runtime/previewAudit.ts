@@ -33,7 +33,7 @@ export interface PreviewObservation { consoleErrors: string[]; network: NetworkE
  */
 export async function observePreview(o: {
   getConsoleErrors: () => string[]; getNetwork: () => NetworkEntry[]; runAudit: () => Promise<DomAuditReport | null>
-  observeMs?: number; pollMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number; isAborted?: () => boolean
+  observeMs?: number; /** Exit early once this long has passed with a clean console/network (fast settle). */ settleMs?: number; pollMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number; isAborted?: () => boolean
 }): Promise<PreviewObservation> {
   const budget = Math.min(10_000, Math.max(0, o.observeMs ?? 4000))
   const poll = o.pollMs ?? 150
@@ -43,6 +43,7 @@ export async function observePreview(o: {
   let early = false
   while (now() - t0 < budget && !o.isAborted?.()) {
     if (o.getConsoleErrors().length || o.getNetwork().some(isFailedRequest)) { early = true; break }
+    if (o.settleMs !== undefined && now() - t0 >= o.settleMs) break
     await sleep(poll)
   }
   const report = await o.runAudit()

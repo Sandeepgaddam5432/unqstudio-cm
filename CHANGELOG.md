@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.7.0 — Milestone B: native tools, bundled TS worker + squiggles, auto-verify, ✓ Verified receipt, smart routing
+- **Native tool calling on all 4 wires** (`stream.ts`, `types.ts`, `tools.ts`): `tools`/`rawMessages`, `StreamChunk{tool-call, tool-fallback}`, accumulation for OpenAI/Anthropic/Gemini/Ollama, automatic XML fallback on `isToolUnsupportedError`.
+- **`core/ai/toolExecutors.ts`**: 12 real executors (lock-aware mutations, `find_symbols` via repoMap + projectBrain, `verify_project`, `inspect_preview` with optional vision screenshot) and `executeToolCalls` (parallel read-only, sequential mutations). `runToolLoop` in `agentLoop.ts`.
+- **`store/autoVerify.ts` + `store/chat.ts`**: after a Build turn the real preview build + TypeScript worker + bridge console/network/DOM audit feed `runVerifyLoop`; failures go to the native-tool fixer; honest `ChatMessage.receipt` persisted in IndexedDB; one checkpoint for fixes, whole-turn Undo unchanged.
+- **CodeMirror inline TypeScript diagnostics** (`ui/code/tsDiagnostics.ts`, `CodeEditor.tsx`): wavy underline, gutter dot, hover `TS<code>: message`, Diagnostics bar + **Fix with AI**; 600 ms debounce with stale cancellation.
+- **`✓ Verified` receipt badge** (`ui/chat/VerifyReceiptBadge.tsx`) in `MessageView`; `requestScreenshot` in `ui/preview/bridge.ts`; `flags.visualVerify`; `observePreview({settleMs})`.
+- **Smart routing**: `fastProvider/fastModel`, `utilityConfig()`, Settings → Chat & Editor selector (`SelectSheet`); used by the prompt enhancer and inline ⌘K (model chip).
+- **Tests**: `recovery.test.tsx`, `toolExecutors.test.ts`, `toolsWire.test.ts`, `verifyReceipt.test.tsx`, `tsDiagnostics.test.ts`, `utilityConfig.test.ts`; 24 new Chromium checks (build chunks, real TS worker TS2322 squiggle, bridge network/audit/screenshot, receipt + RecoveryCard zero-overflow @1440/@390).
+- **Docs**: streaming reliability (P0 #0) and #16 promoted to VERIFIED; #1 #2 #4 #9 advanced but honestly still PARTIAL (no live-LLM run; `ask_user`/`update_rules` UI is Milestone C).
+
 ## v3.6.1 — 100x master roadmap (documentation only)
 - Added `DOCS/10-100X-MASTER-ROADMAP.md`: dual-track architecture, P0 streaming unblocker, Top-5 order, all 41 capabilities upgraded to frontier specs, agent-needs self-critique, phased order. Statuses audited at `05ea311`: **5 VERIFIED · 22 PARTIAL · 10 MISSING · 4 TRACK-B**.
 - Wired into `AGENTS.md`, `CLAUDE.md`, `README.md`, `DOCS/08` and the `verify:docs` required-file list.

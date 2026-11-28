@@ -9,7 +9,8 @@ import { popoutWrapper } from '@/core/runtime/previewHtml'
 import { downloadBlob, slugify } from '@/lib/util'
 import { toast } from '@/store/toast'
 import { cn } from '@/lib/cn'
-import { postToPreview, resolveAudit, setPreviewFrame } from './bridge'
+import { postToPreview, requestAudit, requestScreenshot, resolveAudit, resolveScreenshot, setPreviewFrame } from './bridge'
+import { registerPreviewBridge } from '@/store/previewPorts'
 import { isFailedRequest, isNetworkMessage, type DomAuditReport } from '@/core/runtime/previewAudit'
 import { getAdapter } from '@/core/vfs/idbAdapter'
 import { useProjects } from '@/store/projects'
@@ -141,13 +142,14 @@ export function Preview({ className, toolbarExtra }: { className?: string; toolb
         case 'thumb': void saveThumb(d); break
         case 'route': { const r = parseRouteMessage(d); if (r) S.set({ route: r.path }); break }
         case 'inspect:select': S.set({ selected: d.info }); break
-        case 'screenshot': pending.get(d.id)?.(d); pending.delete(d.id); break
+        case 'screenshot': resolveScreenshot(d.id, typeof d.dataUrl === 'string' ? d.dataUrl : null); pending.get(d.id)?.(d); pending.delete(d.id); break
       }
     }
     window.addEventListener('message', onMsg)
     return () => { clearTimeout(timer); window.removeEventListener('message', onMsg) }
   }, [])
 
+  useEffect(() => { registerPreviewBridge({ requestAudit, requestScreenshot }); return () => registerPreviewBridge(null) }, [])
   useEffect(() => { postToPreview(frame.current, { type: 'theme', dark: p.appearance === 'dark' }) }, [p.appearance])
   useEffect(() => { postToPreview(frame.current, { type: 'inspect:enable', on: p.inspectMode }) }, [p.inspectMode])
 
