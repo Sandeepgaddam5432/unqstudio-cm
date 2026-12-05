@@ -237,7 +237,7 @@ export function ModelPicker({ close }: { close: () => void }) {
         <div ref={head} data-picker-head className="sticky top-0 z-20 space-y-2 bg-secondary px-2 pb-2 pt-2 shadow-[0_1px_0_var(--c-line,transparent)] md:bg-panel">
           <label className="glass-field flex h-10 items-center gap-2 rounded-xl px-3 text-muted focus-within:ring-2 focus-within:ring-accent/20">
             <Search size={14} className="shrink-0" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onNavKey} role="combobox" aria-expanded="true" aria-controls="mp-rows" aria-autocomplete="list" aria-activedescendant={activeIdx >= 0 ? `mp-row-${activeIdx}` : undefined} placeholder="Search models, providers, vision, reasoning, free…" aria-label="Search models" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onNavKey} role="combobox" aria-expanded="true" aria-controls="mp-rows" aria-autocomplete="list" aria-activedescendant={activeIdx >= 0 ? `mp-row-${activeIdx}` : undefined} placeholder="Search models, providers, vision, reasoning, free…" aria-label="Search models" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-tertiary" />
           </label>
           <div className="scrollbar-none -mx-0.5 flex gap-1 overflow-x-auto px-0.5" role="tablist" aria-label="Provider filter" data-no-sheet-drag>
             {TABS.map((t) => (

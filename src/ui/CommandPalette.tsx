@@ -83,7 +83,7 @@ export default function CommandPalette() {
               else if (e.key === 'Escape') setPaletteOpen(false)
             }}
             placeholder="Search files, actions, models, templates, themes…"
-            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
+            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-tertiary"
           />
           <Kbd>esc</Kbd>
         </div>

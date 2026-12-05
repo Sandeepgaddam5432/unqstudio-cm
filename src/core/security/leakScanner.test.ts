@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { formatLeaks, publishBlockers, scanFiles, shannonEntropy } from './leakScanner'
+import { assertNoLeaks, formatLeaks, isEnvFile, publishBlockers, scanFiles, shannonEntropy } from './leakScanner'
 
 // Fixtures are assembled at runtime so no literal key-shaped strings live in the repo (push protection / our own scanner).
 const b64u = (o: object) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -35,5 +35,21 @@ describe('leak scanner', () => {
     expect(scanFiles({ '/node_modules/x/index.js': FX.openai, '/src/ok.ts': 'export const a = "hello world"' })).toEqual([])
     expect(shannonEntropy('aaaa')).toBe(0)
     expect(shannonEntropy('abcdefgh')).toBeCloseTo(3, 5)
+  })
+})
+
+describe('publish gate (v3.10)', () => {
+  it('isEnvFile matches .env* but not templates or lookalikes', () => {
+    expect(isEnvFile('/.env')).toBe(true)
+    expect(isEnvFile('/.env.local')).toBe(true)
+    expect(isEnvFile('src/.env.production')).toBe(true)
+    expect(isEnvFile('/.env.example')).toBe(false)
+    expect(isEnvFile('/src/env.ts')).toBe(false)
+    expect(isEnvFile('/.envrc')).toBe(false)
+  })
+  it('assertNoLeaks throws on blockers and passes clean/warn-only files', () => {
+    expect(() => assertNoLeaks({ '/src/a.ts': `const k = '${'sk-' + 'A'.repeat(30)}'` })).toThrow(/Secret leak check failed/)
+    expect(() => assertNoLeaks({ '/src/a.ts': 'export const a = 1' })).not.toThrow()
+    expect(() => assertNoLeaks({ '/.env': 'RANDOM_BLOB=aB3dE5gH7jK9mN1pQ2sT4vW6yZ8cF0xR' })).not.toThrow() // warn-only
   })
 })

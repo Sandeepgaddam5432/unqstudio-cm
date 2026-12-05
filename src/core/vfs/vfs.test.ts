@@ -236,6 +236,13 @@ describe('ZIP codec', () => {
     const out = await JSZip.loadAsync(await blob.arrayBuffer())
     expect(Object.keys(out.files)).toContain('partial/package.json')
   })
+  it('export gate: .env is excluded and leaked secrets block the zip (v3.10)', async () => {
+    const JSZip = (await import('jszip')).default
+    const withEnv = { '/src/App.tsx': { c: 'x', e: 'utf8' as const }, '/.env': { c: 'TOKEN=1', e: 'utf8' as const } }
+    const zip = await JSZip.loadAsync(await (await exportZip(withEnv, 'Gate')).arrayBuffer())
+    expect(Object.keys(zip.files).some((n) => n.endsWith('/.env'))).toBe(false)
+    await expect(exportZip({ '/src/k.ts': { c: `k='sk-${'A'.repeat(30)}'`, e: 'utf8' as const } }, 'Gate')).rejects.toThrow(/Secret leak check failed/)
+  })
 })
 
 describe('diff helpers', () => {

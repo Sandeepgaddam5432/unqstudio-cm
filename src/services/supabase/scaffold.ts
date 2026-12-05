@@ -111,6 +111,7 @@ export const SETUP_NOTICE_TSX = `export function SetupNotice() {
 /** Files that turn a project into a working full-stack app: typed client, env, auth + CRUD/realtime hooks, auth form, starter migration. */
 export function fullstackScaffold(opts: { url: string; key: string; tables?: Table[]; table?: string }): Record<string, string> {
   const url = opts.url.replace(/\/+$/, '')
+  const key = clientSnippetSafe(opts.key) // throws on service_role / sb_secret_ keys — only public keys may land in /.env
   return {
     '/src/lib/supabase.ts': CLIENT_TS,
     '/src/lib/database.types.ts': generateTypes(opts.tables ?? []),
@@ -118,7 +119,7 @@ export function fullstackScaffold(opts: { url: string; key: string; tables?: Tab
     '/src/hooks/useTable.ts': USE_TABLE_TS,
     '/src/components/AuthForm.tsx': AUTH_FORM_TSX,
     '/src/components/SetupNotice.tsx': SETUP_NOTICE_TSX,
-    '/.env': `VITE_SUPABASE_URL=${url}\nVITE_SUPABASE_ANON_KEY=${opts.key}\n`,
+    '/.env': `VITE_SUPABASE_URL=${url}\nVITE_SUPABASE_ANON_KEY=${key}\n`,
     '/.env.example': `VITE_SUPABASE_URL=${url || 'https://your-project.supabase.co'}\nVITE_SUPABASE_ANON_KEY=your-anon-key\n`,
     '/supabase/migrations/0001_init.sql': defaultMigration(opts.table ?? 'notes'),
   }

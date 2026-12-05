@@ -135,3 +135,6 @@ E2E (`npm run e2e`) captures `DOCS/screenshots/v31-{home-mobile,projects-mobile,
 ## v3.9 resizable panels + provider organization
 - `SplitPane` grip-chip handle (13px zone, three-dot pill, drag glow, ARIA slider semantics, double-click reset); sidebar width drag (`unq.sidebarW`, 200–420px); theme panel width drag (`unq.themeW`, 220–480px). One grip language across all dividers.
 - Model picker: provider identity headers (count + key status + Active), provider-labelled flat rows, provider-grouped search, indented nested models. Providers Hub subline pattern mirrors it. Composer textarea bare (inner box removed) + shell focus ring. See `DOCS/09` §13.
+
+## v3.10 publish-gate errors + browser surfaces
+- Leak-gate errors render through existing publish logs/toasts (file:line + masked preview + remediation). `caret-color` themed from `--c-accent`; placeholder contrast ≥4.5:1 via `--fg-tertiary`. See `DOCS/09` §14.

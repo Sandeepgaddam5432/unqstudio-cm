@@ -66,11 +66,13 @@ export function assertPublicHttpsUrl(raw: unknown, selfHost?: string): URL {
 
 const isLocalOrigin = (o: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(o)
 
-/** CORS for the app origin only (same origin as this deployment, or a localhost dev origin). `null` → origin not allowed. */
+/** CORS for the app origin only (same origin as this deployment, or a localhost dev origin). `null` → origin not allowed.
+ * Requests without an Origin header are rejected too: the app always sends one, so no-Origin callers are scripts/abuse, not users.
+ * (Origin is spoofable by non-browser clients — edge rate limiting on the deployed Pages project remains the deployer's job.) */
 export function corsHeadersFor(request: Request): Record<string, string> | null {
   const origin = request.headers.get('Origin')
   const base: Record<string, string> = { 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Expose-Headers': 'x-unq-proxy, x-unq-upstream-status, retry-after', 'Access-Control-Max-Age': '600', Vary: 'Origin' }
-  if (!origin) return base // same-origin navigation / non-browser caller
+  if (!origin) return null // non-browser callers may not use the proxy
   let self = ''
   try { self = new URL(request.url).origin } catch { /* ignore */ }
   if (origin !== self && !isLocalOrigin(origin)) return null

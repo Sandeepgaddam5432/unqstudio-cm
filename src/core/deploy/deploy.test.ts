@@ -173,6 +173,15 @@ describe('static hosts', () => {
     expect(await zip.file('integrity/public/p.bin.png')!.async('base64')).toBe('AAEC')
     expect(zip.file('integrity/package.json')).toBeTruthy()
   })
+  it('publish leak gate: .env never ships to git and hard secrets block publish/deploy', () => {
+    const snap = { '/src/App.tsx': { c: 'x', e: 'utf8' as const }, '/.env': { c: 'VITE_API=xxxx', e: 'utf8' as const }, '/.env.example': { c: 'VITE_API=your-key', e: 'utf8' as const } }
+    const git = snapshotToDeployFiles(snap, 'Demo')
+    expect(git.map((f) => f.path)).not.toContain('.env')
+    expect(git.map((f) => f.path)).toContain('.env.example')
+    const leaky = { '/src/k.ts': { c: `const k = 'sk-${'A'.repeat(30)}'`, e: 'utf8' as const } }
+    expect(() => snapshotToDeployFiles(leaky, 'Demo')).toThrow(/Secret leak check failed/)
+    expect(() => staticSiteFiles('<html></html>', { '/.env': { c: 'VITE_SERVICE_ROLE_KEY=abc123', e: 'utf8' as const } })).toThrow(/Secret leak check failed/)
+  })
 })
 
 describe('Supabase', () => {

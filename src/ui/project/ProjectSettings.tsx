@@ -53,7 +53,7 @@ function Overview({ close }: { close: () => void }) {
     const url = fallbackThumbnail(vfs.meta.name)
     if (await persistThumbnail(getAdapter(), vfs.meta.id, url)) { vfs.meta.thumbnail = url; setThumb(url); toast.success('Thumbnail refreshed') }
   }
-  const zip = async () => { const { exportZip } = await import('@/core/vfs/zip'); downloadBlob(await exportZip(vfs.snapshot(), vfs.meta.name, { scaffold: true }), `${slugify(vfs.meta.name)}.zip`); toast.success('Runnable ZIP downloaded') }
+  const zip = async () => { try { const { exportZip } = await import('@/core/vfs/zip'); downloadBlob(await exportZip(vfs.snapshot(), vfs.meta.name, { scaffold: true }), `${slugify(vfs.meta.name)}.zip`); toast.success('Runnable ZIP downloaded') } catch (e) { toast.error('Export failed', e instanceof Error ? e.message : String(e)) } }
   return (
     <div className="space-y-5" data-ps-section="overview">
       <div><Label>Project name</Label><Input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()} aria-label="Project name" /></div>

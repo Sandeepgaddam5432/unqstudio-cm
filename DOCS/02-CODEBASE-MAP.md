@@ -105,7 +105,7 @@ Cloudflare Pages Functions (edge).
 ### `functions/api/proxy.ts`
 
 **Purpose:** Cloudflare Pages Function POST /api/proxy: streaming CORS proxy for custom providers (SSRF guard: public https hosts only, app-origin CORS, SSE pass-through, upstream status/errors forwarded verbatim).  
-**Size:** 146 lines
+**Size:** 148 lines
 
 **Exports:**
 
@@ -1065,14 +1065,14 @@ Publishing: GitHub/GitLab/Netlify/Vercel/Cloudflare deployers and Supabase explo
 ### `src/core/deploy/static.ts`
 
 **Purpose:** Turns a VFS snapshot into deployable static files (compiled bundle + index.html) for the host deployers.  
-**Size:** 24 lines
+**Size:** 29 lines
 
 **Exports:**
 
 - `export function snapshotToDeployFiles(snap: Snapshot, name: string, extra: Record<string, string> = {}): DeployFile[]`
 - `export function staticSiteFiles(html: string, snap: Snapshot): StaticFile[]`
 
-**Internal dependencies:** `src/core/deploy/common.ts`, `src/core/vfs/scaffold.ts`, `src/core/vfs/types.ts`
+**Internal dependencies:** `src/core/deploy/common.ts`, `src/core/security/leakScanner.ts`, `src/core/vfs/scaffold.ts`, `src/core/vfs/types.ts`
 
 ### `src/core/deploy/supabase.ts`
 
@@ -1417,7 +1417,7 @@ In-browser build runtime: esbuild-wasm engine, VFS resolver plugin, preview HTML
 ### `src/core/security/leakScanner.ts`
 
 **Purpose:** Secret-leak scanner: provider key patterns (OpenAI, Anthropic, GitHub, Google, Stripe live, AWS, private keys, Supabase service_role JWT) plus .env client-var and entropy checks, with file/line/remediation and publish-blocker filtering.  
-**Size:** 54 lines
+**Size:** 63 lines
 
 **Exports:**
 
@@ -1427,6 +1427,8 @@ In-browser build runtime: esbuild-wasm engine, VFS resolver plugin, preview HTML
 - `export function scanFiles(files: Record<string, string>): LeakFinding[]`
 - `export const publishBlockers = …`
 - `export const formatLeaks = …`
+- `export const isEnvFile = …`
+- `export function assertNoLeaks(files: Record<string, string>): void`
 
 ## `src/core/vfs/`
 
@@ -1701,7 +1703,7 @@ Virtual file system, IndexedDB persistence, checkpoints, zip import/export, loca
 ### `src/core/vfs/zip.ts`
 
 **Purpose:** ZIP export (jszip) of a project and import of a ZIP into a new project.  
-**Size:** 49 lines
+**Size:** 53 lines
 
 **Exports:**
 
@@ -1709,7 +1711,7 @@ Virtual file system, IndexedDB persistence, checkpoints, zip import/export, loca
 - `export interface ImportedProject { files: Snapshot; name?: string; skipped: string[] }`
 - `export async function importZip(data: Blob | ArrayBuffer | Uint8Array): Promise<ImportedProject>`
 
-**Internal dependencies:** `src/core/vfs/scaffold.ts`, `src/core/vfs/types.ts`, `src/core/vfs/vfs.ts`, `src/lib/util.ts`
+**Internal dependencies:** `src/core/security/leakScanner.ts`, `src/core/vfs/scaffold.ts`, `src/core/vfs/types.ts`, `src/core/vfs/vfs.ts`, `src/lib/util.ts`
 
 ## `src/lib/`
 
@@ -1909,7 +1911,7 @@ Small framework-free helpers and hooks.
 ### `src/services/supabase/clientSafe.ts`
 
 **Purpose:** Guard that refuses to embed a service_role key in browser code.  
-**Size:** 8 lines
+**Size:** 9 lines
 
 **Exports:**
 
@@ -1960,7 +1962,7 @@ Small framework-free helpers and hooks.
 ### `src/services/supabase/scaffold.ts`
 
 **Purpose:** Full-stack scaffold (typed client, .env, useSession/useTable hooks, AuthForm) and .env parsing for preview injection.  
-**Size:** 127 lines
+**Size:** 128 lines
 
 **Exports:**
 

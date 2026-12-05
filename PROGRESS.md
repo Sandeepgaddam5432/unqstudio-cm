@@ -1,4 +1,4 @@
-# PROGRESS — UnQStudio v3.9.0
+# PROGRESS — UnQStudio v3.10.0
 
 | Milestone | Status |
 |---|---|
@@ -29,6 +29,7 @@
 | V3.2-M5 Full-colour Connectors Hub, custom connectors, Supabase full-stack engine | ✅ done |
 | V3.8 Premium UI/UX overhaul — signature gradient system, organized sidebar/workspace chrome, upgraded primitives, staggered motion | ✅ done |
 | V3.9 Resizable panels + provider/model organization — grip handles on every split, drag-width sidebar/theme panel, provider-labelled picker, bare composer | ✅ done |
+| V3.10 Security hardening + craft-floor polish — publish leak gate (git/static/zip), Supabase service-key guard, proxy Origin requirement, caret/placeholder contrast | ✅ done |
 
 Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks. Unit tests need Node ≥ 22.
 
@@ -48,6 +49,13 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 ## v3.6.0 — Phase 3/5 core logic
 - [x] leakScanner · hunkDiff · projectBrain · npmSearch · a11yChecks · erd (all unit-tested) · [ ] every UI surface for them (MISSING) · [ ] share function / deploy history / insights (MISSING) · [ ] Phase 4 redesign (MISSING).
 | v3.6.1 100x master roadmap (`DOCS/10`) + doc cleanup | ✅ done (docs only; no capability status changed) |
+
+## v3.10.0 — Security hardening (publish leak gate) + craft-floor polish
+- [x] **Publish leak gate wired** (`src/core/security/leakScanner.ts` `assertNoLeaks`/`isEnvFile`, previously dead code): `snapshotToDeployFiles` (GitHub/GitLab push) excludes `.env*` (except `.env.example`) and throws on blocking secrets; `staticSiteFiles` (Netlify/Vercel/Cloudflare) scans source + compiled html (catches inlined `VITE_*` secrets); `exportZip` (ZIP download/export) excludes `.env*` and blocks on hard secrets. Gate errors surface in the existing publish logs/toasts.
+- [x] **Supabase scaffold guard**: `fullstackScaffold` now calls `clientSnippetSafe` before writing `/.env`; `clientSnippetSafe` also rejects `sb_secret_` keys (not just `service_role` JWTs)
+- [x] **Proxy**: requests without an `Origin` header are rejected (403) — the app always sends one; edge rate limiting remains a deployment-side `needs_validation` item
+- [x] **Craft-floor browser surfaces** (impeccable audit): `caret-color` themed from the accent; placeholders raised from `--fg-quaternary` (~2–3:1) to `--fg-tertiary` (≥4.5:1) on Field/CommandPalette/ModelPicker/InlineEdit/sidebar search
+- [x] Gates at v3.10.0: tsc ✓ · eslint ✓ · vitest 59 files / 718 tests ✓ (6 new gate tests) · verify:docs ✓ · build ✓
 
 ## v3.9.0 — Resizable panels, provider organization, bare composer
 - [x] Every split is obviously draggable: `SplitPane` handle is now a 13px grip chip (three-dot pill, hairline, accent glow while dragging, `aria-valuenow`, double-click reset) instead of an invisible 1px line; keyboard arrows preserved

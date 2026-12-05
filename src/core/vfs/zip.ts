@@ -2,6 +2,7 @@ import { slugify } from '@/lib/util'
 import { ensureScaffold } from './scaffold'
 import type { Snapshot } from './types'
 import { isBinaryPath, normalizePath } from './vfs'
+import { assertNoLeaks, isEnvFile } from '../security/leakScanner'
 
 const IGNORED = /(^|\/)(node_modules|\.git|dist|\.next|\.DS_Store|__MACOSX)(\/|$)/
 const MAX_FILE = 3 * 1024 * 1024
@@ -13,9 +14,12 @@ export async function exportZip(snap: Snapshot, name: string, opts: { scaffold?:
   const root = slugify(name)
   const text: Record<string, string> = {}
   for (const [p, e] of Object.entries(snap)) if (e.e === 'utf8') text[p] = e.c
-  const finalText = opts.scaffold === false ? text : ensureScaffold(text, name)
+  const merged = opts.scaffold === false ? text : ensureScaffold(text, name)
+  const finalText: Record<string, string> = {}
+  for (const [p, c] of Object.entries(merged)) if (!isEnvFile(p)) finalText[p] = c // leak gate: .env never leaves the device in an export
+  assertNoLeaks(finalText)
   for (const [p, c] of Object.entries(finalText)) if (!p.endsWith('/.keep')) zip.file(`${root}${p}`, c)
-  for (const [p, e] of Object.entries(snap)) if (e.e === 'base64') zip.file(`${root}${p}`, e.c, { base64: true })
+  for (const [p, e] of Object.entries(snap)) if (e.e === 'base64' && !isEnvFile(p)) zip.file(`${root}${p}`, e.c, { base64: true })
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } })
 }
 

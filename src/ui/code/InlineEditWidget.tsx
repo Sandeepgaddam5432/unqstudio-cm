@@ -47,7 +47,7 @@ export function InlineEditWidget({ path, target, onAccept, onClose }: { path: st
       <div className="flex items-center gap-1.5">
         <Sparkles size={13} className="shrink-0 text-accent" />
         <input ref={input} value={instruction} onChange={(e) => setInstruction(e.target.value)} disabled={phase === 'streaming'} placeholder={`Edit lines ${target.startLine}–${target.endLine}… e.g. add loading skeleton & aria labels`} aria-label="Edit instruction"
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint" />
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-tertiary" />
         {phase === 'streaming' ? <Spinner size={13} /> : <Button size="icon-sm" variant="ghost" aria-label="Run edit" onClick={() => void run()} disabled={!instruction.trim()}><CornerDownLeft size={13} /></Button>}
         {chip && <span data-inline-model className="hidden max-w-[7rem] shrink-0 truncate rounded-full bg-subtle px-1.5 py-0.5 text-[10px] text-faint sm:inline" title={`Running on ${chip}`}>{chip}</span>}
         <Button size="icon-sm" variant="ghost" aria-label="Close inline edit" onClick={onClose}><X size={13} /></Button>

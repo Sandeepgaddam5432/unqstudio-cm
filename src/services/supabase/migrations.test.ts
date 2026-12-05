@@ -21,6 +21,14 @@ describe('supabase full-stack engine', () => {
     expect(parseDotEnv(f['/.env'])).toEqual({ VITE_SUPABASE_URL: 'https://abcd.supabase.co', VITE_SUPABASE_ANON_KEY: 'SECRETKEY123' })
     expect(f['/src/lib/supabase.ts']).not.toContain('SECRETKEY123')
   })
+  it('refuses service_role / sb_secret_ keys in the scaffold env (v3.10)', () => {
+    const b64u = (o: object) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const serviceJwt = `${b64u({ alg: 'HS256' })}.${b64u({ role: 'service_role' })}.${'sig'.repeat(5)}`
+    expect(() => fullstackScaffold({ url: 'https://x.supabase.co', key: serviceJwt })).toThrow(/service_role/)
+    expect(() => fullstackScaffold({ url: 'https://x.supabase.co', key: 'sb_' + 'secret_' + 'x'.repeat(20) })).toThrow(/sb_secret_/)
+    const anonJwt = `${b64u({ alg: 'HS256' })}.${b64u({ role: 'anon' })}.${'sig'.repeat(5)}`
+    expect(fullstackScaffold({ url: 'https://x.supabase.co', key: anonJwt })['/.env']).toContain(anonJwt)
+  })
   it('makes the agent prompt aware of the connected project', () => {
     expect(fullstackBlock({})).toBe('')
     expect(fullstackBlock({ supabase: { url: 'https://x.supabase.co', hasClient: false, hasEnv: false, tables: ['notes'] } })).toContain('notes')

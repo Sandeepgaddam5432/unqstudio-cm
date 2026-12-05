@@ -51,3 +51,12 @@ export function scanFiles(files: Record<string, string>): LeakFinding[] {
 /** Findings that must stop a publish / git push / deploy. */
 export const publishBlockers = (f: LeakFinding[]): LeakFinding[] => f.filter((x) => x.severity === 'block')
 export const formatLeaks = (f: LeakFinding[]): string => f.map((x) => `${x.file}:${x.line} [${x.kind}] ${x.preview} — ${x.remediation}`).join('\n')
+
+/** Env files that must never be published (`/.env`, `/.env.local`, …). `.env.example` templates stay (still scanned). */
+export const isEnvFile = (path: string): boolean => /(^|\/)\.env(\.|$)/.test(path) && !/(^|\/)\.env\.example$/.test(path)
+
+/** Publish gate: throws with file:line findings when any blocking secret is present. Callers surface `e.message`. */
+export function assertNoLeaks(files: Record<string, string>): void {
+  const blockers = publishBlockers(scanFiles(files))
+  if (blockers.length) throw new Error(`Secret leak check failed \u2014 nothing was published.\n${formatLeaks(blockers)}\nRemove or rotate these values, then try again.`)
+}

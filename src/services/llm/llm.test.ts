@@ -43,6 +43,11 @@ describe('proxy handler', () => {
     const bad = await handleProxy(req({ url: 'https://api.example.com' }, { headers: { Origin: 'https://evil.example' } }))
     expect(bad.status).toBe(403)
   })
+  it('rejects requests without an Origin header (v3.10)', async () => {
+    expect(corsHeadersFor(new Request(`${ORIGIN}/api/proxy`))).toBeNull()
+    const res = await handleProxy(new Request(`${ORIGIN}/api/proxy`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://api.example.com' }) }))
+    expect(res.status).toBe(403)
+  })
   it('rejects GET, bad envelopes, bad methods and private targets without calling upstream', async () => {
     let calls = 0
     const f = (async () => { calls++; return new Response('x') }) as typeof fetch

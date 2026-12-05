@@ -2,6 +2,13 @@
 
 ## Changelog
 
+### v3.10.0 — Security hardening: publish leak gate (behaviour change)
+- **Leak gate at every exit boundary:** `assertNoLeaks`/`isEnvFile` (`leakScanner.ts`) enforced in `snapshotToDeployFiles` (git push), `staticSiteFiles` (static deploy; scans source + compiled html), and `exportZip` (ZIP export). `.env*` (except `.env.example`) never ships; blocking findings (provider keys, `service_role` JWTs, `VITE_*` secrets, private keys) abort with `file:line [kind] preview — remediation`. Warn-level entropy findings never block.
+- **Supabase guard:** `fullstackScaffold` enforces `clientSnippetSafe` (now also rejects `sb_secret_`) before writing `/.env`.
+- **Proxy:** no-`Origin` requests get 403 (was: allowed). Edge rate limiting remains `needs_validation` (deployment config, not in repo).
+- **ADR-3.10.0-1:** Secrets are stopped at the last trusted decision point (the snapshot→artifact builders), not in each UI tab — one gate, three exits, identical semantics. Exclusion for env files (they are config, not code), hard-block for pattern hits (they are credentials).
+- **ADR-3.10.0-2:** Origin-presence is a speed bump, not authentication — documented as such in `functions/api/proxy.ts`; the honest residual control is Cloudflare rate limiting on the deployed project.
+
 ### v3.9.0 — Resizable panels + provider organization (presentation only)
 - **Panels:** `SplitPane` grip chip (13px hit zone, three-dot pill, drag glow, ARIA value, double-click reset); sidebar width drag 200–420px (`unq.sidebarW`); theme panel width drag 220–480px (`unq.themeW`). All dividers share one grip language.
 - **Providers:** picker headers = provider identity (icon tile, count, key status, Active badge, chevron); flat rows carry a provider label; search groups by provider; nested models indent. Providers Hub rows mirror the same subline pattern. Composer textarea is bare (no inner box) with a container focus ring.

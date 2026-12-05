@@ -72,13 +72,13 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
           <span className="block truncate text-[16px] font-semibold leading-tight tracking-tight">UnQStudio</span>
           <span className="block text-[11px] leading-tight text-faint">AI Studio</span>
         </span>
-        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.9</span>
+        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.10</span>
       </div>
       <div className="space-y-2 px-3 pt-1">
         <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press grad-accent flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110"><Plus size={16} />New Project</button>
         <div className="relative">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle/70 pl-8 pr-2 text-[13px] shadow-xs-surface outline-none transition-all focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
+          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle/70 pl-8 pr-2 text-[13px] shadow-xs-surface outline-none transition-all placeholder:text-fg-tertiary focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
         </div>
       </div>
       <div className="space-y-0.5 px-3 pb-1" data-sidebar-views>
