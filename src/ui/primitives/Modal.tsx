@@ -39,28 +39,28 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   if (mobile) return <BottomSheet open onClose={onClose} title={title} description={description} footer={footer}>{children}</BottomSheet>
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
-      <div className="animate-fade absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="animate-fade absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         className={cn(
-          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl glass-pop sm:rounded-2xl',
+          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] glass-pop shadow-xl-surface sm:rounded-[24px]',
           sizes[size],
         )}
       >
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-line bg-gradient-to-b from-subtle/70 to-transparent px-6 py-5">
             <div className="min-w-0">
-              {title && <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>}
-              {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
+              {title && <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>}
+              {description && <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p>}
             </div>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
               <X size={15} />
             </Button>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-auto px-6 py-5">{children}</div>
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-subtle/50 px-6 py-4">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -74,15 +74,15 @@ export function Drawer({ open, onClose, title, children, width = 760 }: { open: 
   if (mobile) return <BottomSheet open onClose={onClose} title={title} tall flush>{children}</BottomSheet>
   return createPortal(
     <div className="fixed inset-0 z-[65] flex justify-end">
-      <div className="animate-fade absolute inset-0 bg-black/45" onClick={onClose} />
+      <div className="animate-fade absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <aside
         role="dialog"
         aria-modal="true"
         style={{ width: `min(${width}px, 100vw)` }}
-        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0"
+        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0 shadow-xl-surface"
       >
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
-          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-gradient-to-b from-subtle/70 to-transparent px-5">
+          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
             <X size={15} />
           </Button>

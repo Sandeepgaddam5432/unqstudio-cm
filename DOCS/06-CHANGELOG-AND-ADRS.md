@@ -2,6 +2,12 @@
 
 ## Changelog
 
+### v3.8.0 — Premium UI/UX overhaul (presentation only)
+- Signature gradient system (`--grad-accent` indigo→violet, `--glow-accent`) layered **over** the untouched OKLCH ladder — the ladder values are pinned by `scripts/e2e.mjs` check #7, so v3.8 adds utilities (`.grad-accent`, `.text-grad`, `.card-lift`, `.animate-rise`) instead of retuning tokens.
+- Upgraded primitives (Button/Field/Switch/Badge/Kbd/EmptyState/Section/Tabs/Modal/Toast), organized sidebar (active-view pill, gradient avatars, account card), glass top bars (workspace/chat/preview), gradient Publish/send/FAB/nav accents, Home hero hierarchy + trust row, hover-lift cards.
+- **ADR-3.8.0-1:** Premium identity comes from a *layer*, not a token rewrite — gradient/glow/motion utilities compose with existing tokens, so light/dark/warm themes and the e2e ladder check stay intact. One accent per view rule preserved (gradient counts as the accent).
+- Gates: tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · verify:docs ✓ · build ✓.
+
 ### v2.0 — V2-M6 · Playwright E2E + visual audit
 - `scripts/e2e.mjs` rewritten: 78 checks at 1440×900, 768×1024 and 375×812 — dropdown anchoring (scroll, resize, trigger movement), mathematical zero-overlap + zero-horizontal-overflow audit of chat header/messages/composer/every toolbar button, bottom-sheet behaviour, registry + live `/models` fetch (mocked), SEO/AEO assets, auth UI, v1 regression (SaaS compile in sandboxed iframe, Ctrl+E, theme, palette), zero console errors.
 - Bugs found and fixed by the audit: chat header overflow in narrow split panes (container query `@lg`), mobile top-bar title collision with the Studio/Code switch (hidden <768px; bottom nav replaces it).

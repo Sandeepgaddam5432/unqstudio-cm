@@ -3605,7 +3605,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/ChatsView.tsx`
 
 **Purpose:** Chats view: rows with unread dot and file-count badge, search, All/Unread/Scheduled/Archived filter, archive and read state.  
-**Size:** 106 lines · React component module
+**Size:** 109 lines · React component module
 
 **Exports:**
 
@@ -3618,7 +3618,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/Home.tsx`
 
 **Purpose:** Home entry: mobile renders MobileHome (single screen); desktop keeps the launchpad with floating composer, starter chips, project grid and Templates & Showcase.  
-**Size:** 312 lines · React component module
+**Size:** 324 lines · React component module
 
 **Exports:**
 
@@ -3670,7 +3670,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/ProjectCard.tsx`
 
 **Purpose:** Project grid card with live thumbnail and hover-only star/actions on desktop.  
-**Size:** 50 lines · React component module
+**Size:** 51 lines · React component module
 
 **Exports:**
 
@@ -3683,7 +3683,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/ProjectsView.tsx`
 
 **Purpose:** Projects view: mobile 88px rows with pin/menu, desktop 16:9 card grid, search + sort filter, floating New project.  
-**Size:** 121 lines · React component module
+**Size:** 124 lines · React component module
 
 **Exports:**
 
@@ -3818,13 +3818,13 @@ App-level layout: collapsible left navigation sidebar / mobile drawer.
 ### `src/ui/layout/AppSidebar.tsx`
 
 **Purpose:** Collapsible left navigation: persisted desktop rail and swipe-dismissable mobile drawer with New Project, search, Starred, Recent, Templates, account, theme and settings.  
-**Size:** 122 lines · React component module
+**Size:** 146 lines · React component module
 
 **Exports:**
 
 - `export function AppSidebar()`
 
-**Internal dependencies:** `src/core/vfs/types.ts`, `src/lib/cn.ts`, `src/lib/haptics.ts`, `src/lib/projectFilters.ts`, `src/lib/useMedia.ts`, `src/store/app.ts`, `src/store/projects.ts`, `src/ui/auth/AccountPill.tsx`, `src/ui/primitives/index.ts`, `src/ui/primitives/sheetPhysics.ts`
+**Internal dependencies:** `src/core/vfs/types.ts`, `src/lib/cn.ts`, `src/lib/haptics.ts`, `src/lib/projectFilters.ts`, `src/lib/useMedia.ts`, `src/lib/util.ts`, `src/store/app.ts`, `src/store/projects.ts`, `src/ui/auth/AccountPill.tsx`, `src/ui/primitives/index.ts`, `src/ui/primitives/sheetPhysics.ts`
 
 **External packages:** `lucide-react`, `react`
 
@@ -4033,7 +4033,7 @@ Design-system primitives (Floating-UI Dropdown/bottom sheet, Modal, Tabs, SplitP
 ### `src/ui/primitives/Misc.tsx`
 
 **Purpose:** Spinner, Kbd, Badge, EmptyState, Section and the Logo (official /logo.svg brand mark).  
-**Size:** 53 lines · React component module
+**Size:** 56 lines · React component module
 
 **Exports:**
 

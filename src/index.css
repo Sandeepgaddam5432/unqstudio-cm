@@ -256,3 +256,39 @@ input.color-hue::-moz-range-thumb { height: 14px; width: 14px; border-radius: 99
 [data-nav-indicator] { transition: transform 300ms cubic-bezier(.22, 1, .36, 1); will-change: transform }
 html[data-nav-drag] [data-nav-indicator] { transition: none }
 @media (prefers-reduced-motion: reduce) { .animate-ws-in, .animate-ws-out { animation-duration: 1ms } [data-nav-indicator] { transition-duration: 1ms } }
+
+/* ── v3.8 premium system: signature gradient, glow, ambient depth, rise motion ──
+   Token ladder above is untouched (e2e-pinned); this layer adds brand gradient +
+   elevation language on top so every surface inherits the premium feel. */
+:root {
+  --grad-accent: linear-gradient(135deg, #6366f1 0%, #7c6cf0 48%, #a855f7 100%);
+  --grad-accent-soft: linear-gradient(135deg, rgb(99 102 241 / .14), rgb(168 85 247 / .14));
+  --glow-accent: 0 10px 28px -10px rgb(99 102 241 / .55), 0 2px 8px -2px rgb(99 102 241 / .35);
+  --ring-focus: rgb(99 102 241 / .45);
+}
+.dark {
+  --glow-accent: 0 10px 32px -10px rgb(139 140 255 / .5), 0 2px 8px -2px rgb(139 140 255 / .3);
+  --ring-focus: rgb(143 140 255 / .5);
+}
+body {
+  background-image:
+    radial-gradient(900px 480px at 12% -12%, rgb(99 102 241 / .07), transparent 60%),
+    radial-gradient(820px 440px at 92% -12%, rgb(168 85 247 / .05), transparent 60%);
+  background-attachment: fixed;
+}
+.grad-accent { background-image: var(--grad-accent); }
+.grad-soft { background-image: var(--grad-accent-soft); }
+.text-grad { background: var(--grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shadow-glow-accent { box-shadow: var(--glow-accent); }
+.card-lift { transition: transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease; }
+.card-lift:hover { transform: translateY(-3px); }
+@keyframes unq-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.animate-rise { animation: unq-rise .55s cubic-bezier(.22,1,.36,1) both; }
+.rise-1 { animation-delay: .05s } .rise-2 { animation-delay: .12s } .rise-3 { animation-delay: .19s } .rise-4 { animation-delay: .26s }
+.glass, .glass-pop, .glass-sheet, .composer-float, .glass-pill { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+.composer-float { box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow), 0 16px 44px -18px rgb(99 102 241 / .28); }
+.t-headline { font-size: 27px; line-height: 1.18; letter-spacing: -0.02em; }
+@media (min-width: 768px) { .t-headline { font-size: 38px; line-height: 1.08; letter-spacing: -0.028em; } }
+:focus-visible { outline: 2px solid var(--ring-focus); outline-offset: 2px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--c-line-strong); }
+@media (prefers-reduced-motion: reduce) { .animate-rise, .card-lift { animation-duration: 1ms; transition-duration: 1ms } .card-lift:hover { transform: none } }

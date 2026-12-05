@@ -96,7 +96,7 @@ export default function SettingsDrawer() {
             <div key={g.label} className="mb-3">
               <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{g.label}</p>
               {g.items.map((t) => (
-                <button key={t.id} role="tab" aria-selected={active.id === t.id} onClick={() => openSettings(t.id)} className={cn('flex h-8 w-full items-center rounded-lg px-2.5 text-left text-[13px] transition-colors duration-150', active.id === t.id ? 'bg-accent/10 font-medium text-accent' : 'text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
+                <button key={t.id} role="tab" aria-selected={active.id === t.id} onClick={() => openSettings(t.id)} className={cn('flex h-9 w-full items-center rounded-xl px-3 text-left text-[13px] transition-all duration-200', active.id === t.id ? 'grad-soft font-semibold text-accent shadow-xs-surface ring-1 ring-accent/25' : 'text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
               ))}
             </div>
           ))}

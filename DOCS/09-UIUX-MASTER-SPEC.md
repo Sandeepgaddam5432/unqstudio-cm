@@ -110,3 +110,10 @@ All v3.2 fixes, by milestone (read before touching UI):
 | fix | **Composer** | The model pill's wrapper is now a flex container so a long model name truncates instead of overflowing onto Send (pre-existing at 375px / chat rail). |
 
 E2E: `scripts/e2e.mjs` § "v3.3" drives real CDP touch events for the swipe/scroll checks. Screenshots: `DOCS/screenshots/v33-*.png`.
+
+## 12. v3.8 — Premium gradient system (layer over the ladder)
+- **Rule:** the OKLCH ladder (§1) is frozen (e2e-pinned). Premium identity is a *layer* in `src/index.css` ("v3.8 premium system"): `--grad-accent` (135deg `#6366f1→#7c6cf0→#a855f7`), `--grad-accent-soft`, `--glow-accent`, `--ring-focus`.
+- **Utilities:** `.grad-accent` (gradient surface), `.grad-soft` (12% gradient wash), `.text-grad` (gradient headline word), `.shadow-glow-accent`, `.card-lift` (hover translateY −3px + shadow), `.animate-rise` + `.rise-1..4` (staggered hero entrance, 55ms steps). All collapse under `prefers-reduced-motion`.
+- **Ambient depth:** body gets two fixed radial accent washes (7%/5%); glass blur raised to 22px saturate(170%); composer gains an indigo-tinted float shadow.
+- **Where the gradient is used (one accent per view):** primary accent buttons (Publish, Send, New Project, FABs), mobile nav indicator, active segmented/tab underlines, sidebar active pill + project avatars (deterministic per-name hue gradients), palette selection. Neutral inverse `primary` buttons stay monochrome.
+- **Type:** `.t-headline` raised to 27px mobile / 38px desktop, tracking −0.028em desktop. Section headers use count pills + subtitles (Home/Projects/Chats); `Section` primitive has a gradient accent bar; form `Label`s are 11px uppercase micro-labels.

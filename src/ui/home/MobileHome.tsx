@@ -48,7 +48,7 @@ export default function MobileHome() {
       </header>
       <div className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingTop: 'calc(var(--sat, 0px) + 60px)', paddingBottom: 'calc(var(--sab, 0px) + 84px)' }}>
         <div className="m-auto flex w-full max-w-[672px] flex-col items-center" data-launch-stack>
-          <h1 className="t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="bg-gradient-to-r from-accent to-fuchsia-500 bg-clip-text text-transparent">build</span> today?</h1>
+          <h1 className="animate-rise t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="text-grad">build</span> today?</h1>
           <div className="composer-float w-full text-left" data-hero-composer>
             <Composer variant="hero" value={prompt} onChange={setPrompt} images={images} onImages={setImages} onSubmit={() => void start()} busy={busy} allowEmptySubmit submitLabel="Create project" plusItems={plusItems}
               mode={aiMode} onMode={(m) => setSettings({ aiMode: m })} placeholder="Ask UnQStudio to build…" />

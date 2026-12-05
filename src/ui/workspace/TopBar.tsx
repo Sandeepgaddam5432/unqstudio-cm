@@ -57,7 +57,7 @@ function DesktopTopBar() {
   void setSidebarOpen
 
   return (
-    <header data-topbar className="flex h-12 min-w-0 shrink-0 items-center justify-between gap-2 bg-base px-3">
+    <header data-topbar className="flex h-14 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-line/70 bg-translucent px-4 backdrop-blur-xl">
       <div className="flex min-w-0 flex-none items-center gap-1.5">
         <Tooltip label="Toggle sidebar"><button onClick={toggleSidebarCollapsed} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-subtle" aria-label="Toggle sidebar"><PanelLeft size={16} /></button></Tooltip>
         <Tooltip label="All projects"><button onClick={navigateHome} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-subtle" aria-label="Back to projects"><Logo size={20} /></button></Tooltip>
@@ -86,7 +86,7 @@ function DesktopTopBar() {
         <Tooltip label="Toggle theme"><Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Toggle theme">{resolvedTheme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}</Button></Tooltip>
         <AccountPill />
         <Tooltip label="Settings"><Button variant="ghost" size="icon-sm" onClick={() => openSettings()} aria-label="Settings"><Settings size={15} /></Button></Tooltip>
-        <button onClick={() => setPublishOpen(true)} data-publish-btn className="press ml-1 flex h-8 items-center gap-1.5 rounded-lg bg-blue-solid px-3 text-[13px] font-medium"><Rocket size={13} /><span>Publish</span></button>
+        <button onClick={() => setPublishOpen(true)} data-publish-btn className="press grad-accent ml-1 flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110"><Rocket size={13} /><span>Publish</span></button>
       </div>
     </header>
   )

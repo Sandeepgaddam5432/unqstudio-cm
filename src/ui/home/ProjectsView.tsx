@@ -26,8 +26,8 @@ export function applySort(ps: ProjectMeta[], sort: Sort): ProjectMeta[] {
 function Row({ p, onRename, onDelete }: { p: ProjectMeta; onRename: () => void; onDelete: () => void }) {
   const projects = useProjects()
   return (
-    <div data-project-row onClick={() => navigateToProject(p.id)} className="flex h-[88px] cursor-pointer items-center gap-3 px-4 hover:bg-depth/60 active:bg-depth">
-      <div className="dot-grid flex h-[72px] w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-depth shadow-xs-surface">
+    <div data-project-row onClick={() => navigateToProject(p.id)} className="flex h-[88px] cursor-pointer items-center gap-3 px-4 transition-colors hover:bg-accent/5 active:bg-accent/10">
+      <div className="dot-grid flex h-[72px] w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-depth shadow-xs-surface ring-1 ring-line">
         {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top" /> : <span className="text-xl font-semibold text-fg-quaternary">{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>}
       </div>
       <div className="min-w-0 flex-1">
@@ -71,7 +71,10 @@ export default function ProjectsView() {
     <div data-projects-view className="mx-auto min-h-full w-full max-w-6xl bg-base pb-40 md:px-8">
       <header className="sticky top-0 z-20 bg-base/85 px-4 pb-2 backdrop-blur-xl md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
         <div className="flex h-12 items-center justify-between gap-2">
-          <h1 className="text-[20px] font-semibold tracking-tight">Projects <span data-project-count className="t-meta font-normal text-fg-quaternary">{projects.projects.length}</span></h1>
+          <div>
+            <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">Projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h1>
+            <p className="text-xs text-fg-tertiary">All your creations, organized in one place.</p>
+          </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Search projects" aria-pressed={searching} onClick={() => { setSearching((v) => !v); if (searching) setQ('') }}><Search size={18} /></Button>
             <Dropdown align="end" width={210} mobileSheet sheetTitle="Filter projects" trigger={<Button variant="ghost" size="icon" aria-label="Filter projects" className={cn(sort !== 'recent' && 'text-accent')}><SlidersHorizontal size={18} /></Button>}
@@ -102,7 +105,7 @@ export default function ProjectsView() {
 
       {(!mobile || active) && (
         <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center md:inset-x-auto md:right-8 md:justify-end" style={{ bottom: mobile ? 'calc(var(--sab, 0px) + 84px)' : '1.5rem' }}>
-          <button onClick={() => setNewOpen(true)} data-new-project className="press pointer-events-auto flex h-12 items-center gap-1.5 rounded-full bg-fg-primary px-5 text-[14px] font-medium text-base shadow-floating">
+          <button onClick={() => setNewOpen(true)} data-new-project className="press grad-accent pointer-events-auto flex h-12 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110">
             <Plus size={17} />New project
           </button>
         </div>

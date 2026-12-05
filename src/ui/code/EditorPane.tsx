@@ -38,7 +38,7 @@ export function EditorPane() {
         {openTabs.map((p) => {
           const active = p === activeFile && !showingDiff
           return (
-            <div key={p} className={cn('group flex h-9 shrink-0 items-center gap-1.5 border-r border-line pl-3 pr-1.5 text-xs', active ? 'bg-bg text-fg' : 'text-muted hover:text-fg')}>
+            <div key={p} className={cn('group flex h-9 shrink-0 items-center gap-1.5 border-r border-line pl-3 pr-1.5 text-xs transition-colors', active ? 'bg-bg font-medium text-fg shadow-[inset_0_2px_0_var(--c-accent)]' : 'text-muted hover:bg-subtle hover:text-fg')}>
               <button onClick={() => { showDiff(null); setActiveFile(p) }} title={p} className="flex items-center gap-1.5">
                 {vfs.isLocked(p) && <Lock size={10} className="text-warn" />}
                 <span className={cn(!vfs.has(p) && 'line-through opacity-60')}>{basenameOf(p)}</span>

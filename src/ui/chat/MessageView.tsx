@@ -115,7 +115,7 @@ export function MessageView({ m, isLast }: { m: ChatMessage; isLast: boolean }) 
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="min-w-0 max-w-[88%] rounded-[24px] rounded-br-[4px] bg-secondary px-4 py-3 text-[1em] shadow-xs-surface">
+        <div className="min-w-0 max-w-[88%] rounded-[24px] rounded-br-[4px] bg-gradient-to-br from-secondary to-subtle px-4 py-3 text-[1em] shadow-md-surface ring-1 ring-line">
           {m.images && m.images.length > 0 && <div className="mb-2 flex flex-wrap gap-1.5">{m.images.map((s, i) => <img key={i} src={s} alt="Attachment" className="h-16 w-16 rounded-lg border border-line object-cover" />)}</div>}
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p>
           {m.mode !== 'build' && <Badge className="mt-1.5">{m.mode} mode</Badge>}

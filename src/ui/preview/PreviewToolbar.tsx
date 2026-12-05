@@ -22,12 +22,12 @@ export function PreviewToolbar({ frame, onScreenshot, onPopout, fullscreen, onFu
   const go = (e: React.FormEvent) => { e.preventDefault(); const c = navigateCommand(draft); setDraft(c.path); postToPreview(frame.current, c) }
   const fixed = p.device !== 'desktop'
   return (
-    <div data-preview-toolbar className="flex min-w-0 shrink-0 items-center gap-1.5 border-b border-line bg-panel px-2 py-1.5">
+    <div data-preview-toolbar className="flex min-w-0 shrink-0 items-center gap-1.5 border-b border-line/70 bg-translucent px-2.5 py-2 backdrop-blur-xl">
       <button aria-label="Back" onClick={() => postToPreview(frame.current, { type: 'route:back' })} disabled={!p.html} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle disabled:opacity-40"><ArrowLeft size={15} /></button>
       {!mobile && <button aria-label="Forward" onClick={() => postToPreview(frame.current, { type: 'route:forward' })} disabled={!p.html} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle disabled:opacity-40"><ArrowRight size={15} /></button>}
       <button aria-label="Reload" onClick={p.reload} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle"><RotateCw size={14} className={cn(busy && 'animate-spin-fast')} /></button>
       <form onSubmit={go} className="min-w-0 flex-1" data-route-bar>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Preview route" spellCheck={false} autoCapitalize="off" disabled={!p.html} className="h-9 w-full min-w-0 rounded-full border border-line bg-subtle px-3.5 font-mono text-[12px] outline-none focus:border-accent/60" />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Preview route" spellCheck={false} autoCapitalize="off" disabled={!p.html} className="h-9 w-full min-w-0 rounded-full border border-line bg-subtle/70 px-3.5 font-mono text-[12px] shadow-xs-surface outline-none transition-all focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
       </form>
       {!mobile && (
         <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Viewport">

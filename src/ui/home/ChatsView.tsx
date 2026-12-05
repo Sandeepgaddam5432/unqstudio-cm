@@ -37,7 +37,10 @@ export default function ChatsView() {
     <div data-chats-view className="mx-auto min-h-full w-full max-w-3xl bg-base pb-40 md:px-8">
       <header className="sticky top-0 z-20 bg-base/85 px-4 pb-2 backdrop-blur-xl md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
         <div className="flex h-12 items-center justify-between gap-2">
-          <h1 className="text-[20px] font-semibold tracking-tight">Chats</h1>
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-tight">Chats</h1>
+            <p className="text-xs text-fg-tertiary">Every conversation with your AI studio.</p>
+          </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Search chats" aria-pressed={searching} onClick={() => { setSearching((v) => !v); if (searching) setQ('') }}><Search size={18} /></Button>
             <Dropdown align="end" width={190} mobileSheet sheetTitle="Filter chats" trigger={<Button variant="ghost" size="icon" aria-label="Filter chats" className={cn(filter !== 'all' && 'text-accent')}><SlidersHorizontal size={18} /></Button>}
@@ -95,7 +98,7 @@ export default function ChatsView() {
 
       {(!mobile || active) && (
         <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center md:inset-x-auto md:right-8 md:justify-end" style={{ bottom: mobile ? 'calc(var(--sab, 0px) + 84px)' : '1.5rem' }}>
-          <button onClick={() => { navigateToView('home'); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 350) }} data-new-chat className="press pointer-events-auto flex h-12 items-center gap-1.5 rounded-full bg-fg-primary px-5 text-[14px] font-medium text-base shadow-floating">
+          <button onClick={() => { navigateToView('home'); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 350) }} data-new-chat className="press grad-accent pointer-events-auto flex h-12 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110">
             <Plus size={17} />New chat
           </button>
         </div>

@@ -167,7 +167,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
   const canSend = !!value.trim() || !!allowEmptySubmit
   return (
     <div
-      className={cn('relative min-w-0 transition-shadow duration-150', hero ? 'composer-float p-3' : 'glass rounded-[22px] p-2.5', drag && 'ring-2 ring-accent')}
+      className={cn('relative min-w-0 transition-shadow duration-150', hero ? 'composer-float p-3' : 'glass rounded-[26px] p-2.5', drag && 'ring-2 ring-accent')}
       data-composer={variant}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
@@ -247,9 +247,9 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {busy ? (
-            <>{queueing && value.trim() && <button onClick={onSubmit} aria-label="Queue message" data-queue-send className="press flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-fg"><ArrowUp size={17} /></button>}<button onClick={onStop} aria-label="Stop generating" className="press flex h-9 w-9 items-center justify-center rounded-full bg-fg-primary text-base"><Square size={13} fill="currentColor" /></button></>
+            <>{queueing && value.trim() && <button onClick={onSubmit} aria-label="Queue message" data-queue-send className="press grad-accent flex h-9 w-9 items-center justify-center rounded-full text-white shadow-glow-accent"><ArrowUp size={17} /></button>}<button onClick={onStop} aria-label="Stop generating" className="press flex h-9 w-9 items-center justify-center rounded-full bg-fg-primary text-base"><Square size={13} fill="currentColor" /></button></>
           ) : (
-            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press flex h-9 w-9 items-center justify-center rounded-full bg-fg-primary text-base disabled:opacity-35">{submitIcon ?? <ArrowUp size={17} />}</button>
+            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press grad-accent flex h-9 w-9 items-center justify-center rounded-full text-white shadow-glow-accent transition-all duration-200 hover:brightness-110 disabled:opacity-35 disabled:shadow-none">{submitIcon ?? <ArrowUp size={17} />}</button>
           )}
         </div>
       </div>

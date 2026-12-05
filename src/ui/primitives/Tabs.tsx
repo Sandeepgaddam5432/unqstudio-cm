@@ -26,7 +26,7 @@ export function Tabs<T extends string>({ items, value, onChange, className, size
           {t.icon}
           {t.label}
           {t.badge}
-          {value === t.id && <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-accent" />}
+          {value === t.id && <span className="grad-accent absolute inset-x-2 -bottom-px h-[3px] rounded-full" />}
         </button>
       ))}
     </div>
@@ -36,7 +36,7 @@ export function Tabs<T extends string>({ items, value, onChange, className, size
 /** Apple-style segmented control. */
 export function Segmented<T extends string>({ items, value, onChange, className, size = 'md' }: { items: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string; size?: 'sm' | 'md' }) {
   return (
-    <div role="radiogroup" className={cn('inline-flex rounded-lg border border-line bg-subtle p-0.5', className)}>
+    <div role="radiogroup" className={cn('inline-flex gap-0.5 rounded-full border border-line bg-subtle p-1 shadow-xs-surface', className)}>
       {items.map((t) => (
         <button
           key={t.id}
@@ -44,9 +44,9 @@ export function Segmented<T extends string>({ items, value, onChange, className,
           aria-checked={value === t.id}
           onClick={() => onChange(t.id)}
           className={cn(
-            'flex items-center justify-center gap-1.5 rounded-md font-medium transition-all duration-200',
-            size === 'sm' ? 'h-6 px-2.5 text-[11px]' : 'h-7 px-3 text-xs',
-            value === t.id ? 'bg-panel text-fg shadow-sm ring-1 ring-line' : 'text-muted hover:text-fg',
+            'flex items-center justify-center gap-1.5 rounded-full font-medium transition-all duration-200',
+            size === 'sm' ? 'h-6 px-2.5 text-[11px]' : 'h-7 px-3.5 text-xs',
+            value === t.id ? 'bg-panel font-semibold text-fg shadow-md-surface ring-1 ring-line' : 'text-muted hover:text-fg',
           )}
         >
           {t.icon}

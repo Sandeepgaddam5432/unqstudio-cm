@@ -39,7 +39,7 @@ export function MobilePreviewBar() {
             { label: 'Open code', icon: <Code2 size={14} />, onSelect: () => setMode('code') },
           ]} />
       </div>
-      <button onClick={() => { haptic('tap'); openPublish() }} data-publish-pill aria-label="Publish" className="press pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-blue-solid px-4 text-[14px] font-medium shadow-floating"><Rocket size={15} />Publish</button>
+      <button onClick={() => { haptic('tap'); openPublish() }} data-publish-pill aria-label="Publish" className="press grad-accent pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-white shadow-glow-accent"><Rocket size={15} />Publish</button>
     </div>
   )
 }

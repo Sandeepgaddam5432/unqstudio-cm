@@ -1,4 +1,4 @@
-# PROGRESS — UnQStudio v3.7.0
+# PROGRESS — UnQStudio v3.8.0
 
 | Milestone | Status |
 |---|---|
@@ -27,6 +27,7 @@
 | V3.2-M3 Mobile swipe shell (Home⇄Projects⇄Chats), real iframe template previews | ✅ done |
 | V3.2-M4 Leak-proof message parser, 2-row composer, / skills picker, voice input | ✅ done |
 | V3.2-M5 Full-colour Connectors Hub, custom connectors, Supabase full-stack engine | ✅ done |
+| V3.8 Premium UI/UX overhaul — signature gradient system, organized sidebar/workspace chrome, upgraded primitives, staggered motion | ✅ done |
 
 Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks. Unit tests need Node ≥ 22.
 
@@ -46,6 +47,13 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 ## v3.6.0 — Phase 3/5 core logic
 - [x] leakScanner · hunkDiff · projectBrain · npmSearch · a11yChecks · erd (all unit-tested) · [ ] every UI surface for them (MISSING) · [ ] share function / deploy history / insights (MISSING) · [ ] Phase 4 redesign (MISSING).
 | v3.6.1 100x master roadmap (`DOCS/10`) + doc cleanup | ✅ done (docs only; no capability status changed) |
+
+## v3.8.0 — Premium UI/UX overhaul
+- [x] Signature indigo→violet gradient + glow tokens (`--grad-accent`, `--glow-accent`, `.grad-accent/.grad-soft/.text-grad/.card-lift/.animate-rise`) layered over the untouched OKLCH ladder (`src/index.css` v3.8 section) · ambient body mesh + stronger glass (22px blur)
+- [x] Primitives upgraded: gradient/glow primary actions, pill badges + segmented control, keycap `Kbd`, gradient-ring `EmptyState`, accent-bar `Section`, premium `Switch`, focus rings, 24px glass `Modal`/`Drawer`, tinted-icon toasts
+- [x] Organized chrome: sidebar (wordmark + v3.8 chip, active-view pill, gradient project avatars with relative time, account card), glass workspace/chat/preview top bars, gradient Publish/send/FABs, gradient mobile nav indicator
+- [x] Home launchpad: eyebrow pill, gradient headline word, staggered rise motion, trust row, count-pill section headers; premium project/template cards with hover lift
+- [x] Gates at v3.8.0: tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · verify:docs ✓ · build ✓ (see CHANGELOG for chunk sizes)
 
 ## v3.7.0 — Milestone B
 - [x] Gates at v3.7.0: verify:docs ✓ · tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · vite build ✓ (index 626.49 kB, typecheckWorker 7,354.62 kB) · Chromium e2e 206/206 ✓

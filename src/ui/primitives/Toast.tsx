@@ -7,9 +7,9 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
       {items.map((t) => (
-        <div key={t.id} role="status" className="animate-pop pointer-events-auto flex items-start gap-3 rounded-xl border border-line bg-panel p-3 shadow-pop">
-          <span className={cn('mt-0.5', t.kind === 'success' && 'text-success', t.kind === 'error' && 'text-danger', t.kind === 'info' && 'text-muted')}>
-            {t.kind === 'success' ? <CheckCircle2 size={16} /> : t.kind === 'error' ? <AlertCircle size={16} /> : <Info size={16} />}
+        <div key={t.id} role="status" className="animate-pop glass-pop pointer-events-auto flex items-start gap-3 rounded-2xl p-3.5 shadow-xl-surface">
+          <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full', t.kind === 'success' && 'bg-success/15 text-success', t.kind === 'error' && 'bg-danger/15 text-danger', t.kind === 'info' && 'bg-accent/15 text-accent')}>
+            {t.kind === 'success' ? <CheckCircle2 size={15} /> : t.kind === 'error' ? <AlertCircle size={15} /> : <Info size={15} />}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium">{t.title}</p>

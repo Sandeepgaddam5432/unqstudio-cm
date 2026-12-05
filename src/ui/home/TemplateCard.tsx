@@ -58,7 +58,7 @@ export function TemplatePreviewFrame({ template, interactive, className }: { tem
 /** Home "Templates & Showcase" card: live miniature + name + Preview / Remix. */
 export function TemplateCard({ item, busy, onPreview, onRemix }: { item: ShowcaseItem; busy: boolean; onPreview: () => void; onRemix: () => void }) {
   return (
-    <div data-showcase-card={item.category} className="glass flex flex-col overflow-hidden rounded-3xl">
+    <div data-showcase-card={item.category} className="glass card-lift flex flex-col overflow-hidden rounded-[24px] hover:shadow-floating">
       <TemplatePreviewFrame template={item.template} className="w-full border-b border-line" />
       <div className="flex flex-1 flex-col gap-3 p-3.5">
         <div className="min-w-0">

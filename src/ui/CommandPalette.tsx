@@ -68,8 +68,8 @@ export default function CommandPalette() {
   const run = (c?: Command) => { if (!c) return; setPaletteOpen(false); void c.run() }
   return createPortal(
     <div className="fixed inset-0 z-[75] flex items-start justify-center px-3 pt-[12vh]">
-      <div className="animate-fade absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setPaletteOpen(false)} />
-      <div role="dialog" aria-label="Command palette" className="animate-pop relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-panel shadow-pop">
+      <div className="animate-fade absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setPaletteOpen(false)} />
+      <div role="dialog" aria-label="Command palette" className="animate-pop glass-pop relative w-full max-w-xl overflow-hidden rounded-[24px] shadow-xl-surface">
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <Search size={15} className="text-faint" />
           <input
@@ -95,7 +95,7 @@ export default function CommandPalette() {
               data-i={i}
               onMouseMove={() => setSel(i)}
               onClick={() => run(c)}
-              className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px]', i === sel ? 'bg-subtle' : '')}
+              className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors', i === sel ? 'grad-soft font-medium text-fg ring-1 ring-accent/20' : '')}
             >
               <span className="text-muted">{c.icon}</span>
               <span className="flex-1 truncate">{c.label}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookText, Database, GitBranch, Menu, Search, Upload, Wand2 } from 'lucide-react'
+import { BookText, Database, GitBranch, Menu, Search, ShieldCheck, Sparkles, Upload, Wand2, Zap } from 'lucide-react'
 import { Badge, Button, ConfirmModal, Input, Logo, Modal, Spinner, type MenuItem } from '@/ui/primitives'
 import { getConn, isConnected } from '@/store/connections'
 import { importGitHubRepo, parseRepoUrl } from '@/core/deploy/github'
@@ -193,9 +193,10 @@ function DesktopHome() {
             </>
           ) : (
             <>
-              <h1 className="t-headline max-w-3xl text-balance font-semibold">What should we <span className="bg-gradient-to-r from-accent to-fuchsia-500 bg-clip-text text-transparent">build</span> today?</h1>
-              <p className="t-label mt-3 max-w-xl text-balance text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
-              <div ref={composerWrap} className="composer-float mt-9 w-full max-w-[672px] text-left" data-hero-composer>{composerEl}</div>
+              <span className="animate-rise grad-soft mb-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-accent ring-1 ring-accent/25"><Sparkles size={12} />AI-native studio · Bring your own key</span>
+              <h1 className="animate-rise rise-1 t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-grad">build</span> today?</h1>
+              <p className="animate-rise rise-2 t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
+              <div ref={composerWrap} className="animate-rise rise-3 composer-float mt-9 w-full max-w-[672px] text-left" data-hero-composer>{composerEl}</div>
               <div className="mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2" data-starter-chips>
             {STARTERS.map((c) => (
               <button key={c.label} onClick={() => void start(c.prompt)} title={c.prompt} className="press flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-panel/80 px-3.5 text-xs font-medium text-muted backdrop-blur hover:border-line-strong hover:text-fg"><Wand2 size={12} className="text-accent" />{c.label}</button>
@@ -209,13 +210,21 @@ function DesktopHome() {
               </button>
             ))}
           </div>
+          <div className="animate-rise rise-4 mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
+            <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-accent" />Private by design</span>
+            <span className="flex items-center gap-1.5"><Zap size={14} className="text-accent" />Live preview in seconds</span>
+            <span className="flex items-center gap-1.5"><GitBranch size={14} className="text-accent" />Publish anywhere</span>
+          </div>
             </>
           )}
         </section>
 
         {!mobile && <section>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold tracking-tight">Recent projects <span data-project-count className="ml-1 font-normal text-faint">{projects.projects.length}</span></h2>
+            <div>
+              <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">Recent projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h2>
+              <p className="mt-0.5 text-xs text-fg-tertiary">Pick up right where you left off.</p>
+            </div>
             <div className="flex items-center gap-2">
               <input ref={zipInput} type="file" accept=".zip,application/zip" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onZip(f) }} />
               <Button size="sm" onClick={() => zipInput.current?.click()}><Upload size={13} />Import ZIP</Button>
@@ -245,7 +254,10 @@ function DesktopHome() {
 
         <section id="showcase" className={cn('mt-14', mobile && 'px-4')} data-showcase>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold tracking-tight">Templates &amp; Showcase</h2>
+            <div>
+              <h2 className="text-[17px] font-semibold tracking-tight">Templates &amp; Showcase</h2>
+              <p className="mt-0.5 text-xs text-fg-tertiary">Production-ready starting points — remix and make it yours.</p>
+            </div>
             <div className="scrollbar-none -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 py-1" role="group" aria-label="Template categories">
               {SHOWCASE_CATEGORIES.map((c) => (
                 <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={cn('press min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-medium', category === c ? 'border-fg bg-fg text-bg' : 'border-line bg-panel text-muted hover:text-fg')}>{c}</button>

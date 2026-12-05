@@ -116,7 +116,7 @@ export function FileTree() {
             try { await vfs.move(src, n.path); expand(n.path) } catch (er) { err('Move failed')(er) }
           }}
           style={{ paddingLeft: 6 + depth * 12 }}
-          className={cn('group flex h-7 cursor-pointer items-center gap-1 rounded-md pr-1 text-[13px]', activeFile === n.path ? 'bg-subtle text-fg' : 'text-muted hover:bg-subtle/70 hover:text-fg', dropTarget === n.path && 'ring-1 ring-accent')}
+          className={cn('group flex h-7 cursor-pointer items-center gap-1 rounded-lg pr-1 text-[13px] transition-colors', activeFile === n.path ? 'bg-accent/12 font-medium text-fg ring-1 ring-accent/15' : 'text-muted hover:bg-subtle/70 hover:text-fg', dropTarget === n.path && 'ring-1 ring-accent')}
           onClick={() => (n.dir ? toggle(n.path) : openFile(n.path))}
         >
           <span className="w-3 shrink-0 text-faint">{n.dir ? (open ? <ChevronDown size={12} /> : <ChevronRight size={12} />) : null}</span>

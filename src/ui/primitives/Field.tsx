@@ -3,14 +3,14 @@ import { SelectSheet, type SelectOption } from './SelectSheet'
 import { cn } from '@/lib/cn'
 
 const base =
-  'w-full rounded-lg border border-line bg-subtle px-3 text-sm text-fg placeholder:text-faint transition-colors hover:border-line-strong focus:border-accent/60 focus:outline-none disabled:opacity-50'
+  'w-full rounded-xl border border-line bg-subtle/70 px-3 text-sm text-fg shadow-xs-surface placeholder:text-faint transition-all duration-200 hover:border-line-strong focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-50'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
-  return <input ref={ref} className={cn(base, 'h-9', className)} {...p} />
+  return <input ref={ref} className={cn(base, 'h-10', className)} {...p} />
 })
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref) {
-  return <textarea ref={ref} className={cn(base, 'py-2 leading-relaxed resize-none', className)} {...p} />
+  return <textarea ref={ref} className={cn(base, 'py-2.5 leading-relaxed resize-none', className)} {...p} />
 })
 
 /**
@@ -35,8 +35,8 @@ export function Select({ className, children, value, onChange, disabled, 'aria-l
 
 export function Label({ children, hint, className }: { children: ReactNode; hint?: ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-1.5 flex items-baseline justify-between', className)}>
-      <label className="text-xs font-medium text-muted">{children}</label>
+    <div className={cn('mb-2 flex items-baseline justify-between', className)}>
+      <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{children}</label>
       {hint && <span className="text-[11px] text-faint">{hint}</span>}
     </div>
   )
@@ -51,14 +51,14 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative h-5 w-9 shrink-0 rounded-full border border-line transition-colors disabled:opacity-40',
-        checked ? 'bg-accent' : 'bg-subtle',
+        'relative h-6 w-11 shrink-0 rounded-full border transition-all duration-200 disabled:opacity-40',
+        checked ? 'grad-accent border-transparent shadow-glow-accent' : 'border-line bg-subtle hover:border-line-strong',
       )}
     >
       <span
         className={cn(
-          'absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-4 bg-accent-fg' : 'bg-faint',
+          'absolute top-0.5 left-0.5 h-[18px] w-[18px] rounded-full shadow transition-transform duration-200 ease-[cubic-bezier(.22,1,.36,1)]',
+          checked ? 'translate-x-5 bg-white' : 'bg-raised ring-1 ring-line',
         )}
       />
     </button>

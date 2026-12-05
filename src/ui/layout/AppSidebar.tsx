@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FolderKanban, Home as HomeIcon, LayoutTemplate, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Star, Sun } from 'lucide-react'
 import { Logo } from '@/ui/primitives'
 import { AccountPill } from '@/ui/auth/AccountPill'
-import { navigateHome, navigateToProject, navigateToView, useApp } from '@/store/app'
+import { navigateHome, navigateToProject, navigateToView, parseRoute, useApp } from '@/store/app'
 import { useProjects } from '@/store/projects'
 import { useIsMobile } from '@/lib/useMedia'
+import { timeAgo } from '@/lib/util'
 import { recentProjects, starredProjects } from '@/lib/projectFilters'
 import { swipeIntent } from '@/ui/primitives/sheetPhysics'
 import { haptic } from '@/lib/haptics'
@@ -16,12 +17,23 @@ function goShowcase() {
   setTimeout(() => document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
 }
 
+/** Deterministic premium avatar gradient per project name. */
+function avatarHue(name: string): number {
+  let h = 0
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return h
+}
+
 function Row({ p, active, onPick }: { p: ProjectMeta; active: boolean; onPick: () => void }) {
+  const hue = avatarHue(p.name)
   return (
     <li>
-      <button onClick={onPick} data-sidebar-project={p.id} aria-current={active ? 'page' : undefined} className={cn('press flex min-h-[40px] w-full items-center gap-2 rounded-xl px-2.5 text-left text-[13px]', active ? 'bg-accent/12 font-semibold text-fg' : 'text-muted hover:bg-subtle hover:text-fg')}>
-        {p.starred && <Star size={11} className="shrink-0 fill-accent text-accent" />}
-        <span className="min-w-0 flex-1 truncate">{p.name}</span>
+      <button onClick={onPick} data-sidebar-project={p.id} aria-current={active ? 'page' : undefined} className={cn('press group flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-all duration-200', active ? 'bg-accent/12 shadow-xs-surface ring-1 ring-accent/20' : 'hover:bg-subtle')}>
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-bold text-white shadow-xs-surface" style={{ backgroundImage: `linear-gradient(135deg, hsl(${hue} 72% 55%), hsl(${(hue + 45) % 360} 78% 48%))` }}>{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>
+        <span className="min-w-0 flex-1">
+          <span className={cn('flex items-center gap-1.5 truncate text-[13px]', active ? 'font-semibold text-fg' : 'font-medium text-fg-secondary group-hover:text-fg')}>{p.starred && <Star size={11} className="shrink-0 fill-accent text-accent" />}<span className="truncate">{p.name}</span></span>
+          <span className="block truncate text-[11px] text-faint">{timeAgo(p.updatedAt)}</span>
+        </span>
       </button>
     </li>
   )
@@ -35,7 +47,9 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
   const done = (fn: () => void) => () => { haptic('tap'); fn(); close?.() }
   const starred = starredProjects(projects, q)
   const recent = recentProjects(projects, q, 8)
-  const iconBtn = 'press flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-subtle hover:text-fg'
+  const iconBtn = 'press flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-accent/10 hover:text-accent'
+  const [view, setView] = useState(() => parseRoute(location.hash).view)
+  useEffect(() => { const h = () => setView(parseRoute(location.hash).view); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h) }, [])
 
   if (collapsed) {
     return (
@@ -49,23 +63,33 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
       </div>
     )
   }
-  const section = (label: string) => <p className="px-2.5 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-faint">{label}</p>
+  const section = (label: string) => <p className="px-2.5 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">{label}</p>
   return (
     <div className="flex h-full min-h-0 flex-col" data-sidebar-content>
       <div className="flex items-center gap-2.5 px-4 pb-2 pt-4" style={{ paddingTop: 'calc(var(--sat, 0px) + 16px)' }}>
-        <Logo size={26} /><span className="text-[16px] font-semibold tracking-tight">UnQStudio</span>
+        <Logo size={28} className="shadow-xs-surface" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[16px] font-semibold leading-tight tracking-tight">UnQStudio</span>
+          <span className="block text-[11px] leading-tight text-faint">AI Studio</span>
+        </span>
+        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.8</span>
       </div>
       <div className="space-y-2 px-3 pt-1">
-        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 text-[14px] font-semibold text-accent-fg"><Plus size={16} />New Project</button>
+        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press grad-accent flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110"><Plus size={16} />New Project</button>
         <div className="relative">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle pl-8 pr-2 text-[13px] outline-none focus:border-accent/60" />
+          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle/70 pl-8 pr-2 text-[13px] shadow-xs-surface outline-none transition-all focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
         </div>
       </div>
       <div className="space-y-0.5 px-3 pb-1" data-sidebar-views>
-        {([['home', 'Home', HomeIcon], ['projects', 'Projects', FolderKanban], ['chats', 'Chats', MessageSquare]] as const).map(([id, label, Icon]) => (
-          <button key={id} data-sidebar-view={id} onClick={done(() => navigateToView(id))} className="press flex min-h-[40px] w-full items-center gap-2 rounded-xl px-2.5 text-left text-[13px] text-muted hover:bg-subtle hover:text-fg"><Icon size={15} />{label}</button>
-        ))}
+        {([['home', 'Home', HomeIcon], ['projects', 'Projects', FolderKanban], ['chats', 'Chats', MessageSquare]] as const).map(([id, label, Icon]) => {
+          const on = view === id && !projectId
+          return (
+            <button key={id} data-sidebar-view={id} aria-current={on ? 'page' : undefined} onClick={done(() => navigateToView(id))} className={cn('press flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] transition-all duration-200', on ? 'bg-accent/12 font-semibold text-accent shadow-xs-surface ring-1 ring-accent/20' : 'text-muted hover:bg-subtle hover:text-fg')}>
+              <Icon size={15} className="shrink-0" />{label}{on && <span aria-hidden="true" className="grad-accent ml-auto h-1.5 w-1.5 rounded-full" />}
+            </button>
+          )
+        })}
       </div>
       <nav aria-label="Projects" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">
         {starred.length > 0 && <>{section('Starred')}<ul className="space-y-0.5" data-sidebar-starred>{starred.map((p) => <Row key={p.id} p={p} active={p.id === projectId} onPick={done(() => navigateToProject(p.id))} />)}</ul></>}
@@ -75,10 +99,10 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
           {recent.length === 0 && <li className="px-2.5 py-2 text-xs text-faint">{q ? 'No matches.' : 'No projects yet.'}</li>}
         </ul>
         {section('Explore')}
-        <button onClick={done(goShowcase)} className="press flex min-h-[40px] w-full items-center gap-2 rounded-xl px-2.5 text-left text-[13px] text-muted hover:bg-subtle hover:text-fg"><LayoutTemplate size={15} />Templates &amp; Showcase</button>
+        <button onClick={done(goShowcase)} className="press flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] text-muted transition-colors hover:bg-subtle hover:text-fg"><LayoutTemplate size={15} className="shrink-0" />Templates &amp; Showcase</button>
       </nav>
       <div className="space-y-1 border-t border-line p-3" style={{ paddingBottom: 'max(var(--sab, 0px), 12px)' }}>
-        <div className="flex items-center justify-between gap-2 px-1"><AccountPill /><span className="text-[10px] text-faint">Cloud sync</span></div>
+        <div className="mb-1.5 flex items-center justify-between gap-2 rounded-2xl border border-line bg-subtle/60 px-3 py-2 shadow-xs-surface"><AccountPill /><span className="text-[10px] font-medium text-faint">Cloud sync</span></div>
         <button onClick={toggleTheme} aria-label="Toggle theme" className="press flex min-h-[40px] w-full items-center gap-2 rounded-xl px-2.5 text-left text-[13px] text-muted hover:bg-subtle hover:text-fg">{resolvedTheme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}{resolvedTheme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
         <button onClick={done(() => openSettings())} aria-label="Settings" className="press flex min-h-[40px] w-full items-center gap-2 rounded-xl px-2.5 text-left text-[13px] text-muted hover:bg-subtle hover:text-fg"><Settings size={15} />Global Settings</button>
       </div>
@@ -113,7 +137,7 @@ export function AppSidebar() {
     )
   }
   return (
-    <aside data-app-sidebar data-collapsed={sidebarCollapsed} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : 'w-64')}>
+    <aside data-app-sidebar data-collapsed={sidebarCollapsed} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-gradient-to-b from-panel via-panel to-subtle/70 transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : 'w-64')}>
       <Content collapsed={sidebarCollapsed} />
       <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-sm hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
     </aside>
