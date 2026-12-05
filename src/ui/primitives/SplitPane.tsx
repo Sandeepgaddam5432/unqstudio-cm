@@ -28,6 +28,7 @@ export function SplitPane({ direction = 'horizontal', initial = 0.5, min = 0.12,
     return initial
   })
   const box = useRef<HTMLDivElement>(null)
+  const [dragging, setDragging] = useState(false)
   const horizontal = direction === 'horizontal'
 
   const onMove = useCallback(
@@ -47,12 +48,14 @@ export function SplitPane({ direction = 'horizontal', initial = 0.5, min = 0.12,
     document.body.style.userSelect = 'none'
     document.body.style.cursor = horizontal ? 'col-resize' : 'row-resize'
     box.current?.classList.add('pointer-events-none-children')
+    setDragging(true)
     const up = () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', up)
       document.body.style.userSelect = ''
       document.body.style.cursor = ''
       box.current?.classList.remove('pointer-events-none-children')
+      setDragging(false)
       setRatio((r) => {
         if (key) localStorage.setItem(key, String(r))
         return r
@@ -78,15 +81,24 @@ export function SplitPane({ direction = 'horizontal', initial = 0.5, min = 0.12,
         role="separator"
         tabIndex={0}
         aria-orientation={horizontal ? 'vertical' : 'horizontal'}
+        aria-valuenow={Math.round(ratio * 100)}
+        aria-valuemin={Math.round(min * 100)}
+        aria-valuemax={Math.round(max * 100)}
+        aria-label="Resize panels"
+        title="Drag to resize · Double-click to reset"
+        data-split-handle
         onPointerDown={start}
         onKeyDown={onKey}
         onDoubleClick={() => setRatio(initial)}
         className={cn(
-          'group relative z-10 shrink-0 bg-border-depth transition-colors hover:bg-accent/60 focus:bg-accent/60 focus:outline-none',
-          horizontal ? 'w-px cursor-col-resize' : 'h-px cursor-row-resize',
+          'group relative z-20 shrink-0 cursor-col-resize touch-none select-none outline-none focus-visible:bg-accent/10',
+          horizontal ? 'w-[13px] -mx-[6px]' : 'h-[13px] -my-[6px] cursor-row-resize',
         )}
       >
-        <span className={cn('absolute', horizontal ? '-inset-x-[4px] inset-y-0' : '-inset-y-[4px] inset-x-0')} />
+        <span aria-hidden="true" className={cn('absolute bg-border-depth transition-colors duration-150 group-hover:bg-accent/70 group-focus-visible:bg-accent', dragging && 'bg-accent', horizontal ? 'inset-y-0 left-1/2 w-px -translate-x-1/2' : 'inset-x-0 top-1/2 h-px -translate-y-1/2')} />
+        <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-raised text-faint opacity-70 shadow-xs-surface transition-all duration-150 group-hover:scale-105 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', dragging && 'scale-105 border-accent/60 text-accent opacity-100 shadow-glow-accent', horizontal ? 'h-14 w-[13px] flex-col gap-[3px]' : 'h-[13px] w-14 flex-row gap-[3px]')}>
+          {[0, 1, 2].map((i) => <span key={i} className="h-[3px] w-[3px] rounded-full bg-current" />)}
+        </span>
       </div>
       <div data-split-second className={cn('min-h-0 min-w-0 flex-1 overflow-hidden [.pointer-events-none-children_&_iframe]:pointer-events-none', inset && 'p-2 pl-2')}>{inset ? <div data-inset-frame className="h-full min-h-0 w-full overflow-hidden rounded-2xl border border-border-depth bg-primary shadow-xl-surface">{second}</div> : second}</div>
     </div>

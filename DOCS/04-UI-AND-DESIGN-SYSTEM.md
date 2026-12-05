@@ -131,3 +131,7 @@ E2E (`npm run e2e`) captures `DOCS/screenshots/v31-{home-mobile,projects-mobile,
 - `src/index.css` v3.8 section: `--grad-accent` / `--grad-accent-soft` / `--glow-accent` / `--ring-focus` tokens + `.grad-accent`, `.grad-soft`, `.text-grad`, `.shadow-glow-accent`, `.card-lift`, `.animate-rise`/`.rise-*` utilities; ambient body mesh; glass 22px blur; `.t-headline` 27/38px. The OKLCH ladder (§v3.1) is unchanged (e2e-pinned).
 - Primitives: gradient+glow accent `Button`, rounded-xl inset `Input/Textarea`, uppercase `Label`, gradient-pill `Switch`, pill `Badge`, keycap `Kbd`, gradient-ring `EmptyState`, accent-bar `Section`, pill `Segmented`, 24px glass `Modal`/`Drawer`, tinted-icon `Toast`.
 - Chrome: organized `AppSidebar` (active-view pill, gradient project avatars, account card), glass workspace/chat/preview top bars, gradient Publish/Send/FABs/mobile-nav indicator, hover-lift project/template cards. See `DOCS/09` §12.
+
+## v3.9 resizable panels + provider organization
+- `SplitPane` grip-chip handle (13px zone, three-dot pill, drag glow, ARIA slider semantics, double-click reset); sidebar width drag (`unq.sidebarW`, 200–420px); theme panel width drag (`unq.themeW`, 220–480px). One grip language across all dividers.
+- Model picker: provider identity headers (count + key status + Active), provider-labelled flat rows, provider-grouped search, indented nested models. Providers Hub subline pattern mirrors it. Composer textarea bare (inner box removed) + shell focus ring. See `DOCS/09` §13.

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ChevronRight, Lock, Plus, ShieldCheck, Unlock } from 'lucide-react'
 import { Badge, Button, Input, Section, Switch } from '@/ui/primitives'
 import { ProviderKeyForm } from '@/ui/ai/ProviderKeyForm'
-import { allProviders, isConfigured, isProviderEnabled } from '@/store/aiConfig'
+import { allProviders, isConfigured, isProviderEnabled, modelsForProvider } from '@/store/aiConfig'
 import { RegistryCard } from './registryUi'
 import { useSettings } from '@/store/settings'
 import { useVault, getSecret, providerSecretName } from '@/store/vault'
@@ -44,7 +44,6 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'ready', label: 'Browser-Ready' }, { id: 'local', label: 'Local' }, { id: 'proxy', label: 'Requires Proxy' }, { id: 'all', label: 'All Providers' },
 ]
 const FEATURED = ['openai', 'anthropic', 'gemini', 'openrouter', 'groq', 'deepseek', 'xai', 'mistral', 'together', 'fireworks', 'cerebras', 'moonshot']
-const compatBadge = (c?: string) => c === 'local' ? <Badge>local</Badge> : c === 'requires-proxy' ? <Badge tone="warn">proxy</Badge> : <Badge tone="success" className="hidden sm:inline-flex">browser</Badge>
 type Def = ReturnType<typeof allProviders>[number]
 
 function ProviderRow({ p }: { p: Def }) {
@@ -52,17 +51,23 @@ function ProviderRow({ p }: { p: Def }) {
   const [open, setOpen] = useState(false)
   const has = !!getSecret(providerSecretName(p.id)) || !!p.noKey
   const enabled = isProviderEnabled(p)
+  const count = p.compat === 'requires-proxy' ? 0 : modelsForProvider(p).length
+  const isActive = s.activeProvider === p.id
+  const sub = `${count} model${count === 1 ? '' : 's'} · ${p.compat === 'local' ? 'Local — no key needed' : p.compat === 'requires-proxy' ? 'Needs a proxy/gateway' : 'Works right in the browser'}${isActive ? ` · using ${s.activeModel.split('/').pop()}` : has && !p.noKey ? ' · key saved' : !p.noKey && p.compat !== 'local' && p.compat !== 'requires-proxy' ? ' · needs API key' : ''}`
   return (
     <div data-provider-row={p.id}>
       <div className="flex items-center gap-3 px-3 py-2.5">
-        <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-expanded={open}>
+        <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-expanded={open}>
           <ChevronRight size={14} className={cn('shrink-0 text-faint transition-transform', open && 'rotate-90')} />
-          <ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={16} />
-          <span className="truncate text-[13px] font-medium">{p.name}</span>
-          {has && !p.noKey && <Badge tone="success">key</Badge>}
-          {compatBadge(p.compat)}
-          {p.freeTier && <Badge tone="accent" className="hidden md:inline-flex">free tier</Badge>}
-          {s.activeProvider === p.id && <Badge tone="accent">active</Badge>}
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-panel shadow-xs-surface ring-1 ring-line"><ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={17} /></span>
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5">
+              <span className="truncate text-[13px] font-semibold">{p.name}</span>
+              {isActive && <Badge tone="accent">active</Badge>}
+              {p.freeTier && <Badge tone="accent" className="hidden md:inline-flex">free tier</Badge>}
+            </span>
+            <span className="block truncate text-[11px] text-faint">{sub}</span>
+          </span>
         </button>
         <Switch checked={enabled} disabled={p.compat === 'requires-proxy'} onChange={(v) => s.set({ enabled: { ...s.enabled, [p.id]: v } })} label={`Enable ${p.name}`} />
       </div>

@@ -2,6 +2,11 @@
 
 ## Changelog
 
+### v3.9.0 — Resizable panels + provider organization (presentation only)
+- **Panels:** `SplitPane` grip chip (13px hit zone, three-dot pill, drag glow, ARIA value, double-click reset); sidebar width drag 200–420px (`unq.sidebarW`); theme panel width drag 220–480px (`unq.themeW`). All dividers share one grip language.
+- **Providers:** picker headers = provider identity (icon tile, count, key status, Active badge, chevron); flat rows carry a provider label; search groups by provider; nested models indent. Providers Hub rows mirror the same subline pattern. Composer textarea is bare (no inner box) with a container focus ring.
+- **ADR-3.9.0-1:** Discoverability beats minimalism for chrome — dividers are visible affordances (grip pill at 70% rest opacity), and identity (provider) is always text-visible next to a model, never tooltip-only.
+
 ### v3.8.0 — Premium UI/UX overhaul (presentation only)
 - Signature gradient system (`--grad-accent` indigo→violet, `--glow-accent`) layered **over** the untouched OKLCH ladder — the ladder values are pinned by `scripts/e2e.mjs` check #7, so v3.8 adds utilities (`.grad-accent`, `.text-grad`, `.card-lift`, `.animate-rise`) instead of retuning tokens.
 - Upgraded primitives (Button/Field/Switch/Badge/Kbd/EmptyState/Section/Tabs/Modal/Toast), organized sidebar (active-view pill, gradient avatars, account card), glass top bars (workspace/chat/preview), gradient Publish/send/FAB/nav accents, Home hero hierarchy + trust row, hover-lift cards.

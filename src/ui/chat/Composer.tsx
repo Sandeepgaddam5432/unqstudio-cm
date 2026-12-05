@@ -167,7 +167,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
   const canSend = !!value.trim() || !!allowEmptySubmit
   return (
     <div
-      className={cn('relative min-w-0 transition-shadow duration-150', hero ? 'composer-float p-3' : 'glass rounded-[26px] p-2.5', drag && 'ring-2 ring-accent')}
+      className={cn('relative min-w-0 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent/30', hero ? 'composer-float p-3' : 'glass rounded-[26px] p-2.5', drag && 'ring-2 ring-accent')}
       data-composer={variant}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
@@ -215,7 +215,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
         onPaste={(e) => { const fs = Array.from(e.clipboardData.files).filter((f) => ACCEPTED_IMAGE.test(f.type)); if (fs.length) { e.preventDefault(); void addFiles(fs) } }}
         placeholder={placeholder ?? 'Ask for a change... (@ files, / skills)'}
         aria-label="Message"
-        className={cn('border-0 bg-transparent px-2 hover:border-0 focus:border-0', hero ? 'min-h-[60px] text-[16px]' : 'min-h-[40px] text-[15px]')}
+        className={cn('rounded-none border-0 bg-transparent px-2 shadow-none hover:border-0 focus:border-0 focus:ring-0', hero ? 'min-h-[60px] text-[16px]' : 'min-h-[40px] text-[15px]')}
       />
       <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
       <div className="mt-1.5 flex min-w-0 items-center gap-1.5" data-composer-toolbar>

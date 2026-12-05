@@ -34,7 +34,9 @@ Source files: **258** · Test files: **59**
 - `src/store/models.ts` → `unq.models.v1`
 - `src/store/prefs.ts` → `unq.prefs`
 - `src/store/settings.ts` → `unq.settings.v1`
+- `src/ui/layout/AppSidebar.tsx` → `unq.sidebarW`
 - `src/ui/settings/ConnectorsHub.tsx` → `unq.connectors.v1`
+- `src/ui/workspace/RightPanel.tsx` → `unq.themeW`
 
 ## Directory index
 
@@ -3297,7 +3299,7 @@ Chat panel: 3-zone grid, composer, message rendering, model picker, chat setting
 ### `src/ui/chat/ModelPicker.tsx`
 
 **Purpose:** Windowed model picker with favorites/recents, capability search and full keyboard navigation (aria-activedescendant, Home/End, Enter, Escape).  
-**Size:** 252 lines · React component module
+**Size:** 262 lines · React component module
 
 **Exports:**
 
@@ -3818,7 +3820,7 @@ App-level layout: collapsible left navigation sidebar / mobile drawer.
 ### `src/ui/layout/AppSidebar.tsx`
 
 **Purpose:** Collapsible left navigation: persisted desktop rail and swipe-dismissable mobile drawer with New Project, search, Starred, Recent, Templates, account, theme and settings.  
-**Size:** 146 lines · React component module
+**Size:** 175 lines · React component module
 
 **Exports:**
 
@@ -4111,7 +4113,7 @@ Design-system primitives (Floating-UI Dropdown/bottom sheet, Modal, Tabs, SplitP
 ### `src/ui/primitives/SplitPane.tsx`
 
 **Purpose:** Resizable split pane.  
-**Size:** 95 lines · React component module
+**Size:** 107 lines · React component module
 
 **Exports:**
 
@@ -4491,7 +4493,7 @@ Settings drawer tabs.
 ### `src/ui/settings/ProvidersTab.tsx`
 
 **Purpose:** Providers settings: vault card, registry card, compatibility filter tabs (Configured/Browser-Ready/Local/Proxy/All), per-provider key form.  
-**Size:** 127 lines · React component module
+**Size:** 132 lines · React component module
 
 **Exports:**
 
@@ -4617,7 +4619,7 @@ Workspace shell: top bar, body (adaptive Studio/Code layout), right panel, histo
 ### `src/ui/workspace/RightPanel.tsx`
 
 **Purpose:** Right-hand panel that switches between Preview, Inspector, Theme and History.  
-**Size:** 36 lines · React component module
+**Size:** 67 lines · React component module
 
 **Exports:**
 

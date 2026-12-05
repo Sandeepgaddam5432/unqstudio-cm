@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.9.0 — Resizable panels, provider organization, bare composer
+- **Draggable panels everywhere**: `SplitPane` handle upgraded from an invisible 1px line to a 13px grip chip (three-dot pill + hairline, accent glow while dragging, `aria-valuenow/min/max`, double-click reset, keyboard arrows kept). App sidebar now drag-resizes 200–420px (persisted `unq.sidebarW`); the Theme panel drag-resizes 220–480px (persisted `unq.themeW`). Same grip language on every divider.
+- **Provider/model organization**: picker provider headers are now icon tiles with model counts, key-status sublines ("12 models · key saved") and an Active badge; every flat-list row (Recommended, search, favorites, recents) shows its provider name; search results group by provider under the capped-results summary; models nested under a provider are indented. Providers Hub rows carry the same clarity ("N models · Works right in the browser · key saved · using <model>") and the cryptic compat badges are gone. Model pill tooltip names provider + model.
+- **Composer**: the inner textarea box (inset shadow + focus ring inside the glass shell) is removed — one bare surface, with a focus-within accent ring on the composer itself.
+- Gates: tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · verify:docs ✓ · build ✓ (index chunk ≈207 kB gzip, unchanged class).
+
 ## v3.8.0 — Premium UI/UX overhaul: signature gradient system, organized chrome, upgraded primitives
 - **Design foundation** (`src/index.css`): new v3.8 layer over the untouched e2e-pinned OKLCH ladder — `--grad-accent` (indigo→violet), `--grad-accent-soft`, `--glow-accent`, utilities `.grad-accent/.grad-soft/.text-grad/.shadow-glow-accent/.card-lift`, staggered `.animate-rise` motion, ambient body mesh, stronger glass (22px blur/saturate), larger `.t-headline`, softer accent focus rings. Respects `prefers-reduced-motion`.
 - **Primitives**: `Button` accent = gradient + glow + lift (primary keeps inverse style, both semibold with focus rings); `Input/Textarea` = rounded-xl inset fields with focus ring; `Label` = uppercase micro-labels; `Switch` = gradient pill with spring knob; `Badge` pills; keycap `Kbd`; `EmptyState` gradient-ring icon; `Section` accent-bar headers; `Tabs` gradient underline + pill `Segmented`; `Modal`/`Drawer` 24px glass with gradient headers; toasts with tinted icon chips.

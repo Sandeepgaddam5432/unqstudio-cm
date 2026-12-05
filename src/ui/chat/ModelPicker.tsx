@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Plus, RefreshCw, Search, Star } from 'lucide-react'
+import { Check, ChevronDown, Plus, RefreshCw, Search, Star } from 'lucide-react'
 import { allProviders, configFor, fetchLiveFor, isConfigured, isProviderEnabled, modelsForProvider } from '@/store/aiConfig'
 import { useModels } from '@/store/models'
 import { useSettings } from '@/store/settings'
@@ -29,7 +29,7 @@ const MAX_SEARCH = 300
 type Row =
   | { t: 'section'; key: string; label: string }
   | { t: 'head'; key: string; p: ProviderDef; open: boolean; total: number }
-  | { t: 'model'; key: string; p: ProviderDef; m: EnrichedModel; sub?: boolean }
+  | { t: 'model'; key: string; p: ProviderDef; m: EnrichedModel; sub?: boolean; flat?: boolean }
   | { t: 'skeleton'; key: string }
   | { t: 'note'; key: string; text: string }
 
@@ -63,12 +63,12 @@ export function ModelPicker({ close }: { close: () => void }) {
     const query = dq.trim()
     const byId = new Map(providers.map((p) => [p.id, p]))
     const modelsOf = (p: ProviderDef) => dedupeModels(modelsForProvider(p), p.id === s.activeProvider ? s.activeModel : undefined)
-    const modelRow = (p: ProviderDef, m: EnrichedModel, sub?: boolean): Row => ({ t: 'model', key: `${sub ? 's:' : ''}${p.id}::${m.id}`, p, m, sub })
+    const modelRow = (p: ProviderDef, m: EnrichedModel, opts?: { sub?: boolean; flat?: boolean }): Row => ({ t: 'model', key: `${opts?.sub ? 's:' : ''}${p.id}::${m.id}`, p, m, sub: opts?.sub, flat: opts?.flat })
     const lookup = (k: string): Row | null => {
       const [pid, ...rest] = k.split('::'); const mid = rest.join('::'); const p = byId.get(pid!)
       if (!p) return null
       const m = modelsForProvider(p).find((x) => x.id === mid) ?? { id: mid, name: mid, source: 'custom' as const }
-      return modelRow(p, m, true)
+      return modelRow(p, m, { sub: true, flat: true })
     }
     const pool = providers.filter((p) => {
       if (tab === 'smart') return configuredList.length ? (isProviderEnabled(p) && isConfigured(p)) || !!p.custom || p.compat === 'local' : p.compat === 'browser-ready'
@@ -101,7 +101,7 @@ export function ModelPicker({ close }: { close: () => void }) {
       for (const id of GROUP_ORDER) {
         if (!g[id].length) continue
         out.push({ t: 'section', key: `g:${id}`, label: GROUP_LABELS[id] })
-        for (const e of g[id]) out.push(modelRow(e.p, e.m))
+        for (const e of g[id]) out.push(modelRow(e.p, e.m, { flat: true }))
       }
       if (!out.length) out.push({ t: 'note', key: 'empty-smart', text: 'No models yet — add an API key in Providers Hub, or browse All Providers.' })
       return out
@@ -115,14 +115,19 @@ export function ModelPicker({ close }: { close: () => void }) {
       hits.sort((a, b) => a.sc - b.sc)
       if (!hits.length) return [{ t: 'note', key: 'none', text: `No models match “${query}”.` }]
       out.push({ t: 'section', key: 'sec-res', label: `${hits.length} result${hits.length === 1 ? '' : 's'}${hits.length > MAX_SEARCH ? ` (showing ${MAX_SEARCH})` : ''}` })
-      for (const h of hits.slice(0, MAX_SEARCH)) out.push(modelRow(h.p, h.m))
+      const byProv = new Map<string, { p: ProviderDef; items: typeof hits }>()
+      for (const h of hits.slice(0, MAX_SEARCH)) { const g = byProv.get(h.p.id) ?? { p: h.p, items: [] as typeof hits }; g.items.push(h); byProv.set(h.p.id, g) }
+      for (const g of byProv.values()) {
+        out.push({ t: 'section', key: `sr:${g.p.id}`, label: `${g.p.name} · ${g.items.length}` })
+        for (const h of g.items) out.push(modelRow(h.p, h.m))
+      }
       return out
     }
     if (!pool.length) out.push({ t: 'note', key: 'empty', text: tab === 'configured' ? 'No configured providers yet. Add an API key in Providers Hub, or browse Browser-Ready.' : tab === 'custom' ? 'No custom providers yet — add one below.' : 'Nothing here.' })
     for (const p of pool) {
       const isOpen = open.has(p.id)
       const ms = isOpen && p.compat !== 'requires-proxy' ? modelsOf(p) : []
-      out.push({ t: 'head', key: `h:${p.id}`, p, open: isOpen, total: ms.length })
+      out.push({ t: 'head', key: `h:${p.id}`, p, open: isOpen, total: p.compat === 'requires-proxy' ? 0 : modelsForProvider(p).length })
       if (!isOpen) continue
       if (p.compat === 'requires-proxy') out.push({ t: 'note', key: `n:${p.id}`, text: 'Needs server-side credentials (IAM / signed requests) — route it through a gateway such as OpenRouter or your own proxy.' })
       else if (live[p.id]?.status === 'loading' && !ms.length) out.push({ t: 'skeleton', key: `k1:${p.id}` }, { t: 'skeleton', key: `k2:${p.id}` }, { t: 'skeleton', key: `k3:${p.id}` })
@@ -191,14 +196,18 @@ export function ModelPicker({ close }: { close: () => void }) {
     if (r.t === 'head') {
       const { p } = r
       const lv = live[p.id]
+      const isActive = s.activeProvider === p.id
+      const sub = p.compat === 'requires-proxy' ? 'Needs a proxy or gateway' : `${r.total} model${r.total === 1 ? '' : 's'}${isConfigured(p) ? ' · key saved' : p.noKey ? ' · no key needed' : ' · needs key'}`
       return (
-        <button key={r.key} style={style} onClick={() => toggle(p.id)} aria-expanded={r.open} id={`mp-row-${idx}`} data-active={idx === activeIdx || undefined} data-provider-group={p.id} className={cn('flex items-center gap-2 rounded-lg px-2.5 text-left transition-colors duration-150 hover:bg-subtle', idx === activeIdx && 'bg-subtle ring-2 ring-accent/60')}>
-          <ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={16} />
-          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold tracking-tight">{p.name}</span>
+        <button key={r.key} style={style} onClick={() => toggle(p.id)} aria-expanded={r.open} id={`mp-row-${idx}`} data-active={idx === activeIdx || undefined} data-provider-group={p.id} className={cn('flex items-center gap-2.5 rounded-xl px-2.5 text-left transition-colors duration-150 hover:bg-subtle', r.open && 'bg-subtle/70', idx === activeIdx && 'bg-subtle ring-2 ring-accent/60')}>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-panel shadow-xs-surface ring-1 ring-line"><ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={15} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5"><span className="truncate text-[12.5px] font-semibold tracking-tight">{p.name}</span>{isActive && <span className="grad-soft shrink-0 rounded-full px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-accent ring-1 ring-accent/25">Active</span>}</span>
+            <span className="block truncate text-[10px] leading-tight text-faint">{sub}</span>
+          </span>
           {lv?.status === 'loading' && <Spinner size={11} />}
-          {lv?.status === 'ok' && <span className="shrink-0 rounded bg-success/10 px-1 text-[9px] font-medium text-success">live</span>}
-          {p.compat === 'requires-proxy' && <span className="shrink-0 text-[10px] text-warn">Requires Proxy</span>}
-          {p.compat !== 'requires-proxy' && !isConfigured(p) && <span className="shrink-0 text-[10px] text-warn">needs key</span>}
+          {lv?.status === 'ok' && <span className="shrink-0 rounded-full bg-success/10 px-1.5 py-px text-[9px] font-semibold text-success">live</span>}
+          <ChevronDown size={13} className={cn('shrink-0 text-faint transition-transform duration-150', r.open && 'rotate-180')} />
         </button>
       )
     }
@@ -209,9 +218,10 @@ export function ModelPicker({ close }: { close: () => void }) {
     return (
       <div key={r.key} style={style} role="option" aria-selected={active} tabIndex={0} title={`${p.name} · ${m.id}`} id={`mp-row-${idx}`} data-active={idx === activeIdx || undefined} data-model-row={`${p.id}::${m.id}`}
         onClick={() => pick(p.id, m.id)} onKeyDown={(e) => { if (e.key === 'Enter') pick(p.id, m.id) }}
-        className={cn('group press flex cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[13.5px] transition-colors duration-150 hover:bg-fg/5 focus-visible:bg-fg/5 focus-visible:outline-none', active && 'bg-accent/8', idx === activeIdx && 'bg-fg/5 ring-2 ring-accent/60')}>
+        className={cn('group press flex cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[13.5px] transition-colors duration-150 hover:bg-fg/5 focus-visible:bg-fg/5 focus-visible:outline-none', !r.flat && !r.sub && 'pl-9', active && 'bg-accent/10 shadow-[inset_2px_0_0_var(--bg-accent)]', idx === activeIdx && 'bg-fg/5 ring-2 ring-accent/60')}>
         <ModelIcon modelId={m.id} modelName={m.name} providerId={p.id} providerName={p.name} providerLogo={p.logo} brand={p.brand} accent={p.accent} size={18} />
         <span className="min-w-[5rem] flex-1 truncate">{m.name}</span>
+        {r.flat && <span data-row-provider className="max-w-[6.5rem] shrink-0 truncate text-[10.5px] font-medium text-faint">{p.name}</span>}
         {tag && !active && <span data-model-tag className="shrink-0 rounded-full bg-fg/5 px-2 py-0.5 text-[10.5px] font-medium text-fg-tertiary">{tag}</span>}
         {active && <Check size={15} className="shrink-0 text-accent" aria-label="Selected" />}
         <button aria-label={fav ? `Unstar ${m.name}` : `Star ${m.name}`} aria-pressed={fav} data-star onClick={(e) => { e.stopPropagation(); useModelPrefs.getState().toggleFavorite(p.id, m.id) }} className={cn('shrink-0 rounded p-0.5 transition-opacity duration-150 hover:text-warn', fav ? 'text-warn' : 'hidden text-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:block')}>

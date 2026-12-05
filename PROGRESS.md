@@ -1,4 +1,4 @@
-# PROGRESS — UnQStudio v3.8.0
+# PROGRESS — UnQStudio v3.9.0
 
 | Milestone | Status |
 |---|---|
@@ -28,6 +28,7 @@
 | V3.2-M4 Leak-proof message parser, 2-row composer, / skills picker, voice input | ✅ done |
 | V3.2-M5 Full-colour Connectors Hub, custom connectors, Supabase full-stack engine | ✅ done |
 | V3.8 Premium UI/UX overhaul — signature gradient system, organized sidebar/workspace chrome, upgraded primitives, staggered motion | ✅ done |
+| V3.9 Resizable panels + provider/model organization — grip handles on every split, drag-width sidebar/theme panel, provider-labelled picker, bare composer | ✅ done |
 
 Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks. Unit tests need Node ≥ 22.
 
@@ -47,6 +48,14 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 ## v3.6.0 — Phase 3/5 core logic
 - [x] leakScanner · hunkDiff · projectBrain · npmSearch · a11yChecks · erd (all unit-tested) · [ ] every UI surface for them (MISSING) · [ ] share function / deploy history / insights (MISSING) · [ ] Phase 4 redesign (MISSING).
 | v3.6.1 100x master roadmap (`DOCS/10`) + doc cleanup | ✅ done (docs only; no capability status changed) |
+
+## v3.9.0 — Resizable panels, provider organization, bare composer
+- [x] Every split is obviously draggable: `SplitPane` handle is now a 13px grip chip (three-dot pill, hairline, accent glow while dragging, `aria-valuenow`, double-click reset) instead of an invisible 1px line; keyboard arrows preserved
+- [x] App sidebar drag-resizes (200–420px, persisted `unq.sidebarW`, double-click reset) and the Theme panel in `RightPanel` drag-resizes (220–480px, persisted `unq.themeW`) — same grip-chip language everywhere
+- [x] Model picker organization: provider headers get icon tiles, model counts, key-status sublines and an Active badge; flat lists (Recommended, search, favorites, recents) label every row with its provider; search results are grouped by provider under a summary; models under a provider are indented
+- [x] Providers Hub rows show icon tile + "N models · capability · key status · using <model>" subline (cryptic compat badges removed)
+- [x] Composer: inner textarea box removed (bare, shadow/ring-free) — single glass surface with a focus-within accent ring
+- [x] Gates at v3.9.0: tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · verify:docs ✓ · build ✓ (see CHANGELOG for chunk sizes)
 
 ## v3.8.0 — Premium UI/UX overhaul
 - [x] Signature indigo→violet gradient + glow tokens (`--grad-accent`, `--glow-accent`, `.grad-accent/.grad-soft/.text-grad/.card-lift/.animate-rise`) layered over the untouched OKLCH ladder (`src/index.css` v3.8 section) · ambient body mesh + stronger glass (22px blur)

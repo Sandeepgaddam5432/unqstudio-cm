@@ -72,7 +72,7 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
           <span className="block truncate text-[16px] font-semibold leading-tight tracking-tight">UnQStudio</span>
           <span className="block text-[11px] leading-tight text-faint">AI Studio</span>
         </span>
-        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.8</span>
+        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.9</span>
       </div>
       <div className="space-y-2 px-3 pt-1">
         <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press grad-accent flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110"><Plus size={16} />New Project</button>
@@ -115,6 +115,27 @@ export function AppSidebar() {
   const mobile = useIsMobile()
   const { sidebarOpen, setSidebarOpen, sidebarCollapsed, toggleSidebarCollapsed } = useApp()
   const start = useRef<{ x: number; y: number } | null>(null)
+  const [sideW, setSideW] = useState(() => { const v = Number(localStorage.getItem('unq.sidebarW')); return v >= 200 && v <= 420 ? v : 256 })
+  const [sideDrag, setSideDrag] = useState(false)
+  const startSidebarDrag = (e: React.PointerEvent) => {
+    e.preventDefault()
+    const x0 = e.clientX
+    const w0 = sideW
+    setSideDrag(true)
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+    const mv = (ev: PointerEvent) => setSideW(Math.min(420, Math.max(200, w0 + ev.clientX - x0)))
+    const up = () => {
+      window.removeEventListener('pointermove', mv)
+      window.removeEventListener('pointerup', up)
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      setSideDrag(false)
+      setSideW((w) => { localStorage.setItem('unq.sidebarW', String(w)); return w })
+    }
+    window.addEventListener('pointermove', mv)
+    window.addEventListener('pointerup', up)
+  }
   const swipe = (e: React.PointerEvent, want: 'open' | 'close') => {
     if (!start.current) return
     const r = swipeIntent(e.clientX - start.current.x, e.clientY - start.current.y)
@@ -137,9 +158,17 @@ export function AppSidebar() {
     )
   }
   return (
-    <aside data-app-sidebar data-collapsed={sidebarCollapsed} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-gradient-to-b from-panel via-panel to-subtle/70 transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : 'w-64')}>
+    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-gradient-to-b from-panel via-panel to-subtle/70 transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
       <Content collapsed={sidebarCollapsed} />
-      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-sm hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
+      {!sidebarCollapsed && (
+        <div role="separator" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset" data-sidebar-resize onPointerDown={startSidebarDrag} onDoubleClick={() => { setSideW(256); localStorage.setItem('unq.sidebarW', '256') }} className="group absolute inset-y-0 -right-[7px] z-20 w-[14px] cursor-col-resize touch-none select-none outline-none focus-visible:bg-accent/10">
+          <span aria-hidden="true" className={cn('absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent transition-colors duration-150 group-hover:bg-accent/40', sideDrag && 'bg-accent/60')} />
+          <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex h-14 w-[13px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[3px] rounded-full border border-line bg-raised text-faint opacity-70 shadow-xs-surface transition-all duration-150 group-hover:scale-105 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', sideDrag && 'scale-105 border-accent/60 text-accent opacity-100 shadow-glow-accent')}>
+            {[0, 1, 2].map((i) => <span key={i} className="h-[3px] w-[3px] rounded-full bg-current" />)}
+          </span>
+        </div>
+      )}
+      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-sm hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
     </aside>
   )
 }
