@@ -22,6 +22,9 @@ Never write that a feature "works", is "verified" or is "done" unless (a) a pass
 ## Quality gates (all must pass before every commit)
 `npm run verify:docs` · `npx tsc --noEmit` · `npm run lint` · `npm run test` · `npm run build` (and `npm run e2e` for UI-affecting work). Tests need Node ≥ 22 (jsdom 31).
 
+## Agent skills (vendored, `.agents/skills/`)
+48 third-party agent skills are vendored under `.agents/skills/` (canonical; `.claude/skills` is a symlink to it) so skills-aware agents (Claude Code, Codex, Cursor…) auto-load them when working in this repo. Catalog + upstream sources: `.agents/skills/README.md`. Rules: treat vendored skills as **read-only** (refresh by re-copying from upstream); they are dev tooling only — never import them from `src/` (the product's own runtime skills live in `src/core/skills.ts`).
+
 ## Engineering rules
 - **No hard-coded model lists as the primary mechanism.** Models come from live per-provider `/models` → the 4-source unified Model Catalog (Provider Directory + OpenRouter + LiteLLM) → bundled snapshot (see `DOCS/03`). User-facing UI text must NEVER name the upstream directory (tests enforce it).
 - **Local-first, zero forced login.** Guest mode must always work. Auth is optional and must degrade gracefully when env vars are unset.
