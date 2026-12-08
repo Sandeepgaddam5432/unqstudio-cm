@@ -25,6 +25,9 @@ Never write that a feature "works", is "verified" or is "done" unless (a) a pass
 ## Agent skills (vendored, `.agents/skills/`)
 48 third-party agent skills are vendored under `.agents/skills/` (canonical; `.claude/skills` is a symlink to it) so skills-aware agents (Claude Code, Codex, Cursor…) auto-load them when working in this repo. Catalog + upstream sources: `.agents/skills/README.md`. Rules: treat vendored skills as **read-only** (refresh by re-copying from upstream); they are dev tooling only — never import them from `src/` (the product's own runtime skills live in `src/core/skills.ts`).
 
+## Conversation preference
+- When replying to this user in Arena, use Romanized Telugu: Telugu language written with Latin/English letters, matching the user's transliterated style. Avoid Telugu script and English-only replies unless the user asks for them. Keep technical names, commands, filenames and code identifiers in English as needed; explain them in Romanized Telugu. This applies to assistant chat replies, not product UI copy or formal technical documentation.
+
 ## Engineering rules
 - **No hard-coded model lists as the primary mechanism.** Models come from live per-provider `/models` → the 4-source unified Model Catalog (Provider Directory + OpenRouter + LiteLLM) → bundled snapshot (see `DOCS/03`). User-facing UI text must NEVER name the upstream directory (tests enforce it).
 - **Local-first, zero forced login.** Guest mode must always work. Auth is optional and must degrade gracefully when env vars are unset.
