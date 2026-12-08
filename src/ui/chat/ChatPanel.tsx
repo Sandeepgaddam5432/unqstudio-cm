@@ -7,6 +7,7 @@ import { Button, Dropdown, Spinner, Tooltip } from '@/ui/primitives'
 import { Composer } from './Composer'
 import { MessageView } from './MessageView'
 import { FollowUpChips } from './FollowUpChips'
+import { ClarificationCard } from './ClarificationCard'
 import { gate, playChime, usePrefs } from '@/store/prefs'
 import { toast } from '@/store/toast'
 import { useChat } from '@/store/chat'
@@ -47,7 +48,7 @@ function HealPill() {
 }
 
 export function ChatPanel() {
-  const { messages, busy, send, stop, clear } = useChat()
+  const { messages, busy, send, stop, clear, clarification, answerClarification } = useChat()
   const vfs = useWorkspace((s) => s.vfs)
   const pinned = useWorkspace((s) => s.pinned)
   const version = useVfsVersion(vfs)
@@ -67,7 +68,7 @@ export function ChatPanel() {
   useEffect(() => {
     const el = scroller.current
     if (el && stick.current && prefs.autoScroll) el.scrollTop = el.scrollHeight
-  }, [messages, prefs.autoScroll])
+  }, [messages, clarification, prefs.autoScroll])
 
   const session = useMemo(() => {
     let i = 0, o = 0, cost = 0, known = false
@@ -148,6 +149,7 @@ export function ChatPanel() {
         ) : (
           messages.map((m, i) => <MessageView key={m.id} m={m} isLast={i === messages.length - 1} />)
         )}
+        {clarification && <ClarificationCard key={clarification.id} request={clarification} onAnswer={answerClarification} />}
       </div>
 
       <div className="min-w-0 p-2 pt-1 sm:p-3 sm:pt-1" data-chat-composer>

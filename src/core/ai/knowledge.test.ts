@@ -3,6 +3,7 @@ import { MemoryAdapter } from '@/core/vfs/memoryAdapter'
 import { createProject } from '@/core/vfs/projects'
 import { VirtualFileSystem } from '@/core/vfs/vfs'
 import { buildProjectContext, KNOWLEDGE_MAX } from './prompts'
+import { PROJECT_RULES_PATH } from './projectRules'
 import { KNOWLEDGE_SNIPPETS, addSnippet, versionRows } from '@/ui/project/ProjectSettings'
 import type { CheckpointMeta } from '@/core/vfs/types'
 
@@ -30,6 +31,17 @@ describe('Project Knowledge injection', () => {
     expect(t.match(/k+/g)!.sort((x, y) => y.length - x.length)[0]!.length).toBe(KNOWLEDGE_MAX)
     vfs.meta.knowledge = '   \n '
     expect(buildProjectContext(vfs).text).not.toContain('Project Knowledge')
+  })
+  it('uses /.unq/rules.md as the living source and injects it only once', async () => {
+    const vfs = await open()
+    vfs.meta.knowledge = '# Old metadata rule'
+    await vfs.write(PROJECT_RULES_PATH, '# Project rules\n## Brand\nUse blue.', { actor: 'user' })
+    const text = buildProjectContext(vfs, { pinned: [PROJECT_RULES_PATH], mentioned: [PROJECT_RULES_PATH], query: 'Use blue' }).text
+    expect(text).toContain('Project Knowledge & Rules')
+    expect(text).toContain('Use blue.')
+    expect(text).not.toContain('Old metadata rule')
+    expect(text).not.toContain(`--- ${PROJECT_RULES_PATH} ---`)
+    expect(text.match(/Use blue\./g)).toHaveLength(1)
   })
   it('starter snippets append once and respect the cap', () => {
     const s = KNOWLEDGE_SNIPPETS[0]!.text

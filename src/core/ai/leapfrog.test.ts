@@ -140,7 +140,7 @@ describe('Project Symbol Map extraction', () => {
   })
 })
 
-const fake = (files: Record<string, string>) => ({ meta: { name: 'T' }, paths: () => Object.keys(files).sort(), getRecord: (p: string) => ({ content: files[p], encoding: 'utf8' }), isLocked: () => false, getLocks: () => [] }) as unknown as VirtualFileSystem
+const fake = (files: Record<string, string>) => ({ meta: { name: 'T' }, paths: () => Object.keys(files).sort(), read: (p: string) => files[p], getRecord: (p: string) => ({ content: files[p], encoding: 'utf8' }), isLocked: () => false, getLocks: () => [] }) as unknown as VirtualFileSystem
 const body = (n: number) => Array.from({ length: n }, (_, i) => `  const value${i} = compute(${i}) // some filler to make the file realistic`).join('\n')
 const comp = (i: number) => `import { useState } from 'react'\nexport function Comp${i}() {\n${body(70)}\n  return null\n}\nexport const useThing${i} = () => useState(${i})\n`
 
@@ -165,5 +165,25 @@ describe('buildProjectContext — symbol map & token budget', () => {
   it('an @mentioned file always gets the full-file budget', () => {
     const r = buildProjectContext(fake(big), { mentioned: ['/src/c7.tsx'] })
     expect(r.text).toContain('--- /src/c7.tsx ---'); expect(r.files.find((f) => f.path === '/src/c7.tsx')?.included).toBe(true)
+  })
+  it('Project Brain ranks relevant files into the context and never sends .env contents, even when pinned or mentioned', () => {
+    const files = {
+      '/index.html': '<div id="root"></div>',
+      '/src/cart.ts': 'export function calculateCartTotal(items: Item[]) { return items.length }',
+      '/src/profile.ts': 'export function updateProfile(name: string) { return name }',
+      '/.env': 'OPENAI_API_KEY=sk-secret-value',
+      '/.env.local': 'DATABASE_PASSWORD=do-not-send',
+      '/.env.example': 'API_KEY=example-placeholder',
+      '/.envrc': 'TOKEN=envrc-secret-value',
+    }
+    const r = buildProjectContext(fake(files), { query: 'calculate cart total', pinned: ['/.env'], mentioned: ['/.env.local'] })
+    expect(r.text).toContain('### Project Brain — relevant files for this request')
+    expect(r.text).toContain('/src/cart.ts')
+    expect(r.text.indexOf('--- /src/cart.ts ---')).toBeLessThan(r.text.indexOf('--- /src/profile.ts ---'))
+    expect(r.text).not.toContain('sk-secret-value')
+    expect(r.text).not.toContain('do-not-send')
+    expect(r.text).not.toContain('example-placeholder')
+    expect(r.text).not.toContain('envrc-secret-value')
+    expect(r.files.find((f) => f.path === '/.env')).toMatchObject({ included: false, mapped: false })
   })
 })

@@ -18,7 +18,7 @@ async function setup(extra: Partial<ToolExecDeps> = {}) {
   const adapter = new MemoryAdapter()
   const meta = await createProject(adapter, { name: 'T', files: FILES })
   const vfs = await VirtualFileSystem.open(adapter, meta.id)
-  return { vfs, deps: { vfs, ...extra } as ToolExecDeps }
+  return { adapter, vfs, deps: { vfs, ...extra } as ToolExecDeps }
 }
 const call = (name: string, args: Record<string, unknown> = {}, id = name): ToolCall => ({ id, name, args })
 
@@ -120,14 +120,39 @@ describe('verify_project / inspect_preview / ask_user / update_rules', () => {
     expect((await executeToolCall(call('inspect_preview'), bad.deps)).ok).toBe(false)
     expect((await executeToolCall(call('inspect_preview'), (await setup()).deps)).content).toContain('no live preview')
   })
-  it('ask_user / update_rules return an honest note without hooks and call hooks when present', async () => {
-    const { deps } = await setup()
-    const a = await executeToolCall(call('ask_user', { question: 'Which colour?' }), deps)
-    expect(a.ok).toBe(false); expect(a.content).toContain('NOT asked')
-    expect((await executeToolCall(call('update_rules', { rule: 'Use pnpm' }), deps)).content).toContain('NOT saved')
-    const hooked = await setup({ onAskUser: async (q) => q.options?.[0] ?? '', onUpdateRules: async (r) => `Saved to ${r.section}` })
-    expect((await executeToolCall(call('ask_user', { question: 'Q?', options: ['red', 'blue'] }), hooked.deps)).content).toBe('User answered: red')
-    expect((await executeToolCall(call('update_rules', { rule: 'r', section: 'Stack' }), hooked.deps)).content).toBe('Saved to Stack')
+  it('ask_user waits for the UI callback; update_rules writes a lock-aware, idempotent VFS file', async () => {
+    const { deps, vfs, adapter } = await setup()
+    const unavailable = await executeToolCall(call('ask_user', { question: 'Which colour?' }), deps)
+    expect(unavailable.ok).toBe(false); expect(unavailable.content).toContain('NOT asked')
+
+    let receivedSignal: AbortSignal | undefined
+    const hooked = await setup({ onAskUser: async (q, signal) => { receivedSignal = signal; return q.options?.[0] ?? 'custom' } })
+    const controller = new AbortController()
+    hooked.deps.signal = controller.signal
+    const asked = await executeToolCall(call('ask_user', { question: 'Q?', options: ['red', 'blue'] }), hooked.deps)
+    expect(asked.content).toBe('User answered: red')
+    expect(receivedSignal).toBe(controller.signal)
+
+    const saved = await executeToolCall(call('update_rules', { rule: 'Use pnpm', section: 'Stack' }), deps)
+    expect(saved).toMatchObject({ ok: true, edit: 'applied', path: '/.unq/rules.md', detail: 'Project rule · Stack' })
+    expect(vfs.read('/.unq/rules.md')).toContain('## Stack\n- Use pnpm')
+    expect(vfs.meta.knowledge).toContain('Use pnpm')
+    const reopened = await VirtualFileSystem.open(adapter, vfs.projectId)
+    expect(reopened.read('/.unq/rules.md')).toContain('Use pnpm')
+    expect(reopened.meta.knowledge).toContain('Use pnpm')
+    const duplicate = await executeToolCall(call('update_rules', { rule: 'Use pnpm', section: 'Stack' }), deps)
+    expect(duplicate.ok).toBe(true); expect(duplicate.edit).toBeUndefined()
+    await vfs.lock('/.unq/rules.md')
+    const blocked = await executeToolCall(call('update_rules', { rule: 'Use strict TypeScript', section: 'Conventions' }), deps)
+    expect(blocked.edit).toBe('skipped-locked')
+    expect(vfs.read('/.unq/rules.md')).not.toContain('Use strict TypeScript')
+
+    const failing = await setup()
+    vi.spyOn(failing.adapter, 'putFiles').mockRejectedValue(new Error('storage full'))
+    const notSaved = await executeToolCall(call('update_rules', { rule: 'Do not leave a dirty rule', section: 'Pitfalls' }), failing.deps)
+    expect(notSaved.edit).toBe('failed')
+    expect(failing.vfs.read('/.unq/rules.md')).toBeUndefined()
+    expect(failing.vfs.meta.knowledge).toBeUndefined()
   })
 })
 

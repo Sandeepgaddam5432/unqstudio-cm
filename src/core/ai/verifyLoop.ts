@@ -61,6 +61,7 @@ export async function runVerifyLoop(deps: VerifyLoopDeps, maxStepsIn?: number): 
     if (deps.isAborted?.()) return { status: 'aborted', steps: step, receipt, remaining }
     deps.onStep?.({ step: step + 1, phase: 'fix', problems: remaining.length })
     const f = await deps.fix(remaining, step + 1)
+    if (deps.isAborted?.()) return { status: 'aborted', steps: step + 1, receipt, remaining }
     if (f.applied === 0) return { status: 'no-progress', steps: step + 1, receipt, remaining }
   }
   return { status: 'max-steps', steps: max, receipt, remaining }

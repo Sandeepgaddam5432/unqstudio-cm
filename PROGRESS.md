@@ -30,8 +30,9 @@
 | V3.8 Premium UI/UX overhaul — signature gradient system, organized sidebar/workspace chrome, upgraded primitives, staggered motion | ✅ done |
 | V3.9 Resizable panels + provider/model organization — grip handles on every split, drag-width sidebar/theme panel, provider-labelled picker, bare composer | ✅ done |
 | V3.10 Security hardening + craft-floor polish — publish leak gate (git/static/zip), Supabase service-key guard, proxy Origin requirement, caret/placeholder contrast | ✅ done |
+| Milestone C immediate handoff tranche — interactive ask_user, persistent rules + Project Knowledge sync, Project Brain context ranking | ✅ done (unversioned) |
 
-Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks. Unit tests need Node ≥ 22.
+Gates for this tranche: `verify:docs` · `tsc --noEmit` · `eslint src` · Vitest 61 files / 729 tests · production build (catalog fetch skipped; committed snapshot used). Chromium E2E and live-LLM runs were not performed for this tranche. Unit tests need Node ≥ 22.
 
 ## v3.3.0 — True Lovable mobile UX (M1–M6)
 - [x] M1 single-viewport Home + one FAB per tab · [x] M2 SwipePager + springs · [x] M3 model selector overhaul · [x] M4 Home→Chat fix, hammer removed · [x] M5 CORS proxy + URL normalisation · [x] M6 e2e (CDP touch) + docs/screenshots.
@@ -57,6 +58,13 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 - [x] **Craft-floor browser surfaces** (impeccable audit): `caret-color` themed from the accent; placeholders raised from `--fg-quaternary` (~2–3:1) to `--fg-tertiary` (≥4.5:1) on Field/CommandPalette/ModelPicker/InlineEdit/sidebar search
 - [x] Gates at v3.10.0: tsc ✓ · eslint ✓ · vitest 59 files / 718 tests ✓ (6 new gate tests) · verify:docs ✓ · build ✓
 
+## Milestone C — immediate handoff tranche (unversioned)
+- [x] **Interactive `ask_user`:** inline option/custom-answer card, explicit Skip, awaited tool result, and abort-safe cleanup in the chat store.
+- [x] **Persistent rules:** `/.unq/rules.md` is the canonical Project Knowledge file, with legacy metadata fallback, bounded sectioned/deduplicated `update_rules`, locks, timeline diff records and checkpoints.
+- [x] **Project Brain context:** BM25 ranks relevant files for each request, prompt includes a compact exports/importers hint, and `.env*`/rules content are excluded from ranked/full-file context even if pinned or mentioned.
+- [x] Verification for this tranche: `tsc --noEmit`, `eslint src`, Vitest 61 files / 729 tests, `verify:docs`, production build. No live-provider or Chromium E2E run.
+- [ ] Broader roadmap scope (per-hunk UI, `.env` editor, remaining permission cards, automatic visual judgement, etc.) remains unreserved and is not part of this handoff tranche.
+
 ## v3.9.0 — Resizable panels, provider organization, bare composer
 - [x] Every split is obviously draggable: `SplitPane` handle is now a 13px grip chip (three-dot pill, hairline, accent glow while dragging, `aria-valuenow`, double-click reset) instead of an invisible 1px line; keyboard arrows preserved
 - [x] App sidebar drag-resizes (200–420px, persisted `unq.sidebarW`, double-click reset) and the Theme panel in `RightPanel` drag-resizes (220–480px, persisted `unq.themeW`) — same grip-chip language everywhere
@@ -75,4 +83,4 @@ Gates: verify:docs · tsc · lint · 440+ unit tests · build · 106 E2E checks.
 ## v3.7.0 — Milestone B
 - [x] Gates at v3.7.0: verify:docs ✓ · tsc ✓ · eslint ✓ · vitest 59 files / 712 tests ✓ · vite build ✓ (index 626.49 kB, typecheckWorker 7,354.62 kB) · Chromium e2e 206/206 ✓
 - [x] RecoveryCard + live status unit tests and Chromium checks (P0 #0 → VERIFIED) · [x] native tools on the wire (4 protocols + XML fallback, unit-tested) · [x] `toolExecutors.ts` (12 tools, unit-tested) · [x] `runToolLoop` + `store/autoVerify.ts` verify loop · [x] lazy `typecheckWorker` chunk proven in `dist/` · [x] CodeMirror squiggles + Diagnostics bar (#16 VERIFIED in Chromium) · [x] `✓ Verified` receipt badge (unit + Chromium) · [x] smart model routing (unit-tested)
-- [ ] Auto-verify loop observed against a live LLM (no API key in CI) · [ ] `ask_user` / `update_rules` UI (Milestone C `v3.8.0`) · [ ] automatic vision judgement for the Visual receipt row
+- [ ] Auto-verify loop observed against a live LLM (no API key in CI) · [x] `ask_user` card + `update_rules` / Project Knowledge UI (immediate Milestone C handoff tranche; unversioned) · [ ] automatic vision judgement for the Visual receipt row

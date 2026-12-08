@@ -27,6 +27,7 @@ export interface AutoVerifyCtx {
   onAgent: (steps: BuildStep[]) => void
   onHeal: (h: { attempt: number; max: number; phase: 'waiting' | 'healing' }) => void
   onController: (c: AbortController | null) => void
+  onAskUser?: ToolExecDeps['onAskUser']
 }
 export interface AutoVerifyResult { loop: VerifyLoopResult; ops: OpRecord[]; checkpointAfter?: string; fixedFiles: number }
 
@@ -56,9 +57,10 @@ export async function runAutoVerify(ctx: AutoVerifyCtx): Promise<AutoVerifyResul
   const onStep = (s: AgentStep) => { const i = live.findIndex((x) => x.id === s.id); if (i >= 0) live[i] = s; else live.push(s); ctx.onAgent(agentStepsToBuild(live)) }
   const ops: OpRecord[] = []
   let n = 0
+  let fixAborted = false
 
-  const execDeps = (): ToolExecDeps => ({
-    vfs, isAborted: ctx.isAborted,
+  const execDeps = (signal: AbortSignal): ToolExecDeps => ({
+    vfs, signal, isAborted: () => ctx.isAborted() || signal.aborted, onAskUser: ctx.onAskUser,
     build: async () => {
       const eng = await getRuntime()
       await eng.init()
@@ -120,30 +122,40 @@ export async function runAutoVerify(ctx: AutoVerifyCtx): Promise<AutoVerifyResul
     messages.splice(1, 0, { role: 'system', content: NATIVE_TOOLS_SYSTEM })
     const ctl = new AbortController()
     ctx.onController(ctl)
-    const deps = execDeps()
+    const deps = execDeps(ctl.signal)
     try {
       const res = await runToolLoop({
-        kind: provider.kind, tools: TOOL_SPECS, isAborted: ctx.isAborted, onStep,
+        kind: provider.kind, tools: TOOL_SPECS, isAborted: () => ctx.isAborted() || ctl.signal.aborted, onStep,
         exec: (calls) => executeToolCalls(calls, deps),
         stream: ({ tools, xml, rawMessages, extra }) => {
           const base = { provider, model: cfg.model, apiKey: cfg.apiKey, baseUrl: cfg.baseUrl, messages: [...messages, ...extra], signal: ctl.signal }
           return streamChat(xml ? withXmlTools({ ...base, tools: TOOL_SPECS }) : { ...base, tools, rawMessages })
         },
       }, { maxSteps: amax })
+      if (res.status === 'aborted' || ctl.signal.aborted || ctx.isAborted()) fixAborted = true
       for (const r of res.results) {
         if (r.edit !== 'applied' || !r.path) continue
         const m = /\(\+(\d+) −(\d+)\)/.exec(r.content)
-        ops.push({ id: uid('op'), op: r.call.name === 'create_file' ? 'create' : r.call.name === 'delete_file' ? 'delete' : r.call.name === 'patch_file' ? 'patch' : 'update', path: r.path, status: 'applied', added: Number(m?.[1] ?? 0), removed: Number(m?.[2] ?? 0), detail: 'Verify-loop fix' })
+        const op = r.call.name === 'create_file' ? 'create'
+          : r.call.name === 'delete_file' ? 'delete'
+          : r.call.name === 'patch_file' ? 'patch'
+          : r.call.name === 'update_rules' ? (r.before === undefined ? 'create' : 'update')
+          : 'update'
+        ops.push({
+          id: uid('op'), op, path: r.path, status: 'applied',
+          added: r.added ?? Number(m?.[1] ?? 0), removed: r.removed ?? Number(m?.[2] ?? 0),
+          before: r.before, after: r.after, detail: r.detail ?? 'Verify-loop fix',
+        })
       }
       return { applied: res.applied }
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return { applied: 0 }
+      if ((e as Error).name === 'AbortError' || ctl.signal.aborted || ctx.isAborted()) { fixAborted = true; return { applied: 0 } }
       throw e
     } finally { ctx.onController(null) }
   }
 
   const loop = await runVerifyLoop({
-    verify, fix, isAborted: ctx.isAborted,
+    verify, fix, isAborted: () => ctx.isAborted() || fixAborted,
     onStep: (s) => ctx.onHeal({ attempt: s.step, max: amax, phase: s.phase === 'fix' ? 'healing' : 'waiting' }),
   }, amax)
   let checkpointAfter: string | undefined

@@ -66,7 +66,7 @@ export interface TurnResult {
 
 export function buildMessages(input: Pick<TurnInput, 'vfs' | 'mode' | 'history' | 'userText' | 'images' | 'pinned' | 'customPrompts' | 'includeAllFiles'>): { messages: LLMMessage[]; contextTokens: number } {
   const mentioned = extractMentions(input.userText, input.vfs.paths())
-  const ctx = buildProjectContext(input.vfs, { pinned: input.pinned, mentioned, includeAll: input.includeAllFiles })
+  const ctx = buildProjectContext(input.vfs, { pinned: input.pinned, mentioned, includeAll: input.includeAllFiles, query: input.userText })
   const system = `${systemInstructions(input.mode, input.customPrompts)}\n\n${ctx.text}`
   const messages: LLMMessage[] = [{ role: 'system', content: system }]
   for (const h of input.history.slice(-20)) messages.push({ role: h.role, content: h.role === 'assistant' && h.summary ? `${h.text}\n\n${h.summary}`.trim() : h.text })

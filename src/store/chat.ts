@@ -29,6 +29,7 @@ import { setFullstackContext } from '@/core/ai/fullstack'
 import { supabaseContext } from '@/services/supabase/context'
 
 export interface ChatPart { kind: 'text' | 'think' | 'op'; text?: string; opId?: string; done?: boolean }
+export interface ClarificationRequest { id: string; question: string; options: string[]; allowCustom: boolean }
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -66,6 +67,9 @@ interface ChatState {
   stopHeal: () => void
   undoHeal: () => Promise<void>
   controller: AbortController | null
+  clarification: ClarificationRequest | null
+  askClarification: (q: { question: string; options?: string[]; allowCustom?: boolean }, signal?: AbortSignal) => Promise<string>
+  answerClarification: (answer: string) => void
   load: (projectId: string) => Promise<void>
   send: (p: { text: string; images?: string[]; mode?: AIMode; auto?: boolean }) => Promise<boolean>
   stop: () => void
@@ -115,6 +119,27 @@ export const useChat = create<ChatState>((set, get) => {
       return { messages }
     })
 
+  let pendingClarification: { id: string; resolve: (answer: string) => void; signal?: AbortSignal; onAbort?: () => void } | null = null
+  const finishClarification = (answer: string, id?: string) => {
+    const pending = pendingClarification
+    if (!pending || (id && pending.id !== id)) return
+    if (pending.signal && pending.onAbort) pending.signal.removeEventListener('abort', pending.onAbort)
+    pendingClarification = null
+    set({ clarification: null })
+    pending.resolve(answer)
+  }
+  const askClarification = (q: { question: string; options?: string[]; allowCustom?: boolean }, signal?: AbortSignal) => new Promise<string>((resolve) => {
+    if (signal?.aborted) { resolve('No answer was provided; choose the safest reasonable default and explain it.'); return }
+    if (pendingClarification) finishClarification('No answer was provided; choose the safest reasonable default and explain it.', pendingClarification.id)
+    const request: ClarificationRequest = {
+      id: uid('q'), question: q.question.slice(0, 1000), options: (q.options ?? []).slice(0, 5), allowCustom: q.allowCustom !== false,
+    }
+    const onAbort = () => finishClarification('No answer was provided; the user stopped the run.', request.id)
+    pendingClarification = { id: request.id, resolve, signal, onAbort }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    set({ clarification: request })
+  })
+
   /** Autonomous self-healing build loop (see core/ai/selfHeal.ts). */
   const runHeal = async (originId: string) => {
     const vfs = useWorkspace.getState().vfs
@@ -132,13 +157,14 @@ export const useChat = create<ChatState>((set, get) => {
     }
     if (useSettings.getState().flags.agentLoop !== false) {
       const amax = clampAgentSteps(useSettings.getState().agentMaxSteps)
-      set({ heal: { attempt: 0, max: amax, phase: 'waiting', originId } })
+      set({ busy: true, heal: { attempt: 0, max: amax, phase: 'waiting', originId } })
       try {
         const r = await runAutoVerify({
           originId, waitBuild, history: () => buildHistory(get().messages), isAborted: () => healAbort,
           onAgent: (steps) => set({ agent: { originId, steps } }),
           onHeal: (h) => set({ heal: { ...h, originId } }),
           onController: (c) => set({ controller: c }),
+          onAskUser: (q, signal) => get().askClarification(q, signal),
         })
         update(originId, (m) => ({
           ...(r.loop.receipt ? { receipt: r.loop.receipt } : {}),
@@ -147,7 +173,7 @@ export const useChat = create<ChatState>((set, get) => {
         if (r.loop.status === 'verified' && r.loop.steps > 0) toast.success('Build healed & verified', `Green after ${r.loop.steps} fix round${r.loop.steps === 1 ? '' : 's'}.`)
         else if (r.loop.status === 'max-steps' || r.loop.status === 'no-progress') toast.info('Verification stopped', `${r.loop.remaining.length} problem(s) remain — you can undo the turn or send a follow-up.`)
         logEvent('ai', `verify loop ${r.loop.status} after ${r.loop.steps} step(s) · receipt ${r.loop.receipt?.status ?? 'none'}`)
-      } finally { set({ heal: null, agent: null }) }
+      } finally { set({ busy: false, controller: null, clarification: null, heal: null, agent: null }) }
       return
     }
     try {
@@ -170,7 +196,9 @@ export const useChat = create<ChatState>((set, get) => {
   }
 
   return {
-    projectId: null, messages: [], busy: false, autoFix: 0, heal: null, agent: null, controller: null,
+    projectId: null, messages: [], busy: false, autoFix: 0, heal: null, agent: null, controller: null, clarification: null,
+    askClarification: (q, signal) => askClarification(q, signal),
+    answerClarification: (answer) => finishClarification(answer.slice(0, 500)),
 
     load: async (projectId) => {
       get().controller?.abort()

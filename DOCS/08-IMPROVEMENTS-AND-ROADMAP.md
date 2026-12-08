@@ -103,15 +103,15 @@ Baseline measured in a clean checkout: `verify:docs` ✓ · `tsc` ✓ · `eslint
 
 | Phase 2 capability (v3.5.0) | Status | Evidence |
 |---|---|---|
-| Native tool schemas / calls for 4 protocols | **VERIFIED (unit tests, scripted wire fixtures)** — on the wire in `streamChat` (request + stream accumulation + XML fallback) and executed by `toolExecutors.ts`; **PARTIAL** — no live-provider run, `ask_user`/`update_rules` UI waits for v3.8.0 | `tools.ts`, `stream.ts`, `toolExecutors.ts`, `toolsWire.test.ts` |
+| Native tool schemas / calls for 4 protocols | **VERIFIED (unit tests, scripted wire fixtures)** — on the wire in `streamChat` (request + stream accumulation + XML fallback) and executed by `toolExecutors.ts`; **PARTIAL** — no live-provider run. The unversioned Milestone C handoff tranche now wires `ask_user` and `update_rules` into chat/UI. | `tools.ts`, `stream.ts`, `toolExecutors.ts`, `ClarificationCard.tsx`, `projectRules.ts` |
 | Real TypeScript diagnostics | **VERIFIED** — real `ts.Program` in a lazy bundled worker (`typecheckWorker-*.js`, main chunk stays lean), wired into `verify_project`, the verify loop and CodeMirror squiggles + Fix with AI; Chromium observed TS2322 | `typecheckWorker.ts`, `tsDiagnostics.ts`, `tsDiagnostics.test.ts` |
-| Network interception + DOM audit in the preview | **VERIFIED (bridge, jsdom tests)**; Network tab shipped; audit not auto-run, no vision screenshot | `bridgeScript.ts`, `previewAudit.ts` |
-| `✓ Verified` receipt + bounded loop | **VERIFIED (logic, unit tests)**; **MISSING (UI badge / store wiring)** | `src/core/ai/verifyLoop.ts` |
+| Network interception + DOM audit in the preview | **VERIFIED (bridge, jsdom + Chromium checks)** — Network tab and auto-verify audit; `inspect_preview` can attach screenshots to vision models. **PARTIAL** — no live-model observation or automatic visual judgement | `bridgeScript.ts`, `previewAudit.ts`, `autoVerify.ts`, `toolExecutors.ts` |
+| `✓ Verified` receipt + bounded loop | **VERIFIED** — logic, store wiring and receipt badge; **PARTIAL** — no live-provider run or automatic visual judgement | `src/core/ai/verifyLoop.ts`, `src/store/autoVerify.ts`, `src/ui/chat/VerifyReceiptBadge.tsx` |
 
 | Phase 3/5 capability (v3.6.0) | Status | Evidence |
 |---|---|---|
-| BM25 ranker, `export *` resolution, usedBy | **VERIFIED (core)** / **PARTIAL (not injected into context, no worker)** | `projectBrain.ts`, `projectBrain.test.ts` |
-| `/.unq/rules.md`, `update_rules`, `ask_user` card | **MISSING** | — |
+| BM25 ranker, `export *` resolution, usedBy | **VERIFIED (core)** / **PARTIAL (context ranking wired; no worker/hash cache or 200-file acceptance run)** | `projectBrain.ts`, `prompts.ts`, `leapfrog.test.ts` |
+| `/.unq/rules.md`, `update_rules`, `ask_user` card | **PARTIAL** — Project Settings and `update_rules` share the capped rules file; inline ask card awaits answer and cleans up on abort. No live-provider or browser E2E yet. | `projectRules.ts`, `toolExecutors.ts`, `ClarificationCard.tsx`, `clarification.test.tsx`, `toolExecutors.test.ts` |
 | Per-hunk diff | **VERIFIED (core)** / **MISSING (DiffViewer/ActivityInspector UI)** | `hunkDiff.ts` |
 | Leak scanner | **VERIFIED (core)** / **MISSING (publish/git/deploy blocking, preview-bundle scan)** | `leakScanner.ts` |
 | Permission cards for all 4 gates + destructive actions; `EnvEditor` | **MISSING** (only `projectEdits` + `publishing` gated, via toast) | `store/prefs.ts` |

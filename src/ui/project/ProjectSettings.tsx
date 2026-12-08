@@ -3,6 +3,7 @@ import { BookOpen, Bookmark, Copy, Download, GitBranch, History, Image as ImageI
 import { Badge, Button, ConfirmModal, Input, Label, Modal, Tabs, Textarea } from '@/ui/primitives'
 import { navigateHome, navigateToProject, useApp } from '@/store/app'
 import { useVfsVersion, useWorkspace } from '@/store/workspace'
+import { PROJECT_RULES_PATH } from '@/core/ai/projectRules'
 import { useProjects } from '@/store/projects'
 import { getAdapter } from '@/core/vfs/idbAdapter'
 import { forkFromCheckpoint } from '@/core/vfs/projects'
@@ -74,15 +75,33 @@ function Overview({ close }: { close: () => void }) {
 
 function Knowledge() {
   const vfs = useWorkspace((s) => s.vfs)!
-  const [text, setText] = useState(vfs.meta.knowledge ?? '')
-  const saved = (vfs.meta.knowledge ?? '') === text
-  const save = async () => { vfs.meta.knowledge = text; await useProjects.getState().update(vfs.meta.id, { knowledge: text, updatedAt: vfs.meta.updatedAt }); haptic('success'); toast.success('Project Knowledge saved', 'Injected into every AI turn for this project.') }
+  useVfsVersion(vfs)
+  const current = vfs.read(PROJECT_RULES_PATH) ?? vfs.meta.knowledge ?? ''
+  const [text, setText] = useState(current.slice(0, KNOWLEDGE_MAX))
+  const [saving, setSaving] = useState(false)
+  useEffect(() => setText(current.slice(0, KNOWLEDGE_MAX)), [vfs, current])
+  const saved = current === text
+  const save = async () => {
+    const next = text.slice(0, KNOWLEDGE_MAX)
+    if (next === current || saving) return
+    setSaving(true)
+    try {
+      await vfs.checkpoint('Before updating project rules', 'auto')
+      await vfs.write(PROJECT_RULES_PATH, next, { actor: 'user' })
+      vfs.meta.knowledge = next
+      await useProjects.getState().update(vfs.meta.id, { knowledge: next, updatedAt: vfs.meta.updatedAt })
+      await vfs.checkpoint('Project Knowledge updated', 'manual')
+      haptic('success'); toast.success('Project Knowledge saved', `Saved in ${PROJECT_RULES_PATH} and added to every AI turn.`)
+    } catch (e) {
+      toast.error('Could not save Project Knowledge', e instanceof Error ? e.message : String(e))
+    } finally { setSaving(false) }
+  }
   return (
     <div className="space-y-3" data-ps-section="knowledge">
-      <p className="text-xs text-muted">Standing instructions for this project — brand colours, tone, audience, conventions, API shapes. They are added to the AI context on <strong>every</strong> turn.</p>
+      <p className="text-xs text-muted">Standing instructions for this project — brand colours, tone, audience, conventions, API shapes. Saved as <code>{PROJECT_RULES_PATH}</code>, versioned with project history, and added to the AI context on <strong>every</strong> turn.</p>
       <div className="flex flex-wrap gap-1.5">{KNOWLEDGE_SNIPPETS.map((s) => <button key={s.id} onClick={() => setText((t) => addSnippet(t, s.text))} className="press min-h-[36px] rounded-full border border-line bg-subtle px-3 text-xs font-medium hover:border-line-strong">+ {s.label}</button>)}</div>
-      <Textarea rows={10} value={text} onChange={(e) => setText(e.target.value.slice(0, KNOWLEDGE_MAX))} placeholder="# Brand&#10;Primary colour #6D5EF5…" aria-label="Project knowledge" className="font-mono text-[12.5px]" />
-      <div className="flex items-center justify-between"><span className="text-[11px] text-faint">{text.length}/{KNOWLEDGE_MAX} characters</span><Button variant="primary" disabled={saved} onClick={() => void save()}>{saved ? 'Saved' : 'Save knowledge'}</Button></div>
+      <Textarea rows={10} value={text} onChange={(e) => setText(e.target.value.slice(0, KNOWLEDGE_MAX))} placeholder="# Project rules&#10;## Brand&#10;Primary colour #6D5EF5…" aria-label="Project knowledge" className="font-mono text-[12.5px]" />
+      <div className="flex items-center justify-between"><span className="text-[11px] text-faint">{text.length}/{KNOWLEDGE_MAX} characters</span><Button variant="primary" disabled={saved || saving} onClick={() => void save()}>{saving ? 'Saving…' : saved ? 'Saved' : 'Save knowledge'}</Button></div>
     </div>
   )
 }

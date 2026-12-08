@@ -1,7 +1,7 @@
 /**
  * Project Brain (v3.6, core): BM25 relevance ranking over path + symbols + content, `export *` / re-export resolution and the
- * reverse importer graph (`usedBy`). Pure functions over `{ path: text }`; the existing `repoMap.ts` remains the live context
- * builder (PARTIAL: ranker not yet injected into `buildProjectContext`, no worker/off-main-thread cache).
+ * reverse importer graph (`usedBy`). Pure functions over `{ path: text }`; `buildProjectContext` now uses BM25 relevance to order
+ * context files and emits a compact file/export/importer hint. Incremental hashing and an off-main-thread index remain future work.
  */
 const CODE = /\.(tsx?|jsx?|mts|cts)$/
 export function tokenize(s: string): string[] {

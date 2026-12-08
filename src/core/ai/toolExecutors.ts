@@ -12,6 +12,7 @@ import { formatObservation, type PreviewObservation } from '@/core/runtime/previ
 import { formatTsDiagnostics, summarizeTs, type TsDiagnostic } from '@/core/runtime/tsCheck'
 import { normalizePath, type VirtualFileSystem } from '@/core/vfs/vfs'
 import { partitionCalls, toolSpec, validateToolArgs, type ToolCall } from './tools'
+import { appendProjectRule, PROJECT_RULES_MAX, PROJECT_RULES_PATH, PROJECT_RULE_SECTIONS } from './projectRules'
 
 export interface BuildPort { ok: boolean; ms: number; errors: { message: string; file?: string; line?: number }[] }
 export interface TypecheckPort { ok: boolean; diagnostics: TsDiagnostic[]; ms: number; skipped?: string }
@@ -31,8 +32,8 @@ export interface ToolExecDeps {
   build?: () => Promise<BuildPort>
   typecheck?: (files: Record<string, string>) => Promise<TypecheckPort>
   preview?: PreviewPort
-  onAskUser?: (q: { question: string; options?: string[]; allowCustom?: boolean }) => Promise<string>
-  onUpdateRules?: (r: { rule: string; section: string }) => Promise<string>
+  signal?: AbortSignal
+  onAskUser?: (q: { question: string; options?: string[]; allowCustom?: boolean }, signal?: AbortSignal) => Promise<string>
   isAborted?: () => boolean
 }
 
@@ -48,6 +49,12 @@ export interface ToolResult {
   image?: string
   /** File mutation outcome (mutating tools only). */
   edit?: 'applied' | 'skipped-locked' | 'failed'
+  /** Mutation details, used to add tool-driven edits to the project timeline. */
+  added?: number
+  removed?: number
+  before?: string
+  after?: string
+  detail?: string
   /** Structured result of `verify_project`. */
   verify?: { build: BuildPort | null; ts: TypecheckPort | null }
   /** Structured result of `inspect_preview`. */
@@ -200,18 +207,56 @@ async function inspectPreview(call: ToolCall, d: ToolExecDeps): Promise<ToolResu
 }
 
 async function askUser(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
-  const question = str(call.args.question)
-  if (!d.onAskUser) return fail(call, 'Question not shown', 'ask_user is not available in this UI yet (interactive question cards ship in a later release). The user was NOT asked. Proceed with the most reasonable assumption and state it explicitly.')
-  const options = Array.isArray(call.args.options) ? (call.args.options as unknown[]).map(String) : undefined
-  const answer = await d.onAskUser({ question, options, allowCustom: call.args.allowCustom !== false })
-  return ok(call, `Asked: ${question.slice(0, 60)}`, `User answered: ${answer}`)
+  const question = str(call.args.question).trim().slice(0, 1000)
+  if (!question) return fail(call, 'Question not shown', 'ask_user needs a non-empty question.')
+  if (!d.onAskUser) return fail(call, 'Question not shown', 'ask_user is not available in this UI. The user was NOT asked; proceed with the safest reasonable assumption and state it explicitly.')
+  const options = Array.isArray(call.args.options)
+    ? [...new Set((call.args.options as unknown[]).filter((x): x is string => typeof x === 'string').map((x) => x.trim().slice(0, 160)).filter(Boolean))].slice(0, 5)
+    : []
+  const allowCustom = call.args.allowCustom !== false
+  if (!allowCustom && options.length < 2) return fail(call, 'Question not shown', 'ask_user needs at least two options when custom answers are disabled.')
+  const answer = await d.onAskUser({ question, options, allowCustom }, d.signal)
+  return ok(call, `Asked: ${question.slice(0, 60)}`, `User answered: ${answer || 'No answer was provided; continue with the safest reasonable default and explain it.'}`)
 }
 
 async function updateRules(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
   const rule = str(call.args.rule)
-  if (!d.onUpdateRules) return fail(call, 'Rule not saved', 'update_rules is not available in this UI yet (project rules editing ships in a later release). The rule was NOT saved.')
-  const note = await d.onUpdateRules({ rule, section: str(call.args.section) || 'Conventions' })
-  return ok(call, 'Saved project rule', note)
+  const sectionArg = str(call.args.section)
+  const section = PROJECT_RULE_SECTIONS.includes(sectionArg as typeof PROJECT_RULE_SECTIONS[number]) ? sectionArg : 'Conventions'
+  const record = d.vfs.getRecord(PROJECT_RULES_PATH)
+  if (record && record.encoding !== 'utf8') return fail(call, 'Project rule not saved', `${PROJECT_RULES_PATH} is not a text file.`, { path: PROJECT_RULES_PATH, edit: 'failed' })
+  const current = record?.content ?? d.vfs.meta.knowledge ?? ''
+  let next: string
+  try { next = appendProjectRule(current, rule, section) } catch (e) {
+    return fail(call, 'Project rule not saved', e instanceof Error ? e.message : String(e), { path: PROJECT_RULES_PATH, edit: 'failed' })
+  }
+  if (next === current) return ok(call, 'Project rule already exists', `That rule is already in ${PROJECT_RULES_PATH}.`, { path: PROJECT_RULES_PATH })
+
+  const previousKnowledge = d.vfs.meta.knowledge
+  d.vfs.meta.knowledge = next.slice(0, PROJECT_RULES_MAX)
+  const apply = d.applyOp ?? realApplyOp
+  const restoreFailedWrite = async () => {
+    d.vfs.meta.knowledge = previousKnowledge
+    try {
+      const written = d.vfs.read(PROJECT_RULES_PATH)
+      if (record && written !== record.content) await d.vfs.write(PROJECT_RULES_PATH, record.content, { actor: 'system', encoding: 'utf8' })
+      else if (!record && written !== undefined) await d.vfs.remove(PROJECT_RULES_PATH, { actor: 'system' })
+    } catch { /* retain the best in-memory rollback even if the storage adapter is still failing */ }
+  }
+  let result: Awaited<ReturnType<typeof realApplyOp>>
+  try { result = await apply(d.vfs, record ? 'update' : 'create', PROJECT_RULES_PATH, next) } catch (e) {
+    await restoreFailedWrite()
+    return fail(call, 'Project rule not saved', e instanceof Error ? e.message : String(e), { path: PROJECT_RULES_PATH, edit: 'failed' })
+  }
+  if (result.status !== 'applied') {
+    await restoreFailedWrite()
+    const edit = result.status === 'skipped-locked' ? 'skipped-locked' : 'failed'
+    return fail(call, 'Project rule not saved', result.detail ?? 'Could not write the project rules file.', { path: PROJECT_RULES_PATH, edit, detail: result.detail })
+  }
+  return ok(call, 'Saved project rule', `Saved in ${PROJECT_RULES_PATH} under ${section} (+${result.added} −${result.removed}).`, {
+    path: PROJECT_RULES_PATH, edit: 'applied', added: result.added, removed: result.removed,
+    before: result.before, after: result.after, detail: `Project rule · ${section}`,
+  })
 }
 
 export async function executeToolCall(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {

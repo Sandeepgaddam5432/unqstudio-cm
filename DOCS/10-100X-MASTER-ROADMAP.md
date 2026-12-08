@@ -2,6 +2,8 @@
 
 > **v3.7.0 update (Milestone B):** statuses for #0, #1, #2, #4, #9, #16 re-audited against unit tests + the 206-check Chromium e2e; see each row.
 >
+> **Unversioned Milestone C handoff continuation:** immediate #3 Project Brain context, #6 `ask_user` card and #7 persistent-rules work is wired and unit-tested; see the newer status notes below. No release version is reserved, and the wider roadmap remains a proposal.
+>
 > **Status basis.** Every status below was audited against the code at commit `05ea311` (v3.6.0) — import graph (`grep` for production importers, tests excluded), unit-test/e2e coverage, and a real baseline run of the gates (`verify:docs` ✓ · `tsc` ✓ · `eslint` ✓ · vitest **53 files / 655 tests** ✓ · `vite build` ✓ with main chunk `index-*.js` **616.16 kB** and **no `typecheckWorker` chunk emitted**). Per `AGENTS.md` (Anti-Hallucination Rule) a capability is `VERIFIED` only with a passing automated test **and** observed runtime behaviour; otherwise `PARTIAL`, `MISSING`, `ENV-LIMITED` (needs external credentials/bindings) or `TRACK-B` (needs a server-side runtime that Track A deliberately does not ship). This file is the owner's 41-capability "100x Product Review" plan, *upgraded* to concrete engineering specs. Statuses are updated by every milestone; the tally in §6 is generated from the matrix and must be re-checked whenever a status changes.
 >
 > Related: `DOCS/08` (honest audit + per-phase tables), `DOCS/01` (layers/ports), `DOCS/03` (AI engine), `DOCS/09` (UI/UX spec).
@@ -49,11 +51,11 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 |---|---|---|---|---|---|---|---|
 | 1 | Agent & AI | P0 | XL | A | Agentic tool loop | PARTIAL | ✓ `core/ai/agentLoop.ts` (`runToolLoop`) `core/ai/tools.ts` `core/ai/toolExecutors.ts` `core/ai/stream.ts` `store/autoVerify.ts` |
 | 2 | Agent & AI | P0 | L | A | Browser auto-verify | PARTIAL | ✓ `core/runtime/previewAudit.ts` `core/runtime/bridgeScript.ts` `core/ai/verifyLoop.ts` `ui/chat/VerifyReceiptBadge.tsx` `ui/preview/bridge.ts` `store/previewPorts.ts` `store/autoVerify.ts` |
-| 3 | Agent & AI | P0 | L | A | Repo-wide context index | PARTIAL | ✓ `core/ai/repoMap.ts` `core/ai/projectBrain.ts` |
+| 3 | Agent & AI | P0 | L | A | Repo-wide context index | PARTIAL | ✓ `core/ai/repoMap.ts` `core/ai/projectBrain.ts` `core/ai/prompts.ts` |
 | 4 | Agent & AI | P0 | M | A | Self-healing build loop | PARTIAL | ✓ `core/ai/selfHeal.ts` `core/runtime/typecheck.ts` `core/runtime/tsCheck.ts` `core/runtime/typecheckWorker.ts` `store/autoVerify.ts` |
 | 5 | Agent & AI | P1 | M | A | Plan mode + approval | PARTIAL | ✓ `store/settings.ts` (`AIMode`) `ui/chat/MessageView.tsx` |
-| 6 | Agent & AI | P1 | S | A | Mid-run clarifying questions | MISSING | → `ui/chat/ClarificationCard.tsx` |
-| 7 | Agent & AI | P1 | M | A | Persistent project memory | PARTIAL | ✓ `store/prefs.ts` `ui/project/ProjectSettings.tsx` · → `core/ai/projectRules.ts` |
+| 6 | Agent & AI | P1 | S | A | Mid-run clarifying questions | PARTIAL | ✓ `ui/chat/ClarificationCard.tsx` `store/chat.ts` `core/ai/toolExecutors.ts` |
+| 7 | Agent & AI | P1 | M | A | Persistent project memory | PARTIAL | ✓ `core/ai/projectRules.ts` `core/ai/toolExecutors.ts` `ui/project/ProjectSettings.tsx` `store/chat.ts` |
 | 8 | Agent & AI | P2 | L | A | Background runs + resume | MISSING | → `core/ai/runState.ts` |
 | 9 | Agent & AI | P2 | M | A | BYO key + smart model routing | PARTIAL | ✓ `store/aiConfig.ts` (`utilityConfig`) `store/settings.ts` `core/ai/vault.ts` `core/ai/providers.ts` `ui/SettingsDrawer.tsx` |
 | 10 | Editor & DX | P0 | M | A | Checkpoints + version history | VERIFIED | ✓ `core/vfs/vfs.ts` `core/vfs/compress.ts` `ui/workspace/HistoryPanel.tsx` `ui/chat/VersionCard.tsx` |
@@ -96,7 +98,7 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 - *Design:* a `ToolSpec` registry (`tools.ts`: `list_files, read_file{startLine,endLine}, grep_search, find_symbols, patch_file, create_file, update_file, delete_file, verify_project, inspect_preview, ask_user, update_rules`) serialised per wire (`toolsForWire(kind)` → OpenAI `tools[]`, Anthropic `tools[]`, Gemini `functionDeclarations`, Ollama `tools[]`). A `NativeToolCallAccumulator` reassembles streamed argument deltas; `partitionCalls` runs read-only calls in parallel and mutating calls sequentially. On `isToolUnsupportedError` (HTTP 400/422 mentioning tools) the turn silently falls back to XML tags (`parseXmlToolCalls`). Budgets: max steps (1–5), max tokens, wall-clock; abort propagates to every in-flight tool; the whole turn is one checkpoint pair so *Undo turn* is a single restore.
 - *Failure/security:* schema-validate every argument (`validateToolArgs`); path-normalise to the VFS root; locked files are never written; mutating tools pass the permission gate (#39).
 - *Acceptance:* a scripted 4-protocol fake server returns parallel `read_file`+`grep_search`, then `patch_file`; the turn finishes in ≤ budget steps, XML fallback produces identical file results.
-- *Status (v3.7.0):* native tool calls are on the wire for all 4 protocols (`stream.ts` `tools`/`rawMessages` → `StreamChunk{tool-call}`, XML fallback on `isToolUnsupportedError`) and `toolExecutors.ts` runs all 12 tools (parallel read-only batching, lock-aware mutations) — **VERIFIED by unit tests with scripted wire fixtures** (`toolsWire.test.ts`, `toolExecutors.test.ts`). `runToolLoop` + `store/autoVerify.ts` drive it after a Build turn. **Never observed against a live provider** (no API key in CI) and `ask_user` / `update_rules` have no UI (Milestone C, `v3.8.0`) → they return an honest "not available" note. Overall **PARTIAL**.
+- *Status (v3.10.0 handoff continuation):* native calls are on all four wires with XML fallback and the executor loop runs from `store/autoVerify.ts`. The chat now injects the awaited `ask_user` callback; `update_rules` writes the VFS rules file through lock-aware `applyOp`. Tests cover protocol fixtures, executor behavior and clarification state/card. Still **PARTIAL**: no live-provider run, and the existing permission-gate gap for build/tools remains.
 
 **#2 Browser auto-verify** — *Basic:* screenshot + console + network + layout.
 - *Design (two tiers):* **Tier 1 (all models, zero cost)** — `BRIDGE_SCRIPT` `audit:run` → `audit:result` collects blank-root detection, horizontal overflow, broken `<img>`, failed `fetch`/XHR (status, timing), uncaught errors for a 10 s window after render. **Tier 2 (models with `vision: true`)** — `screenshot` PNG downscaled to ≤ 1024 px, sent with a fixed critique rubric; result folded into the receipt. `verifyLoop.ts` aggregates into `VerifyReceipt { buildMs, tsErrors, consoleErrors, networkErrors, dom, visual }` rendered as an expandable `✓ Verified / Needs attention / Unverified` badge that never says "verified" for a row that was skipped.
@@ -107,7 +109,7 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 **#3 Repo-wide context index** — *Basic:* grep + AST + BM25/embeddings.
 - *Design:* incremental, content-hash-cached **Project Brain**: per file → exports/props/store slices/imports (today regex-grade `repoMap.ts`; target TypeScript AST in the worker), `export *` resolution, reverse `usedBy` graph, regex grep, and a client-side **BM25** over path + symbols + content with a token-budgeted selector replacing the regex pick in `buildProjectContext`. Cache key `sha1(content)` in IndexedDB; rebuild only changed files. No embeddings (would need a model/network); BM25 is zero-cost and deterministic.
 - *Acceptance:* on a 200-file fixture, the query "checkout total" ranks the right files top-3 within a 28 k-char budget; re-index after a 1-file edit < 50 ms.
-- *Gap:* `projectBrain.ts` (BM25, `resolveExports`, `usedBy`) VERIFIED in unit tests, **not imported by any production code**; no worker; `repoMap.ts` still drives context.
+- *Status (unversioned Milestone C handoff tranche):* `buildProjectContext` now calls the local BM25 ranker for each request, prioritizes relevant files within the existing budget, and adds a compact top-files/exports/importers hint. `.env*`, `/.unq/rules.md` and standard skipped files are excluded from ranking/full-file text, even if pinned or mentioned. **PARTIAL:** no content-hash cache/worker, and the 200-file/28k latency acceptance remains unverified.
 
 **#4 Self-healing build loop** — *Basic:* `tsc`/esbuild/runtime → auto-fix.
 - *Design:* unify esbuild errors + Worker TypeScript diagnostics (`typecheckProject`) + 10 s runtime errors into one `Issue[]`; each round hashes `(file, code, message)` into a **no-progress signature** — identical signature twice stops the loop; max 3 rounds; heal turns collapse into one expandable group; one click undoes the series.
@@ -119,12 +121,12 @@ Legend — **Priority** P0/P1/P2 · **Effort** S/M/L/XL · **Track** A/B · **St
 - *Gap:* `AIMode = 'build'|'plan'|'ask'` exists and per-op *Apply / Apply all* approval exists in `MessageView.tsx`; the structured blueprint card and editable checklist are **MISSING**.
 
 **#6 Mid-run clarifying questions** — *Basic:* ask the user mid-task.
-- *Design:* `ask_user{questions:[{id,prompt,options[],allowCustom}]}` pauses the loop (the stream is closed, state kept in memory/#8), renders an inline glass card with option pills + free text; the answer is appended as a `tool_result` and the loop resumes. Timeout → agent proceeds with its stated default.
-- *Gap:* tool spec only; no card, no pause/resume. **MISSING**.
+- *Design:* `ask_user{question,options[],allowCustom}` pauses `runToolLoop` after the model stream closes, renders the inline clarification card, and appends the selected/custom answer as a tool result before the loop resumes. Skip returns an explicit no-answer/default instruction; Stop/abort resolves the pending promise and cleans up the listener. The prompt state is in-memory only; reload/resume and automatic timeout are not claimed.
+- *Status (unversioned Milestone C handoff tranche):* `ClarificationCard` + `ChatState` + `ToolExecDeps.onAskUser` are wired and unit-tested (option, custom, Skip-capable card, awaited promise, abort). **PARTIAL:** no browser E2E or live-provider observation yet.
 
 **#7 Persistent project memory** — *Basic:* `/.unq/rules.md`.
-- *Design:* real VFS file, bidirectionally synced with Project Settings → Project Knowledge, auto-injected every turn (token-capped, header-first), agent-writable through `update_rules` with a diff recorded in the Timeline; versioned by checkpoints.
-- *Gap:* user `instructions`/`memory` live in `usePrefs` and Project Knowledge UI exists (`ProjectSettings.tsx`); no VFS file, no `update_rules`. **PARTIAL**.
+- *Design:* real VFS file, bidirectionally tied to Project Settings → Project Knowledge, auto-injected every turn (8,000-character cap, immediately after project/user context), agent-writable through `update_rules` with before/after diff recorded in the Timeline; checkpointed.
+- *Status (unversioned Milestone C handoff tranche):* `/.unq/rules.md` is canonical when present, with `ProjectMeta.knowledge` fallback for legacy projects. Settings edits and `update_rules` write the VFS file; `update_rules` is bounded, sectioned, case-insensitively deduplicated, lock-aware and records op details/checkpoint. **PARTIAL:** no browser E2E or live-provider verification; richer preference-level memory remains outside this tranche.
 
 **#8 Background runs + resume** — *Basic:* survive reloads.
 - *Design:* an IndexedDB run state-machine `{runId, plan, stepIdx, partialOps, messages, budgets}` flushed per step; on boot a banner offers *Resume / Discard*. Resumption re-uses #0 continuation for a half-streamed file.
@@ -210,24 +212,24 @@ What an AI agent needs to behave like an engineer, and whether UnQStudio gives i
 
 | Need | Today | Status |
 |---|---|---|
-| Run checks (type-check, build) and read the result | esbuild errors + console errors via `selfHeal.ts`; no TypeScript checking | PARTIAL |
-| *See* the running app (DOM, console, network, pixels) | Bridge audit exists; not auto-run, no screenshots fed to the model | PARTIAL |
-| Search the whole repo | Regex repo map + XML read/grep tags; BM25 brain not wired | PARTIAL |
+| Run checks (type-check, build) and read the result | Real esbuild + TypeScript checks; auto-verify runs preview audit; live-provider observation pending | PARTIAL |
+| *See* the running app (DOM, console, network, pixels) | Bridge console/network/DOM audit and optional `inspect_preview` screenshot; no automatic visual judgement or live run | PARTIAL |
+| Search the whole repo | Request-query BM25 orders project context; repo symbol map plus read/grep tools; no worker/hash cache | PARTIAL |
 | Safe undo | Checkpoints, per-turn undo, locks | VERIFIED |
 | Approval gates for risky actions | 2 of 4 gates, toast/confirm | PARTIAL |
-| Persistent rules across sessions | Prefs memory; no `/.unq/rules.md` | PARTIAL |
-| Ask questions mid-task | No | MISSING |
+| Persistent rules across sessions | Project Knowledge + canonical `/.unq/rules.md`; Settings and `update_rules` persist/checkpoint it | PARTIAL |
+| Ask questions mid-task | Inline `ask_user` options/custom/Skip card; AbortSignal clears the pending wait | PARTIAL |
 | Resume after interruption | Stream continuation core only; no run state | PARTIAL |
-| Prove its claims | `verifyLoop.ts` logic; no receipt UI | MISSING (UI) |
+| Prove its claims | Bounded verify loop, persisted receipt and chat badge; live-provider observation and automatic visual judgement pending | PARTIAL |
 
 **Self-critique (honest).** The recurring failure mode of this repo has been *building core modules and tests without wiring them* (v3.5.0/v3.6.0 added 10+ modules with zero production importers). From now on a capability is not credited until a production import path, a UI surface and a test exist; the matrix reflects that.
 
-## 6 · Ground-truth tally (v3.7.0 — regenerate when statuses change)
+## 6 · Ground-truth tally (unversioned v3.10.0 worktree continuation — regenerate when statuses change)
 | Status | Count | IDs |
 |---|---|---|
 | VERIFIED | 6 | 10, 13, 14, 16, 20, 29 |
-| PARTIAL | 22 | 1, 2, 3, 4, 5, 7, 9, 12, 15, 17, 18, 19, 23, 24, 25, 26, 32, 34, 36, 38, 39, 40 |
-| MISSING | 9 | 6, 8, 11, 27, 28, 33, 35, 37, 41 |
+| PARTIAL | 23 | 1, 2, 3, 4, 5, 6, 7, 9, 12, 15, 17, 18, 19, 23, 24, 25, 26, 32, 34, 36, 38, 39, 40 |
+| MISSING | 8 | 8, 11, 27, 28, 33, 35, 37, 41 |
 | ENV-LIMITED | 0 | (sub-features only: #19 cloud sync, #28 KV/R2, #32 real deploys need user credentials) |
 | TRACK-B | 4 | 21, 22, 30, 31 |
 | **Total** | **41** | |
@@ -237,8 +239,8 @@ What an AI agent needs to behave like an engineer, and whether UnQStudio gives i
 |---|---|---|
 | v3.6.1 | This document + governance wiring | docs only |
 | v3.7.0 ✅ shipped | Native tool calling on the wire, bundled TS worker + CodeMirror squiggles, auto-run DOM audit + vision snapshot, `✓ Verified` receipt, fast-model routing, RecoveryCard tests | #16 VERIFIED · #0 streaming VERIFIED · #1 #2 #4 #9 advanced, still PARTIAL (no live-LLM run) |
-| v3.8.0 | Project Brain in context, `/.unq/rules.md`, `ask_user` card, per-hunk diff UI, leak-scanner blocking, `.env` editor, inline permission cards | #3 #6 #7 #11 #12 #39 #40 |
+| Milestone C (unversioned planning) | Immediate handoff tranche: Project Brain in context, `/.unq/rules.md`, `ask_user` card. Broader future work (per-hunk diff UI, leak-scanner surfaces, `.env` editor, inline permission cards) must be scoped separately. | #3 #6 #7 now wired; #11 #12 #39 #40 remain open |
 | v3.9.0 | Deploy history/rollback + stages, `/api/share` + portable HTML, visual ERD + auth/storage scaffolds, npm manager, a11y audit, asset drop, component browser, insights/audit log | #15 #17 #24–#28 #32 #33 #37 #38 #41 |
 | v4.0.0 | Flagship UI/UX pass, full e2e + visual QA, truth-sync of every doc | polish |
 | Later (Track B) | `IRuntimeEngine` container adapter, server cron/queues, Yjs, hosted metering | #21 #22 #30 #31 #34/#35 hosted halves |
-**30-day cadence:** week 1 = v3.7.0, week 2 = v3.8.0, week 3 = v3.9.0, week 4 = v4.0.0 polish + QA. Each release ships only after the full gate suite passes.
+**30-day cadence:** the original week-by-week schedule is historical planning only, not a release commitment; no version is reserved for the current Milestone C handoff tranche. A release ships only after its full gate suite passes.

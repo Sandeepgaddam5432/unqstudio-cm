@@ -51,5 +51,8 @@ describe('runVerifyLoop termination', () => {
     let stop = false
     const r = await runVerifyLoop({ verify: async () => ({ check: green, problems: ['x'] }), fix: async () => { stop = true; return { applied: 1 } }, isAborted: () => stop })
     expect(r.status).toBe('aborted')
+    stop = false
+    const abortedWithoutEdits = await runVerifyLoop({ verify: async () => ({ check: green, problems: ['x'] }), fix: async () => { stop = true; return { applied: 0 } }, isAborted: () => stop })
+    expect(abortedWithoutEdits.status).toBe('aborted')
   })
 })

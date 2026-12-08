@@ -3,6 +3,8 @@ import { userContextBlock } from './userContext'
 import { buildRepoMap, isMappable } from './repoMap'
 import { isBinaryPath, isUnder, normalizePath, type VirtualFileSystem } from '@/core/vfs/vfs'
 import type { AIMode } from '@/store/settings'
+import { rankFiles, resolveExports, usedBy } from './projectBrain'
+import { PROJECT_RULES_MAX, PROJECT_RULES_PATH, readProjectRules } from './projectRules'
 
 export const PROTOCOL = `## Output protocol (strict)
 You modify the project ONLY by emitting these tags in your reply. Everything outside tags is shown to the user as chat text.
@@ -60,28 +62,53 @@ export function systemInstructions(mode: AIMode, customPrompts: string[] = []): 
 export const ENHANCER_SYSTEM = `You rewrite vague app ideas into rich, structured prompts for an AI web-app builder. Keep the user's intent. Output ONLY the improved prompt (no preamble, no quotes, no markdown fences), 120–220 words, containing: the product & audience, key screens/sections, specific features and interactions, visual style (palette, typography, spacing, tone — modern, minimal, polished), responsive + accessibility expectations, and sample realistic content to use. Stack: React + TypeScript + Tailwind (client-side only).`
 
 /* ── project context ─────────────────────────────────────── */
-export interface ContextOptions { pinned?: string[]; mentioned?: string[]; includeAll?: boolean; budgetChars?: number; perFileChars?: number; /** Share of the budget non-priority files may use as FULL text before falling back to the symbol map (default 0.4). */ fullShare?: number; /** Disable the Project Symbol Map (default on). */ symbolMap?: boolean }
+export interface ContextOptions { pinned?: string[]; mentioned?: string[]; includeAll?: boolean; query?: string; budgetChars?: number; perFileChars?: number; /** Share of the budget non-priority files may use as FULL text before falling back to the symbol map (default 0.4). */ fullShare?: number; /** Disable the Project Symbol Map (default on). */ symbolMap?: boolean }
 export interface ContextFile { path: string; chars: number; lines: number; included: boolean; truncated: boolean; locked: boolean; /** Content replaced by a symbol-map line. */ mapped?: boolean }
 
 /** Files whose FULL text is always sent (when present): the app entry points. */
 /** Max characters of Project Knowledge injected per turn. */
-export const KNOWLEDGE_MAX = 8_000
+export const KNOWLEDGE_MAX = PROJECT_RULES_MAX
 
 export const ENTRY_FILES = ['/index.html', '/src/main.tsx', '/src/main.ts', '/src/main.jsx', '/src/App.tsx', '/src/App.jsx', '/src/index.tsx']
 
 const SKIP_CONTENT = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.keep|\.gitignore)$/
+const isEnvPath = (path: string) => /(^|\/)\.env[^/]*$/i.test(path)
+const isContextExcluded = (path: string) => SKIP_CONTENT.test(path) || isEnvPath(path) || path === PROJECT_RULES_PATH
 
 export function buildProjectContext(vfs: VirtualFileSystem, opts: ContextOptions = {}): { text: string; files: ContextFile[] } {
   const budget = opts.budgetChars ?? 70_000
   const perFile = opts.perFileChars ?? 14_000
   const all = vfs.paths().filter((p) => !p.endsWith('/.keep'))
-  const priority = new Set([...(opts.pinned ?? []), ...(opts.mentioned ?? [])])
+  const priority = new Set([...(opts.pinned ?? []), ...(opts.mentioned ?? [])].map(normalizePath).filter((p) => !isContextExcluded(p)))
   const entry = new Set(ENTRY_FILES.filter((p) => all.includes(p)))
   const useMap = opts.symbolMap !== false
   const fullBudget = Math.floor(budget * (opts.fullShare ?? 0.4))
   const mapEntries: { path: string; content: string }[] = []
-  const rank = (p: string) => (priority.has(p) ? 0 : entry.has(p) ? 1 : p.startsWith('/src/') ? 2 : 3)
-  const ordered = [...all].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+  const sourceFiles: Record<string, string> = {}
+  for (const p of all) {
+    const rec = vfs.getRecord(p)!
+    if (rec.encoding === 'utf8' && !isBinaryPath(p) && !isContextExcluded(p)) sourceFiles[p] = rec.content
+  }
+
+  // Rank relevant source files for both budget ordering and a compact architecture hint.
+  const ranked = opts.query?.trim() ? rankFiles(opts.query, sourceFiles, { topK: 12, charBudget: budget }) : []
+  const relevance = new Map(ranked.map((r) => [r.path, r.score]))
+  const exportsByFile = resolveExports(sourceFiles)
+  const importers = usedBy(sourceFiles)
+  const brain = ranked.slice(0, 8).map(({ path }) => {
+    const exports = [...(exportsByFile.get(path) ?? [])].slice(0, 8)
+    const usedByFiles = (importers.get(path) ?? []).slice(0, 4)
+    const details = [exports.length ? `exports: ${exports.join(', ')}` : '', usedByFiles.length ? `used by: ${usedByFiles.join(', ')}` : ''].filter(Boolean)
+    return `- ${path}${details.length ? ` — ${details.join(' · ')}` : ''}`
+  }).join('\n')
+
+  const rank = (p: string) => priority.has(p) ? 0 : entry.has(p) ? 1 : relevance.has(p) ? 2 : p.startsWith('/src/') ? 3 : 4
+  const ordered = [...all].sort((a, b) => {
+    const byClass = rank(a) - rank(b)
+    if (byClass) return byClass
+    if (rank(a) === 2) return (relevance.get(b) ?? 0) - (relevance.get(a) ?? 0) || a.localeCompare(b)
+    return a.localeCompare(b)
+  })
   let used = 0
   const files: ContextFile[] = []
   let body = ''
@@ -90,7 +117,7 @@ export function buildProjectContext(vfs: VirtualFileSystem, opts: ContextOptions
     const locked = vfs.isLocked(p)
     const binary = rec.encoding !== 'utf8' || isBinaryPath(p)
     const lines = binary ? 0 : rec.content.split('\n').length
-    const wanted = !binary && !SKIP_CONTENT.test(p) && (priority.has(p) || opts.includeAll !== false)
+    const wanted = !binary && !isContextExcluded(p) && (priority.has(p) || opts.includeAll !== false)
     let included = false
     let truncated = false
     if (wanted) {
@@ -104,17 +131,20 @@ export function buildProjectContext(vfs: VirtualFileSystem, opts: ContextOptions
         included = true
       }
     }
-    const mapped = useMap && !included && !binary && isMappable(p)
+    const mapped = useMap && !included && !binary && !isContextExcluded(p) && isMappable(p)
     if (mapped) mapEntries.push({ path: p, content: rec.content })
     files.push({ path: p, chars: rec.content.length, lines, included, truncated, locked, mapped })
   }
   const tree = files.map((f) => `${f.path}${f.locked ? ' [LOCKED]' : ''}${f.lines ? ` (${f.lines} lines)` : ''}${!f.included && f.lines ? (f.mapped ? ' (in symbol map)' : ' (content omitted)') : ''}`).join('\n')
   const map = mapEntries.length ? buildRepoMap(mapEntries) : null
   const locks = vfs.getLocks()
+  const rules = readProjectRules(vfs)
+  const rulesSource = vfs.read(PROJECT_RULES_PATH) !== undefined ? PROJECT_RULES_PATH : 'Project Settings'
   const text =
     `## Project: ${vfs.meta.name}\n` +
     userContextBlock() +
-    (vfs.meta.knowledge?.trim() ? `### Project Knowledge (the author's standing instructions — follow them on every turn)\n${vfs.meta.knowledge.trim().slice(0, KNOWLEDGE_MAX)}\n\n` : '') +
+    (rules ? `### Project Knowledge & Rules (standing instructions from ${rulesSource}; follow them on every turn)\n${rules}\n\n` : '') +
+    (brain ? `### Project Brain — relevant files for this request\n${brain}\n\n` : '') +
     `### File tree\n${tree || '(empty project)'}\n` +
     (locks.length ? `\n### LOCKED paths (do not modify)\n${locks.join('\n')}\n` : '') +
     (map ? `\n### Project symbol map (files whose full text is omitted; @mention a file or ask to see it before editing it)\n${map.text}\n` : '') +
