@@ -17,7 +17,7 @@ export function NewProjectSheet({ open, onClose }: { open: boolean; onClose: () 
     setBusy(true)
     try { await startProjectFromPrompt({ templateId }); onClose() } catch (e) { toast.error('Could not create project', e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
   }
-  const row = 'press flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] shadow-xs-surface hover:shadow-md-surface disabled:opacity-60'
+  const row = 'press flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-panel px-3 text-left text-[14px] transition-colors hover:bg-subtle disabled:opacity-60'
   return (
     <>
       <Modal open={open} onClose={onClose} title="New project" description="Start blank, from a template, or import." size="sm">

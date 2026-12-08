@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookText, Database, GitBranch, Menu, Search, ShieldCheck, Sparkles, Upload, Wand2, Zap } from 'lucide-react'
-import { Badge, Button, ConfirmModal, Input, Logo, Modal, Spinner, type MenuItem } from '@/ui/primitives'
+import { BookText, Database, GitBranch, Search, ShieldCheck, Upload, Zap } from 'lucide-react'
+import { Button, ConfirmModal, Input, Logo, Modal, Spinner, type MenuItem } from '@/ui/primitives'
 import { getConn, isConnected } from '@/store/connections'
 import { importGitHubRepo, parseRepoUrl } from '@/core/deploy/github'
 import { Composer } from '@/ui/chat/Composer'
 import { ProjectCard } from './ProjectCard'
-import { AccountAvatarButton, WorkspaceSwitcherPill } from '@/ui/layout/WorkspaceSwitcher'
+import { AccountAvatarButton } from '@/ui/layout/WorkspaceSwitcher'
 import { useIsMobile } from '@/lib/useMedia'
 import { AuroraBackdrop } from './AuroraBackdrop'
 import MobileHome from './MobileHome'
@@ -14,7 +14,6 @@ import { TemplateCard, TemplatePreviewFrame } from './TemplateCard'
 import { SHOWCASE_CATEGORIES, filterShowcase, showcaseItems, type ShowcaseCategory, type ShowcaseItem } from '@/templates/showcase'
 import { useSettings } from '@/store/settings'
 import { matchesProject } from '@/lib/projectFilters'
-import { TemplateIcon } from '@/ui/TemplateIcon'
 import { getAllTemplates, getTemplate } from '@/templates'
 import { useProjects } from '@/store/projects'
 import { navigateToProject, useApp } from '@/store/app'
@@ -27,24 +26,15 @@ function deriveName(prompt: string) {
   return words ? words[0].toUpperCase() + words.slice(1) : 'Untitled project'
 }
 
-const STARTERS = [
-  { label: 'Pricing page', prompt: 'A pricing page with three tiers, a monthly/yearly toggle and a FAQ' },
-  { label: 'Habit tracker', prompt: 'A habit tracker with streaks, a weekly heatmap and dark mode' },
-  { label: 'Kanban board', prompt: 'A kanban board with drag-and-drop columns, labels and due dates' },
-  { label: 'Portfolio', prompt: 'A modern personal portfolio with project gallery and contact form' },
-  { label: 'AI chat UI', prompt: 'A polished AI chat interface with conversation list and markdown replies' },
-]
-
 function DesktopHome() {
   const projects = useProjects()
-  const { setPendingPrompt, setSidebarOpen } = useApp()
+  const { setPendingPrompt } = useApp()
   const aiMode = useSettings((x) => x.aiMode)
   const setSettings = useSettings((x) => x.set)
   const [category, setCategory] = useState<ShowcaseCategory>('All')
   const [previewing, setPreviewing] = useState<ShowcaseItem | null>(null)
   const [prompt, setPrompt] = useState('')
   const [images, setImages] = useState<string[]>([])
-  const [tplId, setTplId] = useState('blank')
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [renaming, setRenaming] = useState<ProjectMeta | null>(null)
@@ -84,18 +74,9 @@ function DesktopHome() {
     }
   }
   const templates = getAllTemplates()
-  const mobile = useIsMobile()
   const openSettings = useApp((s) => s.openSettings)
   const [importOpen, setImportOpen] = useState(false)
-  const [composerH, setComposerH] = useState(130)
   const composerWrap = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = composerWrap.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => setComposerH(Math.round(el.getBoundingClientRect().height)))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [mobile])
 
   useEffect(() => { void projects.refresh() }, [])
 
@@ -107,7 +88,7 @@ function DesktopHome() {
     const text = (override ?? prompt).trim()
     setBusy(true)
     try {
-      const tpl = getTemplate(tplId)
+      const tpl = getTemplate('blank')
       const p = await projects.create({ name: text ? deriveName(text) : tpl.name, files: tpl.files, templateId: tpl.id })
       if (text) setPendingPrompt({ text, images })
       navigateToProject(p.id)
@@ -143,7 +124,7 @@ function DesktopHome() {
               busy={busy}
               allowEmptySubmit
               submitLabel="Create project"
-              autoFocus={!mobile}
+              autoFocus
               plusItems={plusItems}
               mode={aiMode}
               onMode={(m) => setSettings({ aiMode: m })}
@@ -153,73 +134,28 @@ function DesktopHome() {
 
   return (
     <div className="flex min-h-full flex-col">
-      {mobile ? (
-        <header role="banner" data-mobile-home-header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 pb-2" style={{ paddingTop: 'calc(var(--sat, 0px) + 8px)' }}>
-          <WorkspaceSwitcherPill />
-          <AccountAvatarButton />
-        </header>
-      ) : (
-        <header role="banner" className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg/80 px-3 pb-2 backdrop-blur-xl sm:px-6" style={{ paddingTop: 'calc(var(--sat, 0px) + 8px)' }}>
+      <header role="banner" className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg px-4 py-2 sm:px-6">
         <div className="flex items-center gap-2">
-          <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="press flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle md:hidden"><Menu size={20} /></button>
           <Logo />
           <span className="text-[15px] font-semibold tracking-tight">UnQStudio</span>
-          <Badge tone="accent" className="hidden sm:inline-flex">v3.1</Badge>
         </div>
         <AccountAvatarButton />
       </header>
-      )}
 
-      <main className={cn('mx-auto w-full max-w-6xl flex-1 sm:px-8', mobile ? 'px-0 pb-32' : 'px-4 pb-24')}>
-        <section className={cn('relative isolate overflow-hidden text-center', mobile ? 'h-[100dvh] min-h-[560px]' : '-mx-4 flex flex-col items-center rounded-b-[2.5rem] px-4 pb-12 pt-12 sm:-mx-8 sm:px-8 sm:pt-20')} data-hero data-launchpad={mobile ? '' : undefined} style={mobile ? ({ '--composer-height': `${composerH}px` } as React.CSSProperties) : undefined}>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 sm:px-8">
+        <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-12 pt-12 text-center sm:-mx-8 sm:px-8 sm:pt-16" data-hero>
           <AuroraBackdrop className="-z-10" />
-          {mobile ? (
-            <>
-              <div className="absolute inset-x-0 mx-auto flex w-full max-w-[672px] flex-col items-center px-4" style={{ bottom: 'calc(55dvh - var(--composer-height) - 14px)' }} data-launch-stack>
-                <h1 className="t-headline mb-4 max-w-[320px] text-balance font-semibold">What should we <span className="bg-gradient-to-r from-accent to-fuchsia-500 bg-clip-text text-transparent">build</span> today?</h1>
-                <div ref={composerWrap} className="composer-float w-full text-left" data-hero-composer>{composerEl}</div>
-              </div>
-              <div className="scrollbar-none absolute inset-x-0 flex gap-2 overflow-x-auto px-4" style={{ bottom: 'calc(55dvh - var(--composer-height) - 14px - 52px)' }} data-starter-chips>
-                {STARTERS.map((c) => (
-                  <button key={c.label} onClick={() => void start(c.prompt)} title={c.prompt} className="press flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary/90 px-3.5 text-xs font-medium text-fg-secondary shadow-xs-surface backdrop-blur"><Wand2 size={12} className="text-accent" />{c.label}</button>
-                ))}
-              </div>
-              <div className="scrollbar-none absolute inset-x-0 flex items-center gap-2 overflow-x-auto px-4" style={{ bottom: 'calc(55dvh - var(--composer-height) - 14px - 100px)' }} data-template-chips>
-                <span className="shrink-0 text-xs text-fg-quaternary">Start from</span>
-                {templates.map((t) => (
-                  <button key={t.id} onClick={() => setTplId(t.id)} title={t.description} aria-pressed={tplId === t.id} className={cn('press flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium', tplId === t.id ? 'bg-fg-primary text-base' : 'bg-primary/90 text-fg-secondary shadow-xs-surface')}><TemplateIcon name={t.icon} size={13} />{t.name}</button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <span className="animate-rise grad-soft mb-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-accent ring-1 ring-accent/25"><Sparkles size={12} />AI-native studio · Bring your own key</span>
-              <h1 className="animate-rise rise-1 t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-grad">build</span> today?</h1>
-              <p className="animate-rise rise-2 t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
-              <div ref={composerWrap} className="animate-rise rise-3 composer-float mt-9 w-full max-w-[672px] text-left" data-hero-composer>{composerEl}</div>
-              <div className="mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2" data-starter-chips>
-            {STARTERS.map((c) => (
-              <button key={c.label} onClick={() => void start(c.prompt)} title={c.prompt} className="press flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-panel/80 px-3.5 text-xs font-medium text-muted backdrop-blur hover:border-line-strong hover:text-fg"><Wand2 size={12} className="text-accent" />{c.label}</button>
-            ))}
-          </div>
-          <div className="mt-3 flex max-w-3xl flex-wrap items-center justify-center gap-2">
-            <span className="mr-1 text-xs text-faint">Start from</span>
-            {templates.map((t) => (
-              <button key={t.id} onClick={() => setTplId(t.id)} title={t.description} className={cn('press flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition', tplId === t.id ? 'border-fg bg-fg text-bg' : 'border-line bg-panel/70 text-muted hover:border-line-strong hover:text-fg')}>
-                <TemplateIcon name={t.icon} size={13} />{t.name}
-              </button>
-            ))}
-          </div>
-          <div className="animate-rise rise-4 mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
+          <h1 className="t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-accent">build</span> today?</h1>
+          <p className="t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
+          <div ref={composerWrap} className="composer-float mt-8 w-full max-w-[672px] text-left" data-hero-composer>{composerEl}</div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
             <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-accent" />Private by design</span>
             <span className="flex items-center gap-1.5"><Zap size={14} className="text-accent" />Live preview in seconds</span>
             <span className="flex items-center gap-1.5"><GitBranch size={14} className="text-accent" />Publish anywhere</span>
           </div>
-            </>
-          )}
         </section>
 
-        {!mobile && <section>
+        <section>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">Recent projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h2>
@@ -240,8 +176,8 @@ function DesktopHome() {
               {[0, 1, 2, 3].map((i) => <div key={i} className="animate-pulse-soft h-48 rounded-2xl border border-line bg-panel" />)}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line-strong py-16 text-center text-sm text-muted">
-              {projects.projects.length ? 'No projects match your search.' : 'No projects yet — describe an idea above or pick a template.'}
+            <div data-project-empty className="rounded-xl bg-panel px-4 py-5 text-center text-sm text-fg-secondary">
+              {projects.projects.length ? 'No projects match your search.' : 'No projects yet. Describe an idea above, explore the showcase below, or import a project.'}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -250,9 +186,9 @@ function DesktopHome() {
               ))}
             </div>
           )}
-        </section>}
+        </section>
 
-        <section id="showcase" className={cn('mt-14', mobile && 'px-4')} data-showcase>
+        <section id="showcase" className="mt-12" data-showcase>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-[17px] font-semibold tracking-tight">Templates &amp; Showcase</h2>
@@ -266,7 +202,7 @@ function DesktopHome() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {showcase.map((it) => <TemplateCard key={it.template.id} item={it} busy={busy} onPreview={() => setPreviewing(it)} onRemix={() => void remix(it)} />)}
-            {showcase.length === 0 && <p className="col-span-full rounded-2xl border border-dashed border-line-strong py-10 text-center text-sm text-muted">No templates in this category yet.</p>}
+            {showcase.length === 0 && <p className="col-span-full py-6 text-center text-sm text-fg-tertiary">No templates in this category yet.</p>}
           </div>
         </section>
       </main>
@@ -294,8 +230,8 @@ function DesktopHome() {
       </Modal>
       <Modal open={importOpen} onClose={() => setImportOpen(false)} title="Import project" description="Bring an existing project into UnQStudio." size="sm">
         <div className="space-y-2" data-import-chooser>
-          <button className="press flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] shadow-xs-surface hover:shadow-md-surface" onClick={() => { setImportOpen(false); setGhOpen(true) }}><GitBranch size={16} />From a GitHub repository</button>
-          <button className="press flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] shadow-xs-surface hover:shadow-md-surface" onClick={() => { setImportOpen(false); zipInput.current?.click() }}><Upload size={16} />From a ZIP file</button>
+          <button className="press flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-panel px-3 text-left text-[14px] transition-colors hover:bg-subtle" onClick={() => { setImportOpen(false); setGhOpen(true) }}><GitBranch size={16} />From a GitHub repository</button>
+          <button className="press flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-panel px-3 text-left text-[14px] transition-colors hover:bg-subtle" onClick={() => { setImportOpen(false); zipInput.current?.click() }}><Upload size={16} />From a ZIP file</button>
         </div>
       </Modal>
       <Modal open={ghOpen} onClose={() => setGhOpen(false)} title="Import from GitHub" description="Public repositories work without a token. Connect GitHub in Settings → Connections for private repos and higher rate limits." size="sm"

@@ -36,7 +36,7 @@ export function Select({ className, children, value, onChange, disabled, 'aria-l
 export function Label({ children, hint, className }: { children: ReactNode; hint?: ReactNode; className?: string }) {
   return (
     <div className={cn('mb-2 flex items-baseline justify-between', className)}>
-      <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{children}</label>
+      <label className="text-xs font-medium text-muted">{children}</label>
       {hint && <span className="text-[11px] text-faint">{hint}</span>}
     </div>
   )
@@ -52,7 +52,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       onClick={() => onChange(!checked)}
       className={cn(
         'relative h-6 w-11 shrink-0 rounded-full border transition-all duration-200 disabled:opacity-40',
-        checked ? 'grad-accent border-transparent shadow-glow-accent' : 'border-line bg-subtle hover:border-line-strong',
+        checked ? 'bg-accent border-accent' : 'border-line bg-subtle hover:border-line-strong',
       )}
     >
       <span

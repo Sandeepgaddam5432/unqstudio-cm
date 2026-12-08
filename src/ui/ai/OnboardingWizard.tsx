@@ -33,11 +33,11 @@ export function OnboardingWizard() {
 
   return (
     <Modal open={onboardingOpen} onClose={close} size="lg" title={picked ? `Connect ${picked.name}` : 'Connect a model in 30 seconds'} description={picked ? picked.blurb : 'UnQStudio runs entirely in your browser. Bring your own key — it is stored locally and sent only to the provider you pick.'}
-      footer={picked ? <><Button variant="ghost" onClick={() => setPicked(null)}><ArrowLeft size={14} />Back</Button><Button variant="primary" onClick={finish} disabled={encrypt && pass.length < 6}>Use {picked.name}</Button></> : undefined}>
+      footer={picked ? <><Button variant="ghost" className="min-h-10 rounded-lg" onClick={() => setPicked(null)}><ArrowLeft size={14} />Back</Button><Button variant="accent" className="min-h-10 rounded-lg" onClick={finish} disabled={encrypt && pass.length < 6}>Use {picked.name}</Button></> : undefined}>
       {!picked ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {list.map((p) => (
-            <button key={p.id} onClick={() => setPicked(p)} className="flex flex-col gap-1 rounded-xl border border-line p-3 text-left transition hover:border-line-strong hover:bg-subtle">
+            <button key={p.id} onClick={() => setPicked(p)} className="flex min-h-20 flex-col gap-1 rounded-xl border border-line bg-panel p-3 text-left transition-colors hover:border-line-strong hover:bg-subtle">
               <span className="flex items-center justify-between"><span className="flex min-w-0 items-center gap-2 text-sm font-medium"><ProviderIcon id={p.id} name={p.name} logo={p.logo} size={18} />{p.name}</span>{p.freeTier && <Badge tone="success"><Gift size={9} />free</Badge>}</span>
               <span className="text-xs text-muted">{p.freeTier ?? p.blurb}</span>
             </button>

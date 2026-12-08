@@ -25,8 +25,8 @@ function Popover({ onClose }: { onClose: () => void }) {
   })
   useLayoutEffect(() => { refs.setPositionReference({ getBoundingClientRect: () => new DOMRect(r.x, r.y, r.width, r.height), contextElement: f ?? undefined }) }, [r.x, r.y, r.width, r.height, f, refs])
   return createPortal(
-    <div ref={refs.setFloating} style={{ ...floatingStyles, zIndex: 75 }} data-visual-inspector="popover" className="animate-pop max-h-[min(80dvh,620px)] w-80 overflow-auto rounded-2xl border border-line bg-panel p-3 shadow-pop">
-      <div className="mb-2 flex items-center justify-between"><span className="text-xs font-semibold">Edit &lt;{sel.tag}&gt; <span className="font-mono font-normal text-faint">{sel.rect.w}×{sel.rect.h}</span></span><button onClick={onClose} aria-label="Close inspector" className="rounded p-1 text-faint hover:text-fg"><X size={14} /></button></div>
+    <div ref={refs.setFloating} style={{ ...floatingStyles, zIndex: 75 }} data-visual-inspector="popover" className="animate-pop max-h-[min(80dvh,620px)] w-80 overflow-auto rounded-xl border border-line bg-panel p-3 shadow-pop">
+      <div className="mb-2 flex items-center justify-between"><span className="text-xs font-semibold">Edit &lt;{sel.tag}&gt; <span className="font-mono font-normal text-faint">{sel.rect.w}×{sel.rect.h}</span></span><button onClick={onClose} aria-label="Close inspector" className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-tertiary hover:bg-subtle hover:text-fg"><X size={14} /></button></div>
       <InspectorForm />
     </div>,
     document.body,

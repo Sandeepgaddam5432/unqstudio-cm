@@ -200,9 +200,9 @@ export function ModelPicker({ close }: { close: () => void }) {
       const sub = p.compat === 'requires-proxy' ? 'Needs a proxy or gateway' : `${r.total} model${r.total === 1 ? '' : 's'}${isConfigured(p) ? ' · key saved' : p.noKey ? ' · no key needed' : ' · needs key'}`
       return (
         <button key={r.key} style={style} onClick={() => toggle(p.id)} aria-expanded={r.open} id={`mp-row-${idx}`} data-active={idx === activeIdx || undefined} data-provider-group={p.id} className={cn('flex items-center gap-2.5 rounded-xl px-2.5 text-left transition-colors duration-150 hover:bg-subtle', r.open && 'bg-subtle/70', idx === activeIdx && 'bg-subtle ring-2 ring-accent/60')}>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-panel shadow-xs-surface ring-1 ring-line"><ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={15} /></span>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-subtle"><ProviderIcon id={p.id} name={p.name} logo={p.logo} brand={p.brand} accent={p.accent} size={15} /></span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5"><span className="truncate text-[12.5px] font-semibold tracking-tight">{p.name}</span>{isActive && <span className="grad-soft shrink-0 rounded-full px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-accent ring-1 ring-accent/25">Active</span>}</span>
+            <span className="flex items-center gap-1.5"><span className="truncate text-[12.5px] font-semibold tracking-tight">{p.name}</span>{isActive && <span className="shrink-0 rounded-md bg-accent/10 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-accent">Active</span>}</span>
             <span className="block truncate text-[10px] leading-tight text-faint">{sub}</span>
           </span>
           {lv?.status === 'loading' && <Spinner size={11} />}
@@ -222,7 +222,7 @@ export function ModelPicker({ close }: { close: () => void }) {
         <ModelIcon modelId={m.id} modelName={m.name} providerId={p.id} providerName={p.name} providerLogo={p.logo} brand={p.brand} accent={p.accent} size={18} />
         <span className="min-w-[5rem] flex-1 truncate">{m.name}</span>
         {r.flat && <span data-row-provider className="max-w-[6.5rem] shrink-0 truncate text-[10.5px] font-medium text-faint">{p.name}</span>}
-        {tag && !active && <span data-model-tag className="shrink-0 rounded-full bg-fg/5 px-2 py-0.5 text-[10.5px] font-medium text-fg-tertiary">{tag}</span>}
+        {tag && !active && <span data-model-tag className="shrink-0 rounded-md bg-subtle px-2 py-0.5 text-[10.5px] font-medium text-fg-tertiary">{tag}</span>}
         {active && <Check size={15} className="shrink-0 text-accent" aria-label="Selected" />}
         <button aria-label={fav ? `Unstar ${m.name}` : `Star ${m.name}`} aria-pressed={fav} data-star onClick={(e) => { e.stopPropagation(); useModelPrefs.getState().toggleFavorite(p.id, m.id) }} className={cn('shrink-0 rounded p-0.5 transition-opacity duration-150 hover:text-warn', fav ? 'text-warn' : 'hidden text-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:block')}>
           <Star size={12} fill={fav ? 'currentColor' : 'none'} />
@@ -241,7 +241,7 @@ export function ModelPicker({ close }: { close: () => void }) {
           </label>
           <div className="scrollbar-none -mx-0.5 flex gap-1 overflow-x-auto px-0.5" role="tablist" aria-label="Provider filter" data-no-sheet-drag>
             {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={cn('h-7 shrink-0 rounded-full border px-3 text-[11.5px] font-medium transition-colors duration-150', tab === t.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg')}>{t.label}</button>
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={cn('h-7 shrink-0 rounded-lg border px-3 text-[11.5px] font-medium transition-colors duration-150', tab === t.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
             ))}
           </div>
         </div>

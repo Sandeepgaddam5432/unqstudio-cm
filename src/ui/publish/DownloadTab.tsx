@@ -50,7 +50,7 @@ export function DownloadTab() {
   return (
     <div>
       <Section title="Download project ZIP" description="A complete, runnable Vite + React + TypeScript + Tailwind project (package.json, vite.config.ts, index.html, src/*). Missing npm dependencies are added to package.json automatically.">
-        <Button variant="primary" onClick={download} disabled={busy}><Download size={14} />{busy ? 'Packing…' : 'Download ZIP'}</Button>
+        <Button variant="accent" className="min-h-10 rounded-lg" onClick={download} disabled={busy}><Download size={14} />{busy ? 'Packing…' : 'Download ZIP'}</Button>
       </Section>
       <Section title="Sync with a local folder" description={isFsAccessSupported() ? 'Uses the browser File System Access API. Push writes the project to a folder; Pull imports changes made in your editor.' : 'Your browser does not support the File System Access API (use Chrome, Edge or Brave). ZIP export works everywhere.'}>
         <div className="flex flex-wrap items-center gap-2">

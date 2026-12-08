@@ -58,7 +58,7 @@ export function HistoryPanel({ onOpenDiff }: { onOpenDiff?: (path: string, befor
           const idx = cps.indexOf(cp)
           const current = idx === ptr && !vfs.isDirty()
           return (
-            <div key={cp.id} className={cn('mb-1.5 rounded-xl border p-2.5', current ? 'border-accent/40 bg-accent/5' : 'border-line')}>
+            <div key={cp.id} className={cn('mb-1.5 rounded-xl border p-2.5', current ? 'border-accent/40 bg-accent/5' : 'border-line bg-panel')}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium">{cp.label}</p>
@@ -69,9 +69,9 @@ export function HistoryPanel({ onOpenDiff }: { onOpenDiff?: (path: string, befor
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
-                <Button size="xs" variant="secondary" disabled={current} onClick={() => restore(cp)}><RotateCcw size={11} />Restore</Button>
-                <Button size="xs" variant="secondary" onClick={() => fork(cp)}><GitFork size={11} />Fork</Button>
-                <Button size="xs" variant={compare?.cp.id === cp.id ? 'primary' : 'secondary'} onClick={() => doCompare(cp)}>Diff vs now</Button>
+                <Button size="xs" variant="secondary" className="min-h-[32px] rounded-lg" disabled={current} onClick={() => restore(cp)}><RotateCcw size={11} />Restore</Button>
+                <Button size="xs" variant="secondary" className="min-h-[32px] rounded-lg" onClick={() => fork(cp)}><GitFork size={11} />Fork</Button>
+                <Button size="xs" variant={compare?.cp.id === cp.id ? 'accent' : 'secondary'} className="min-h-[32px] rounded-lg" onClick={() => doCompare(cp)}>Diff vs now</Button>
                 <Tooltip label="Delete checkpoint"><Button size="xs" variant="ghost" onClick={() => vfs.deleteCheckpoint(cp.id)} aria-label="Delete checkpoint"><Trash2 size={11} /></Button></Tooltip>
               </div>
               {compare?.cp.id === cp.id && (

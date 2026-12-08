@@ -19,12 +19,12 @@ export function VerifyReceiptBadge({ receipt, onFix }: { receipt: VerifyReceipt;
     <div data-verify-receipt={s} className="my-1.5 min-w-0 max-w-full text-xs">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <button type="button" aria-expanded={open} aria-label={`${text} — show verification receipt`} onClick={() => setOpen((v) => !v)} data-verify-toggle
-          className={cn('press inline-flex min-h-[28px] max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium', tone)}>
+          className={cn('press inline-flex min-h-[30px] max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium', tone)}>
           {s === 'needs-attention' ? <CircleAlert size={12} /> : s === 'unverified' ? <ShieldQuestion size={12} /> : null}
           <span className="truncate">{text}</span>
           <ChevronDown size={12} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
         </button>
-        {s === 'needs-attention' && onFix && <Button size="xs" variant="primary" data-verify-fix onClick={() => onFix(receipt)}><Wrench size={11} />Fix with AI</Button>}
+        {s === 'needs-attention' && onFix && <Button size="xs" variant="accent" data-verify-fix onClick={() => onFix(receipt)}><Wrench size={11} />Fix with AI</Button>}
       </div>
       {s === 'unverified' && <p className="mt-1 text-muted" data-verify-why>Not verified — skipped: {skipped.map((r) => LABELS[r.label] ?? r.label).join(', ') || 'a required check'}.</p>}
       {s === 'needs-attention' && !open && <p className="mt-1 text-muted">{failed.map((r) => `${LABELS[r.label] ?? r.label}: ${r.value}`).join(' · ')}</p>}

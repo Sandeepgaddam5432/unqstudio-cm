@@ -167,7 +167,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
   const canSend = !!value.trim() || !!allowEmptySubmit
   return (
     <div
-      className={cn('relative min-w-0 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent/30', hero ? 'composer-float p-3' : 'glass rounded-[26px] p-2.5', drag && 'ring-2 ring-accent')}
+      className={cn('relative min-w-0 rounded-2xl border border-line bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-accent/40 focus-within:ring-2 focus-within:ring-accent/20', hero ? 'composer-float p-3' : 'p-2.5', drag && 'ring-2 ring-accent')}
       data-composer={variant}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
@@ -221,9 +221,9 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
       <div className="mt-1.5 flex min-w-0 items-center gap-1.5" data-composer-toolbar>
         <div className="flex shrink-0 items-center gap-0.5">
           <Dropdown align="start" width={248} mobileSheet sheetTitle="Add to your prompt" items={menuItems}
-            trigger={<Button variant="ghost" size="icon" aria-label="Add" data-composer-plus className="rounded-full"><Plus size={18} /></Button>} />
+            trigger={<Button variant="ghost" size="icon" aria-label="Add" data-composer-plus className="rounded-lg"><Plus size={18} /></Button>} />
           <Button variant="ghost" size="icon" onClick={voice.toggle} aria-label={voice.listening ? 'Stop dictation' : 'Voice input'} aria-pressed={voice.listening} data-mic
-            className={cn('rounded-full', voice.listening && 'bg-danger/12 text-danger')}>
+            className={cn('rounded-lg', voice.listening && 'bg-danger/12 text-danger')}>
             <Mic size={17} className={cn(voice.listening && 'animate-pulse-soft')} />
           </Button>
           {prev !== null && <Button variant="ghost" size="xs" onClick={() => { onChange(prev); setPrev(null) }}><Undo2 size={11} />Revert</Button>}
@@ -231,12 +231,12 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
           {onMode && (
             <Dropdown align="start" width={288} mobileSheet sheetTitle="Mode" triggerClassName="shrink-0"
-              trigger={<button type="button" aria-label="Mode" data-mode-trigger className="press glass-field flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-medium">{MODE_LABEL[modeOf]}<ChevronDown size={13} className="text-muted" /></button>}
+              trigger={<button type="button" aria-label="Mode" data-mode-trigger className="press flex h-8 items-center gap-1 rounded-lg border border-line bg-subtle px-2.5 text-[13px] font-medium text-fg-secondary hover:bg-raised">{MODE_LABEL[modeOf]}<ChevronDown size={13} className="text-muted" /></button>}
               content={(close) => (
                 <div className="p-1" role="menu" data-mode-menu>
                   {MODES.map((m) => (
                     <button key={m.id} role="menuitemradio" aria-checked={modeOf === m.id} onClick={() => { onMode(m.id); close() }} className="flex min-h-[48px] w-full items-start gap-2 rounded-xl px-3 py-2 text-left hover:bg-fg/5">
-                      <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 text-[14px] font-medium">{m.label}{m.free && <span className="rounded-full bg-fg/5 px-1.5 py-px text-[10px] font-medium text-fg-secondary">Free</span>}</span><span className="t-meta block text-fg-tertiary">{m.desc}</span></span>
+                      <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 text-[14px] font-medium">{m.label}{m.free && <span className="rounded-md bg-subtle px-1.5 py-px text-[10px] font-medium text-fg-secondary">Free</span>}</span><span className="t-meta block text-fg-tertiary">{m.desc}</span></span>
                       {modeOf === m.id && <Check size={14} className="mt-1 text-accent" />}
                     </button>
                   ))}
@@ -247,9 +247,9 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {busy ? (
-            <>{queueing && value.trim() && <button onClick={onSubmit} aria-label="Queue message" data-queue-send className="press grad-accent flex h-9 w-9 items-center justify-center rounded-full text-white shadow-glow-accent"><ArrowUp size={17} /></button>}<button onClick={onStop} aria-label="Stop generating" className="press flex h-9 w-9 items-center justify-center rounded-full bg-fg-primary text-base"><Square size={13} fill="currentColor" /></button></>
+            <>{queueing && value.trim() && <button onClick={onSubmit} aria-label="Queue message" data-queue-send className="press flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-subtle text-fg-secondary hover:bg-raised"><ArrowUp size={17} /></button>}<button onClick={onStop} aria-label="Stop generating" className="press flex h-9 w-9 items-center justify-center rounded-lg bg-fg-primary text-bg"><Square size={13} fill="currentColor" /></button></>
           ) : (
-            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press grad-accent flex h-9 w-9 items-center justify-center rounded-full text-white shadow-glow-accent transition-all duration-200 hover:brightness-110 disabled:opacity-35 disabled:shadow-none">{submitIcon ?? <ArrowUp size={17} />}</button>
+            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg transition-colors hover:bg-accent/90 disabled:opacity-35">{submitIcon ?? <ArrowUp size={17} />}</button>
           )}
         </div>
       </div>

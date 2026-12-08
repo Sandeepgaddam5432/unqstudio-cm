@@ -182,14 +182,14 @@ export default function CodeEditor({ path, value, dark, onChange, isDirty, revea
             {ts.state === 'checking' ? <span className="text-muted">Checking types…</span>
               : ts.skipped ? <span className="min-w-0 truncate text-muted">Type check skipped: {ts.skipped}</span>
               : errs.length ? <><span data-ts-count className="shrink-0 font-medium tabular-nums text-danger">{errs.length} type error{errs.length === 1 ? '' : 's'}</span><span className="min-w-0 flex-1 truncate text-muted">TS{errs[0]!.code}: {errs[0]!.message}</span>
-                <Button size="xs" variant="primary" data-ts-fix aria-label="Fix with AI" onClick={() => { useChatBus.getState().enqueue({ text: fixPrompt(path, view.current?.state.doc.toString() ?? value, ts.diags), mode: 'build' }); toast.info('Sent to chat', 'The type errors and surrounding lines were queued for the AI.') }}><Wrench size={11} />Fix with AI</Button></>
+                <Button size="xs" variant="accent" className="min-h-8 rounded-lg" data-ts-fix aria-label="Fix with AI" onClick={() => { useChatBus.getState().enqueue({ text: fixPrompt(path, view.current?.state.doc.toString() ?? value, ts.diags), mode: 'build' }); toast.info('Sent to chat', 'The type errors and surrounding lines were queued for the AI.') }}><Wrench size={11} />Fix with AI</Button></>
               : <span className="text-success" data-ts-count>No type errors</span>}
           </div>
         )
       })()}
       {sel && !inline && (
         <button onMouseDown={(e) => e.preventDefault()} onClick={() => view.current && openRef.current(view.current)} style={{ left: sel.left, top: sel.top }} data-testid="inline-edit-button"
-          className="absolute z-10 flex h-6 items-center gap-1 rounded-full border border-line-strong bg-panel px-2 text-[11px] font-medium text-muted shadow-pop transition-colors duration-150 hover:text-fg">
+          className="absolute z-10 flex h-8 items-center gap-1 rounded-lg border border-line bg-panel px-2.5 text-[11px] font-medium text-fg-secondary shadow-xs-surface transition-colors duration-150 hover:bg-subtle hover:text-fg">
           <Sparkles size={11} className="text-accent" />AI Edit (⌘K)
         </button>
       )}

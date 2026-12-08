@@ -21,6 +21,18 @@ describe('connectors core', () => {
 
 describe('ConnectorsHub', () => {
   beforeEach(() => { useApp.setState({ sheet: 'connectors' }); useConnectors.setState({ custom: [], disabled: {} }) })
+  it('uses a solid neutral connector card and preserves brand, categories, and connection actions', () => {
+    render(<ConnectorsHub />)
+    fireEvent.click(screen.getByRole('tab', { name: 'All connectors' }))
+    const card = document.querySelector('[data-connector-card="stripe"]')!
+    expect(card).not.toHaveClass('glass')
+    expect(card).toHaveClass('border', 'border-line', 'bg-panel')
+    expect(document.querySelector('[data-brand-tile="stripe"] svg[data-brand-colour="#635BFF"]')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Build' })).toBeInTheDocument()
+    expect(document.querySelector('[data-add-custom]')).toBeTruthy()
+    fireEvent.click(document.querySelector('[data-connector-connect="stripe"]')!)
+    expect(screen.getByLabelText('Stripe Publishable key')).toBeInTheDocument()
+  })
   it('shows official full-colour brand tiles and opens a credential form on Connect', () => {
     render(<ConnectorsHub />)
     fireEvent.click(screen.getByRole('tab', { name: 'All connectors' }))

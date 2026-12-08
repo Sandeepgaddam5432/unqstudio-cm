@@ -20,7 +20,7 @@ export function FollowUpChips({ m }: { m: ChatMessage | undefined }) {
   return (
     <div data-followups className="scrollbar-none flex gap-2 overflow-x-auto px-2 pb-1.5 pt-1" role="group" aria-label="Suggested next steps">
       {chips.map((c) => (
-        <button key={c} data-followup-chip onClick={() => { haptic('send'); void send({ text: c, mode: 'build' }) }} className="press flex min-h-[32px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-accent/30 bg-accent/8 px-3.5 text-left text-[12px] font-medium text-fg hover:bg-accent/15"><Sparkles size={12} className="shrink-0 text-accent" /><span className="min-w-0 break-words">{c}</span></button>
+        <button key={c} data-followup-chip onClick={() => { haptic('send'); void send({ text: c, mode: 'build' }) }} className="press flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-left text-[12px] font-medium text-fg hover:bg-subtle"><Sparkles size={12} className="shrink-0 text-accent" /><span className="min-w-0 break-words">{c}</span></button>
       ))}
     </div>
   )

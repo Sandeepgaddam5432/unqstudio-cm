@@ -62,7 +62,7 @@ export function ProviderKeyForm({ provider, onSaved }: { provider: ProviderDef; 
       {vault.locked && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-xs">
           <span className="flex items-center gap-2"><Lock size={13} />Your key vault is locked.</span>
-          <Button size="xs" variant="primary" onClick={() => vault.setUnlockOpen(true)}>Unlock</Button>
+          <Button size="sm" variant="accent" className="min-h-9 rounded-lg" onClick={() => vault.setUnlockOpen(true)}>Unlock</Button>
         </div>
       )}
       {!provider.noKey && (
@@ -95,7 +95,7 @@ export function ProviderKeyForm({ provider, onSaved }: { provider: ProviderDef; 
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" size="sm" onClick={save}><KeyRound size={13} />Save</Button>
+        <Button variant="accent" size="sm" className="min-h-10 rounded-lg" onClick={save}><KeyRound size={13} />Save</Button>
         <Button size="sm" onClick={test} disabled={testing || (!provider.noKey && !key.trim() && !saved)}>{testing ? <Spinner size={12} /> : null}Test connection</Button>
         {saved && <Button size="sm" variant="ghost" onClick={remove}>Remove key</Button>}
       </div>

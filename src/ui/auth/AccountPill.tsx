@@ -24,7 +24,7 @@ export function AccountPill() {
       width={300}
       mobileSheet
       sheetTitle="Account"
-      trigger={<button aria-label="Account" className="flex h-8 items-center rounded-full border border-line p-0.5 transition-colors duration-150 hover:border-line-strong" data-account-avatar><Avatar s={primary} /></button>}
+      trigger={<button aria-label="Account" className="flex h-9 min-w-9 items-center justify-center rounded-lg border border-line p-0.5 transition-colors hover:border-line-strong hover:bg-subtle" data-account-avatar><Avatar s={primary} /></button>}
       content={(close) => (
         <div className="p-1" data-account-menu>
           {sessions.map((s) => {

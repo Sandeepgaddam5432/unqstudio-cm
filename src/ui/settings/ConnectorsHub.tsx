@@ -17,7 +17,7 @@ const PILLS: Cat[] = ['Home', 'All connectors', 'Enabled', 'Build', 'Deploy', 'D
 const FEATURED = ['github', 'supabase', 'netlify', 'stripe', 'openai', 'vercel']
 
 export function BrandTile({ brand, size = 22 }: { brand: string; size?: number }) {
-  return <span data-brand-tile={brand} className="glass-field flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">{isBrandKey(brand) ? <BrandGlyph brand={brand} size={size} /> : <BrandGlyph brand="custom" size={size} />}</span>
+  return <span data-brand-tile={brand} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-panel">{isBrandKey(brand) ? <BrandGlyph brand={brand} size={size} /> : <BrandGlyph brand="custom" size={size} />}</span>
 }
 
 function ConnectorCard({ def }: { def: ConnectorDef }) {
@@ -36,7 +36,7 @@ function ConnectorCard({ def }: { def: ConnectorDef }) {
   }
   const doSave = async () => { if (await save(def.id, vals)) { setVals({}); setOpen(false); toast.success(`${def.name} connected`, 'Stored encrypted in your local Key Vault.') } }
   return (
-    <div data-connector-card={def.id} data-connected={connected || undefined} className="glass flex flex-col gap-2.5 rounded-2xl p-4">
+    <div data-connector-card={def.id} data-connected={connected || undefined} className="flex flex-col gap-2.5 rounded-xl border border-line bg-panel p-4">
       <div className="flex items-center gap-3">
         <BrandTile brand={def.brand} />
         <div className="min-w-0 flex-1"><p className="t-label font-medium">{def.name}</p><p className="t-meta text-fg-tertiary">{def.category}</p></div>
@@ -44,22 +44,22 @@ function ConnectorCard({ def }: { def: ConnectorDef }) {
       </div>
       <p className="t-meta text-fg-secondary">{def.blurb}</p>
       {open && (
-        <div className="space-y-2.5 rounded-xl border border-line p-3" data-connector-form>
+        <div className="space-y-2.5 rounded-lg border border-line bg-subtle/40 p-3" data-connector-form>
           {def.fields.map((f) => (
             <div key={f.key}><Label hint={f.optional ? 'optional' : undefined}>{f.label}</Label>
               <Input type={f.secret ? 'password' : 'text'} autoComplete="off" spellCheck={false} aria-label={`${def.name} ${f.label}`} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} placeholder={connectorValues(def.id)[f.key] ? (f.secret ? '•••••••• (saved)' : connectorValues(def.id)[f.key]) : f.placeholder} /></div>
           ))}
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="primary" onClick={doSave} disabled={!Object.values(vals).some((v) => v.trim())} data-connector-save>Save</Button>
-            <Button size="sm" onClick={test} disabled={busy || !Object.keys(merged).length}>{busy && <Spinner size={12} />}Test connection</Button>
+            <Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={doSave} disabled={!Object.values(vals).some((v) => v.trim())} data-connector-save>Save</Button>
+            <Button size="sm" className="min-h-10 rounded-lg" onClick={test} disabled={busy || !Object.keys(merged).length}>{busy && <Spinner size={12} />}Test connection</Button>
             <a href={def.help} target="_blank" rel="noreferrer noopener" className="ml-auto inline-flex items-center gap-1 text-xs text-accent">Get key <ExternalLink size={10} /></a>
           </div>
           {res && <p role="status" className={cn('text-xs', res.ok ? 'text-success' : 'text-danger')}>{res.message}</p>}
         </div>
       )}
       <div className="mt-auto flex gap-2">
-        <button data-connector-connect={def.id} onClick={() => setOpen((o) => !o)} className="press glass-field h-9 rounded-full px-4 text-[13px] font-medium">{open ? 'Close' : connected ? 'Manage' : 'Connect'}</button>
-        {connected && open && <button onClick={() => void disconnect(def.id).then(() => { setRes(null); toast.info(`${def.name} disconnected`) })} className="press h-9 rounded-full px-3 text-[13px] text-danger hover:bg-danger/10">Disconnect</button>}
+        <button data-connector-connect={def.id} onClick={() => setOpen((o) => !o)} className="press flex min-h-10 items-center rounded-lg border border-line bg-subtle px-4 text-[13px] font-medium hover:bg-raised">{open ? 'Close' : connected ? 'Manage' : 'Connect'}</button>
+        {connected && open && <button onClick={() => void disconnect(def.id).then(() => { setRes(null); toast.info(`${def.name} disconnected`) })} className="press flex min-h-10 items-center rounded-lg px-3 text-[13px] text-danger hover:bg-danger/10">Disconnect</button>}
       </div>
     </div>
   )
@@ -71,15 +71,15 @@ function CustomCard({ c }: { c: CustomConnector }) {
   const removeCustom = useConnectors((s) => s.removeCustom)
   const toggle = (v: boolean) => { useConnectors.setState({ custom: useConnectors.getState().custom.map((x) => (x.id === c.id ? { ...x, enabled: v } : x)) }); try { const s = useConnectors.getState(); localStorage.setItem('unq.connectors.v1', JSON.stringify({ custom: s.custom, disabled: s.disabled })) } catch { /* ignore */ } }
   return (
-    <div data-connector-card={c.id} data-custom-connector className="glass flex flex-col gap-2.5 rounded-2xl p-4">
+    <div data-connector-card={c.id} data-custom-connector className="flex flex-col gap-2.5 rounded-xl border border-line bg-panel p-4">
       <div className="flex items-center gap-3">
         <BrandTile brand="custom" />
         <div className="min-w-0 flex-1"><p className="t-label truncate font-medium">{c.name}</p><p className="t-meta truncate text-fg-tertiary">{kindLabel(c.kind)} · {c.url}</p></div>
         <Switch checked={c.enabled} onChange={toggle} label={`${c.name} enabled`} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={async () => { setBusy(true); setRes(await testCustom(c, customSecret(c.id))); setBusy(false) }} disabled={busy}>{busy && <Spinner size={12} />}Test connection</Button>
-        <button aria-label={`Remove ${c.name}`} onClick={() => void removeCustom(c.id)} className="press ml-auto flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-danger/10"><Trash2 size={15} /></button>
+        <Button size="sm" className="min-h-10 rounded-lg" onClick={async () => { setBusy(true); setRes(await testCustom(c, customSecret(c.id))); setBusy(false) }} disabled={busy}>{busy && <Spinner size={12} />}Test connection</Button>
+        <button aria-label={`Remove ${c.name}`} onClick={() => void removeCustom(c.id)} className="press ml-auto flex h-10 w-10 items-center justify-center rounded-lg text-danger hover:bg-danger/10"><Trash2 size={15} /></button>
       </div>
       {res && <p role="status" className={cn('text-xs', res.ok ? 'text-success' : 'text-danger')}>{res.message}</p>}
     </div>
@@ -97,7 +97,7 @@ function AddCustomModal({ open, onClose }: { open: boolean; onClose: () => void 
   }
   return (
     <Modal open={open} onClose={onClose} title="Add custom connector" description="REST API, Webhook or Remote MCP server. Secrets are encrypted in the local Key Vault." size="md"
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => void submit()} data-custom-save>Add connector</Button></>}>
+      footer={<><Button variant="ghost" className="min-h-10 rounded-lg" onClick={onClose}>Cancel</Button><Button variant="accent" className="min-h-10 rounded-lg" onClick={() => void submit()} data-custom-save>Add connector</Button></>}>
       <div className="space-y-3" data-custom-form>
         <div><Label>Name</Label><Input aria-label="Connector name" value={name} onChange={(e) => setName(e.target.value)} placeholder="My billing API" /></div>
         <div><Label>Type</Label><SelectSheet<CustomKind> aria-label="Connector type" title="Connector type" className="w-full" value={kind} onChange={setKind} options={CUSTOM_KINDS.map((k) => ({ value: k.value, label: k.label, hint: k.hint }))} /></div>
@@ -133,17 +133,17 @@ export function ConnectorsHub() {
       <Modal open={sheet === 'connectors'} onClose={closeSheet} title="Connectors" description="Connect build, deploy, data and AI services. Credentials stay encrypted on this device." size="lg">
         <div data-connectors-hub className="space-y-3">
           <div className="flex items-center gap-2">
-            <div className="relative flex-1"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-quaternary" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search connectors" aria-label="Search connectors" className="pl-9" /></div>
-            <button data-add-custom onClick={() => setAdding(true)} className="press flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-fg-primary px-4 text-[13px] font-medium text-base"><Plus size={14} />Add custom</button>
+            <div className="relative flex-1"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-quaternary" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search connectors" aria-label="Search connectors" className="h-11 pl-9" /></div>
+            <button data-add-custom onClick={() => setAdding(true)} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-[13px] font-semibold text-accent-fg hover:bg-accent/90"><Plus size={14} />Add custom</button>
           </div>
           <div className="hide-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Connector categories">
-            {PILLS.map((c) => <button key={c} role="tab" aria-selected={cat === c} data-connector-pill={c} onClick={() => setCat(c)} className={cn('press h-8 shrink-0 rounded-full px-3.5 text-[13px] font-medium', cat === c ? 'bg-fg-primary text-base' : 'glass-field text-fg-secondary')}>{c}</button>)}
+            {PILLS.map((c) => <button key={c} role="tab" aria-selected={cat === c} data-connector-pill={c} onClick={() => setCat(c)} className={cn('press flex min-h-10 shrink-0 items-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors', cat === c ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-fg-secondary hover:bg-subtle')}>{c}</button>)}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {list.map((s) => <ConnectorCard key={s.id} def={s} />)}
             {customs.map((c) => <CustomCard key={c.id} c={c} />)}
             {(cat === 'Home' || cat === 'All connectors') && !needle && (
-              <button data-connector-card="custom" onClick={() => setAdding(true)} className="press flex flex-col items-start gap-2 rounded-2xl border border-dashed border-line-strong p-4 text-left">
+              <button data-connector-card="custom" onClick={() => setAdding(true)} className="press flex flex-col items-start gap-2 rounded-xl border border-line bg-subtle/40 p-4 text-left hover:bg-subtle">
                 <div className="flex items-center gap-3"><BrandTile brand="custom" /><div><p className="t-label font-medium">Custom API / MCP</p><p className="t-meta text-fg-tertiary">REST · Webhook · Remote MCP</p></div></div>
                 <p className="t-meta text-fg-secondary">Add unlimited custom connectors with encrypted credentials.</p>
               </button>

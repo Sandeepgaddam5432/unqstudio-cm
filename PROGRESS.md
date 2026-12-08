@@ -31,8 +31,19 @@
 | V3.9 Resizable panels + provider/model organization — grip handles on every split, drag-width sidebar/theme panel, provider-labelled picker, bare composer | ✅ done |
 | V3.10 Security hardening + craft-floor polish — publish leak gate (git/static/zip), Supabase service-key guard, proxy Origin requirement, caret/placeholder contrast | ✅ done |
 | Milestone C immediate handoff tranche — interactive ask_user, persistent rules + Project Knowledge sync, Project Brain context ranking | ✅ done (unversioned) |
+| Whole-app UI craft pass (presentation-only; 3.10.0 unchanged) | ✅ implementation and runnable gates complete — Tasks 1–7 done; browser QA remains environment-limited because Chromium is unavailable |
 
-Gates for this tranche: `verify:docs` · `tsc --noEmit` · `eslint src` · Vitest 61 files / 729 tests · production build (catalog fetch skipped; committed snapshot used). Chromium E2E and live-LLM runs were not performed for this tranche. Unit tests need Node ≥ 22.
+Historical Milestone C handoff gates: `verify:docs` · `tsc --noEmit` · `eslint src` · Vitest 61 files / 729 tests · production build (catalog fetch skipped; committed snapshot used). Chromium E2E and live-LLM runs were not performed for that tranche. Unit tests need Node ≥ 22.
+
+## Current branch — whole-app UI craft pass (v3.10.0)
+- [x] Task 1 shared visual language and primitives: solid semantic accents, solid non-overlay surfaces, reduced ambient/glow/lift/entrance effects, accessible named desktop dialogs.
+- [x] Task 2 Home/navigation refinements: one Home composer, template/import paths retained, compact Projects/Chats empty guidance; focused suite passed (4 files / 21 tests). `verify:docs`, typecheck, lint, full suite (61 files / 739 tests), and production build passed; browser QA remains environment-limited.
+- [x] Task 3 Chat/composer/activity/recovery hierarchy: one solid accent Send, separate Queue/Stop, retained all composer/recovery/setup/clarification actions and honest receipts; focused suite passed (7 files / 52 tests). `verify:docs`, typecheck, lint, full suite (61 files / 741 tests), and production build passed; browser QA remains environment-limited.
+- [x] Task 4 Workspace/Preview/Code: solid grouped browser chrome, retained overflow utilities, accessible preview states, mobile pane and Code navigation, reachable narrow-width Code actions. Focused suite passed (3 files / 32 tests); `verify:docs`, typecheck, lint, full suite (61 files / 742 tests), and production build passed. Chromium QA remains environment-limited.
+- [x] Task 5 Settings/account/connectors/onboarding/vault/Project Settings: solid neutral panels, semantic actions, responsive controls, and accessible feedback; all flows and Project Rules behavior preserved. Focused suite passed (2 files / 22 tests); `verify:docs`, typecheck, lint, full suite (61 files / 743 tests), and production build passed (catalog sync skipped; committed snapshot retained). Chromium/E2E remains environment-limited.
+- [x] Task 6 Publish/Share and Command Palette presentation polish; all existing tabs, SEO/QR, deploy/export/database actions, keyboard shortcuts, search and command behavior retained. Focused regressions passed (5 files / 34 tests); `npm run docs:map` and `npm run verify:docs` passed.
+- [x] Task 7 cross-surface regression and final runnable gates: added `whole-app-polish` Playwright coverage to `scripts/e2e.mjs`; `verify:docs`, typecheck, lint, full suite (62 files / 746 tests), and production build passed (catalog sync skipped; committed snapshot retained). `npx playwright install --list` found no browser executable and an earlier Chromium download failed with `ECONNRESET`; E2E/visual QA was skipped and is not claimed.
+- Historical pre-polish baseline after lockfile-only dependency restore: Vitest 61 files / 729 tests passed.
 
 ## v3.3.0 — True Lovable mobile UX (M1–M6)
 - [x] M1 single-viewport Home + one FAB per tab · [x] M2 SwipePager + springs · [x] M3 model selector overhaul · [x] M4 Home→Chat fix, hammer removed · [x] M5 CORS proxy + URL normalisation · [x] M6 e2e (CDP touch) + docs/screenshots.

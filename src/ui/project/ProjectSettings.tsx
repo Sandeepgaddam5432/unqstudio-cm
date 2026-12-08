@@ -59,15 +59,15 @@ function Overview({ close }: { close: () => void }) {
     <div className="space-y-5" data-ps-section="overview">
       <div><Label>Project name</Label><Input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()} aria-label="Project name" /></div>
       <div><Label>Description</Label><Textarea rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} onBlur={() => void save()} aria-label="Project description" /></div>
-      <div className="flex items-center gap-3">
-        <div className="dot-grid flex aspect-[16/10] w-40 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-subtle">{thumb ? <img src={thumb} alt="Project thumbnail" className="h-full w-full object-cover object-top" /> : <ImageIcon className="text-faint" />}</div>
-        <Button onClick={() => void refresh()}><RefreshCw size={13} />Refresh thumbnail</Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="dot-grid flex aspect-[16/10] w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-subtle sm:w-40">{thumb ? <img src={thumb} alt="Project thumbnail" className="h-full w-full object-cover object-top" /> : <ImageIcon className="text-faint" />}</div>
+        <Button className="min-h-10 rounded-lg" onClick={() => void refresh()}><RefreshCw size={13} />Refresh thumbnail</Button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={async () => { const c = await projects.duplicate(vfs.meta.id); toast.success('Remixed', c.name); close(); navigateToProject(c.id) }}><Copy size={13} />Fork / Remix</Button>
-        <Button onClick={() => void zip()}><Download size={13} />Download runnable ZIP</Button>
+        <Button className="min-h-10 rounded-lg" onClick={async () => { const c = await projects.duplicate(vfs.meta.id); toast.success('Remixed', c.name); close(); navigateToProject(c.id) }}><Copy size={13} />Fork / Remix</Button>
+        <Button className="min-h-10 rounded-lg" onClick={() => void zip()}><Download size={13} />Download runnable ZIP</Button>
       </div>
-      <div className="rounded-2xl border border-danger/30 bg-danger/5 p-3"><p className="mb-2 text-xs font-semibold text-danger">Danger zone</p><Button variant="danger" onClick={() => setConfirm(true)}><Trash2 size={13} />Delete project</Button></div>
+      <div className="rounded-xl border border-danger/30 bg-danger/5 p-3"><p className="mb-2 text-xs font-semibold text-danger">Danger zone</p><Button variant="danger" className="min-h-10 rounded-lg" onClick={() => setConfirm(true)}><Trash2 size={13} />Delete project</Button></div>
       <ConfirmModal open={confirm} onClose={() => setConfirm(false)} danger title="Delete project?" message={<>“{vfs.meta.name}” and all of its files, checkpoints and chat will be permanently removed from this browser.</>} confirmLabel="Delete" onConfirm={async () => { await projects.remove(vfs.meta.id); close(); navigateHome(); toast.success('Project deleted') }} />
     </div>
   )
@@ -99,9 +99,9 @@ function Knowledge() {
   return (
     <div className="space-y-3" data-ps-section="knowledge">
       <p className="text-xs text-muted">Standing instructions for this project — brand colours, tone, audience, conventions, API shapes. Saved as <code>{PROJECT_RULES_PATH}</code>, versioned with project history, and added to the AI context on <strong>every</strong> turn.</p>
-      <div className="flex flex-wrap gap-1.5">{KNOWLEDGE_SNIPPETS.map((s) => <button key={s.id} onClick={() => setText((t) => addSnippet(t, s.text))} className="press min-h-[36px] rounded-full border border-line bg-subtle px-3 text-xs font-medium hover:border-line-strong">+ {s.label}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{KNOWLEDGE_SNIPPETS.map((s) => <button key={s.id} onClick={() => setText((t) => addSnippet(t, s.text))} className="press min-h-10 rounded-lg border border-line bg-subtle px-3 text-xs font-medium hover:border-line-strong hover:bg-raised">+ {s.label}</button>)}</div>
       <Textarea rows={10} value={text} onChange={(e) => setText(e.target.value.slice(0, KNOWLEDGE_MAX))} placeholder="# Project rules&#10;## Brand&#10;Primary colour #6D5EF5…" aria-label="Project knowledge" className="font-mono text-[12.5px]" />
-      <div className="flex items-center justify-between"><span className="text-[11px] text-faint">{text.length}/{KNOWLEDGE_MAX} characters</span><Button variant="primary" disabled={saved || saving} onClick={() => void save()}>{saving ? 'Saving…' : saved ? 'Saved' : 'Save knowledge'}</Button></div>
+      <div className="flex items-center justify-between"><span className="text-[11px] text-faint">{text.length}/{KNOWLEDGE_MAX} characters</span><Button variant="accent" className="min-h-10 rounded-lg" disabled={saved || saving} onClick={() => void save()}>{saving ? 'Saving…' : saved ? 'Saved' : 'Save knowledge'}</Button></div>
     </div>
   )
 }
@@ -118,16 +118,16 @@ function Versions({ close }: { close: () => void }) {
   return (
     <div className="space-y-3" data-ps-section="versions">
       <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} aria-label="Bookmarked only" />Bookmarked only</label>
-      {rows.length === 0 && <p className="rounded-2xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">{only ? 'No bookmarked versions yet.' : 'Versions appear after each AI edit or manual checkpoint.'}</p>}
+      {rows.length === 0 && <p className="rounded-xl border border-line bg-panel p-5 text-center text-sm text-muted">{only ? 'No bookmarked versions yet.' : 'Versions appear after each AI edit or manual checkpoint.'}</p>}
       <ol className="space-y-2">
         {rows.map(({ cp, n, starred }) => (
-          <li key={cp.id} data-version-row={n} className="rounded-2xl border border-line bg-subtle/50 p-3">
+          <li key={cp.id} data-version-row={n} className="rounded-xl border border-line bg-panel p-3">
             <div className="flex items-start gap-2.5"><Badge tone="accent" className="mt-0.5 shrink-0 text-[11px]">v{n}</Badge><div className="min-w-0 flex-1"><p className="truncate text-[13px] font-medium" title={cp.label}>{cp.label}</p><p className="text-[11px] text-faint">{timeAgo(cp.createdAt)} · {cp.fileCount} files · {cp.kind}</p></div>
-              <button onClick={() => void star(cp.id)} aria-pressed={starred} aria-label={starred ? `Remove bookmark from v${n}` : `Bookmark v${n}`} className="press flex h-9 w-9 items-center justify-center rounded-full hover:bg-subtle"><Bookmark size={15} className={cn(starred ? 'fill-accent text-accent' : 'text-muted')} /></button></div>
+              <button onClick={() => void star(cp.id)} aria-pressed={starred} aria-label={starred ? `Remove bookmark from v${n}` : `Bookmark v${n}`} className="press flex h-10 w-10 items-center justify-center rounded-lg hover:bg-subtle"><Bookmark size={15} className={cn(starred ? 'fill-accent text-accent' : 'text-muted')} /></button></div>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <Button size="xs" onClick={async () => setDiff(diff?.id === cp.id ? null : { id: cp.id, diffs: await vfs.diffAgainstCheckpoint(cp.id) })}>Compare</Button>
-              <Button size="xs" onClick={async () => { const p = await forkFromCheckpoint(getAdapter(), vfs, cp.id); await useProjects.getState().refresh(); close(); navigateToProject(p.id) }}><GitFork size={11} />Fork</Button>
-              <Button size="xs" variant="primary" onClick={() => void restore(cp, n)}><RotateCcw size={11} />Restore</Button>
+              <Button size="xs" className="min-h-10 rounded-lg" onClick={async () => setDiff(diff?.id === cp.id ? null : { id: cp.id, diffs: await vfs.diffAgainstCheckpoint(cp.id) })}>Compare</Button>
+              <Button size="xs" className="min-h-10 rounded-lg" onClick={async () => { const p = await forkFromCheckpoint(getAdapter(), vfs, cp.id); await useProjects.getState().refresh(); close(); navigateToProject(p.id) }}><GitFork size={11} />Fork</Button>
+              <Button size="xs" variant="accent" className="min-h-10 rounded-lg" onClick={() => void restore(cp, n)}><RotateCcw size={11} />Restore</Button>
             </div>
             {diff?.id === cp.id && <ul className="mt-2 space-y-0.5 font-mono text-[11px]">{diff.diffs.length === 0 ? <li className="text-muted">Identical to the current files.</li> : diff.diffs.slice(0, 30).map((d) => <li key={d.path} className="truncate text-muted"><span className={d.status === 'added' ? 'text-success' : d.status === 'removed' ? 'text-danger' : 'text-warn'}>{d.status === 'added' ? '+' : d.status === 'removed' ? '−' : '~'}</span> {d.path}</li>)}</ul>}
           </li>
@@ -141,12 +141,12 @@ function Integrations({ close }: { close: () => void }) {
   const vfs = useWorkspace((s) => s.vfs)!
   const gh = isConnected('github'), sb = isConnected('supabase')
   const open = (tab: string) => { close(); useApp.getState().openPublish(tab) }
-  const card = 'rounded-2xl border border-line bg-subtle/50 p-4'
+  const card = 'rounded-xl border border-line bg-panel p-4'
   return (
     <div className="space-y-3" data-ps-section="integrations">
       <div className={card}><div className="flex items-center gap-2"><GitBranch size={16} /><h3 className="text-sm font-semibold">GitHub Sync</h3><Badge tone={gh ? 'success' : 'neutral'}>{gh ? 'connected' : 'not connected'}</Badge></div>
         <p className="mt-1 text-xs text-muted">{vfs.meta.sourceRepo ? <>Source repo <span className="font-mono">{vfs.meta.sourceRepo}</span>.</> : 'Push this project to a repository or import one.'}</p>
-        <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => open('git')}>Push / pull</Button>{!gh && <Button size="sm" variant="ghost" onClick={() => { close(); useApp.getState().openSettings('connections') }}>Connect GitHub</Button>}</div></div>
+        <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" className="min-h-10 rounded-lg" onClick={() => open('git')}>Push / pull</Button>{!gh && <Button size="sm" variant="ghost" className="min-h-10 rounded-lg" onClick={() => { close(); useApp.getState().openSettings('connections') }}>Connect GitHub</Button>}</div></div>
       <div className={card}><div className="flex items-center gap-2"><Database size={16} /><h3 className="text-sm font-semibold">Supabase</h3><Badge tone={sb ? 'success' : 'neutral'}>{sb ? 'connected' : 'not connected'}</Badge></div>
         <p className="mt-1 text-xs text-muted">Explore tables and inject a typed client into <span className="font-mono">src/lib/supabase.ts</span>.</p>
         <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => open('supabase')}>Table explorer &amp; client</Button>{!sb && <Button size="sm" variant="ghost" onClick={() => { close(); useApp.getState().openSettings('connections') }}>Connect Supabase</Button>}</div></div>

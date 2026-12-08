@@ -56,8 +56,8 @@ export function CodeMode() {
         <div className={cn('h-full', tab !== 'preview' && 'hidden')}><Preview /></div>
         <div className={cn('h-full', tab !== 'chat' && 'hidden')}><ChatPanel /></div>
       </div>
-      <div className="grid h-12 shrink-0 grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">
-        {items.map(([id, label, icon]) => <button key={id} onClick={() => setTab(id)} className={cn('flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium', tab === id ? 'text-accent' : 'text-muted')}>{icon}{label}</button>)}
+      <div role="group" aria-label="Code views" className="grid h-12 shrink-0 grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">
+        {items.map(([id, label, icon]) => <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={cn('flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-medium', tab === id ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-subtle')}>{icon}{label}</button>)}
       </div>
     </div>
   )

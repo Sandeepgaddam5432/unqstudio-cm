@@ -48,13 +48,13 @@ export function SupabaseTab() {
   return (
     <div>
       <Section title="Supabase explorer" description={`Connected to ${c.url}. Reads the PostgREST schema and rows directly from your browser (subject to your Row Level Security policies).`}
-        right={<div className="flex gap-2"><Button size="sm" onClick={load} disabled={busy}>{busy ? <Spinner size={12} /> : <Database size={13} />}{tables ? 'Reload schema' : 'Load schema'}</Button><Button size="sm" variant="primary" onClick={inject} disabled={!tables}><Download size={13} />Inject typed client</Button></div>}>
-        {!tables && <p className="rounded-xl border border-dashed border-line-strong p-4 text-center text-xs text-muted">Load the schema to browse tables and generate TypeScript types.</p>}
+        right={<div className="flex flex-wrap gap-2"><Button size="sm" className="min-h-10 rounded-lg" onClick={load} disabled={busy}>{busy ? <Spinner size={12} /> : <Database size={13} />}{tables ? 'Reload schema' : 'Load schema'}</Button><Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={inject} disabled={!tables}><Download size={13} />Inject typed client</Button></div>}>
+        {!tables && <p className="rounded-xl border border-line bg-panel p-4 text-center text-xs text-muted">Load the schema to browse tables and generate TypeScript types.</p>}
         {tables?.length === 0 && <p className="text-xs text-muted">No tables are exposed to this key.</p>}
         <div className="space-y-1.5">
           {tables?.map((t) => (
-            <div key={t.name} className="rounded-xl border border-line">
-              <button onClick={() => void browse(t.name)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px]"><ChevronRight size={13} className={cn('text-faint transition-transform', open === t.name && 'rotate-90')} /><Table2 size={14} className="text-muted" />{t.name}<Badge>{t.columns.length} cols</Badge></button>
+            <div key={t.name} className="rounded-xl border border-line bg-panel">
+              <button onClick={() => void browse(t.name)} className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[13px] hover:bg-subtle"><ChevronRight size={13} className={cn('shrink-0 text-faint transition-transform', open === t.name && 'rotate-90')} /><Table2 size={14} className="shrink-0 text-muted" /><span className="min-w-0 flex-1 truncate">{t.name}</span><Badge>{t.columns.length} cols</Badge></button>
               {open === t.name && (
                 <div className="animate-fade space-y-2 border-t border-line p-3">
                   <div className="flex flex-wrap gap-1">{t.columns.map((col) => <span key={col.name} className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">{col.name}: <span className="text-muted">{col.format ?? col.type}</span>{col.pk && <span className="text-accent"> pk</span>}</span>)}</div>

@@ -14,10 +14,10 @@ function Swatch({ id, label }: { id: BgPresetId; label: string }) {
   const p = resolvePreset(id, custom)
   const on = bg === id
   return (
-    <button role="radio" aria-checked={on} aria-label={`${label} background`} data-bg-swatch={id} onClick={() => setBg(id)} className="press group flex flex-col items-center gap-1.5">
-      <span className={cn('relative block h-14 w-full overflow-hidden rounded-xl bg-primary transition', on ? 'shadow-md-surface ring-2 ring-blue' : 'shadow-xs-surface group-hover:shadow-md-surface')}
+    <button role="radio" aria-checked={on} aria-label={`${label} background`} data-bg-swatch={id} onClick={() => setBg(id)} className="press flex flex-col items-center gap-1.5">
+      <span className={cn('relative block h-14 w-full overflow-hidden rounded-lg border bg-primary transition-colors', on ? 'border-accent ring-2 ring-accent/25' : 'border-line')}
         style={{ backgroundImage: `radial-gradient(60% 80% at 20% 10%, ${p.a}cc, transparent 70%), radial-gradient(55% 75% at 85% 15%, ${p.b}cc, transparent 70%), radial-gradient(70% 60% at 50% 100%, ${p.c}99, transparent 70%)` }}>
-        {on && <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue text-blue-fg"><Check size={10} /></span>}
+        {on && <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-accent text-accent-fg"><Check size={11} /></span>}
       </span>
       <span className="t-meta text-fg-tertiary">{label}</span>
     </button>
@@ -35,7 +35,7 @@ export function AppearancePanel({ embedded }: { embedded?: boolean }) {
   const [haptics, setHaptics] = useState(hapticsEnabled())
   return (
     <div className={embedded ? '' : 'p-5'} data-appearance-panel>
-      <Section title="Appearance" description="Refined glass surfaces on a calm OKLCH ladder. Follow the system or pick a mode.">
+      <Section title="Appearance" description="Choose the interface theme, dashboard background, accent and optional haptics.">
         <Segmented<ThemePref> value={theme} onChange={setMode} items={[{ id: 'system', label: 'System' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} />
       </Section>
       <Section title="Dashboard background" description="The Aurora scene behind the Home headline. Saved on this device.">

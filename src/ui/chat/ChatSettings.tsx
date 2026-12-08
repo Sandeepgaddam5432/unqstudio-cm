@@ -29,7 +29,7 @@ export function ChatSettings() {
       trigger={<Tooltip label="Chat settings"><Button variant="ghost" size="icon-sm" aria-label="Chat settings"><SlidersHorizontal size={14} /></Button></Tooltip>}
       content={() => (
         <div className="p-1" data-chat-settings>
-          <div className="px-2 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-faint">Chat appearance</div>
+          <div className="px-2 pb-1 pt-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">Chat appearance</div>
           <Row label="Message density"><Segmented<Density> size="sm" value={p.density} onChange={(v) => p.setPref('density', v)} items={[{ id: 'compact', label: 'Compact' }, { id: 'comfortable', label: 'Comfortable' }]} /></Row>
           <Row label="Font size"><Segmented<ChatFont> size="sm" value={p.fontSize} onChange={(v) => p.setPref('fontSize', v)} items={[{ id: 'small', label: 'S' }, { id: 'medium', label: 'M' }, { id: 'large', label: 'L' }]} /></Row>
           <div className="mx-2 my-1 h-px bg-line" />

@@ -70,7 +70,7 @@ export function DataTab() {
   return (
     <div className="p-5">
       <Section title="Storage" description="Everything lives in this browser (IndexedDB). Nothing is uploaded.">
-        <div className="rounded-2xl border border-line p-4">
+        <div className="rounded-xl border border-line bg-panel p-4">
           <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 font-medium"><HardDrive size={14} />{formatBytes(est.usage ?? stats?.bytes ?? 0)} used</span><span className="text-muted">{est.quota ? `of ${formatBytes(est.quota)} available` : 'quota unknown'}</span></div>
           <div className="h-2 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(1, pct)}%` }} /></div>
           <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-muted">
@@ -80,20 +80,20 @@ export function DataTab() {
       </Section>
 
       <Section title="Backup" description="Export or import projects, chats and settings as one JSON file.">
-        <div className="space-y-2 rounded-2xl border border-line p-4 text-sm">
+        <div className="space-y-2 rounded-xl border border-line bg-panel p-4 text-sm">
           {[['Include checkpoints (larger file)', inclCp, setInclCp], ['Include chats', inclChats, setInclChats], ['Include API-key vault (stays encrypted if you set a passphrase)', inclVault, setInclVault]].map(([l, v, s]) => (
             <label key={l as string} className="flex items-center justify-between gap-3 text-xs"><span>{l as string}</span><Switch checked={v as boolean} onChange={s as (v: boolean) => void} label={l as string} /></label>
           ))}
           <div className="flex gap-2 pt-1">
-            <Button variant="primary" size="sm" onClick={exportBackup}><Download size={13} />Export backup</Button>
-            <Button size="sm" onClick={() => file.current?.click()}><Upload size={13} />Import backup…</Button>
+            <Button variant="accent" size="sm" className="min-h-10 rounded-lg" onClick={exportBackup}><Download size={13} />Export backup</Button>
+            <Button size="sm" className="min-h-10 rounded-lg" onClick={() => file.current?.click()}><Upload size={13} />Import backup…</Button>
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onFile(f) }} />
           </div>
         </div>
       </Section>
 
       <Section title="Chats" description="Bulk-manage conversation history.">
-        <div className="rounded-2xl border border-line">
+        <div className="rounded-xl border border-line bg-panel">
           {chats.length === 0 && <p className="p-4 text-center text-xs text-muted">No saved chats.</p>}
           {chats.map((c) => (
             <label key={c.key} className="flex items-center gap-3 border-b border-line px-4 py-2 text-xs last:border-0">
@@ -102,7 +102,7 @@ export function DataTab() {
             </label>
           ))}
         </div>
-        {chats.length > 0 && <div className="mt-2 flex gap-2"><Button size="sm" onClick={() => setSelected(new Set(chats.map((c) => c.key)))}>Select all</Button><Button size="sm" variant="danger" disabled={!selected.size} onClick={() => ask('Delete selected chats?', `${selected.size} conversation(s) will be removed. Project files are not affected.`, 'Delete', async () => { for (const k of selected) await adapter.kvDelete(k); setSelected(new Set()) })}><Trash2 size={13} />Delete selected</Button></div>}
+        {chats.length > 0 && <div className="mt-2 flex gap-2"><Button size="sm" className="min-h-10 rounded-lg" onClick={() => setSelected(new Set(chats.map((c) => c.key)))}>Select all</Button><Button size="sm" variant="danger" className="min-h-10 rounded-lg" disabled={!selected.size} onClick={() => ask('Delete selected chats?', `${selected.size} conversation(s) will be removed. Project files are not affected.`, 'Delete', async () => { for (const k of selected) await adapter.kvDelete(k); setSelected(new Set()) })}><Trash2 size={13} />Delete selected</Button></div>}
       </Section>
 
       <Section title="Clear data">
@@ -125,7 +125,7 @@ export function DataTab() {
 
       <ConfirmModal open={!!confirm} onClose={() => setConfirm(null)} danger title={confirm?.title ?? ''} message={confirm?.message} confirmLabel={confirm?.label} onConfirm={() => void confirm?.run()} />
       <ConfirmModal open={!!pendingImport} onClose={() => setPendingImport(null)} title="Import backup" message={<>This backup has <b>{pendingImport?.projects.length}</b> project(s) from {pendingImport && new Date(pendingImport.exportedAt).toLocaleString()}. Replace wipes the current data first; Merge keeps it and overwrites matching IDs. Choose “Replace” to confirm, or close to cancel.</>} confirmLabel="Replace" danger onConfirm={() => void doImport('replace')} />
-      {pendingImport && <div className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2"><Button variant="primary" onClick={() => void doImport('merge')}>Merge instead</Button></div>}
+      {pendingImport && <div className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2"><Button variant="accent" className="min-h-11 rounded-lg" onClick={() => void doImport('merge')}>Merge instead</Button></div>}
     </div>
   )
 }

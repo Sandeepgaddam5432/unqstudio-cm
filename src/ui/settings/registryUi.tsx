@@ -15,7 +15,7 @@ export const ago = (t: number, now = Date.now()): string => {
 export function RegistryCard() {
   const { registry, registrySource, syncedAt, registryStatus, registryError, loadRegistry } = useModels()
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-3" data-registry-card>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-3" data-registry-card>
       <div className="min-w-0">
         <p className="text-[13px] font-medium">Model Catalog {registry && <Badge tone="success" className="ml-1">{registry.providers.length} providers · {countModels(registry).toLocaleString()} models</Badge>}</p>
         <p className="mt-0.5 text-xs text-muted">

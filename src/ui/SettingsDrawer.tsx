@@ -94,9 +94,9 @@ export default function SettingsDrawer() {
         <nav className="hidden w-52 shrink-0 overflow-y-auto border-r border-line p-2 md:block" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
           {SETTINGS_GROUPS.map((g) => (
             <div key={g.label} className="mb-3">
-              <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{g.label}</p>
+              <p className="px-2.5 pb-1 pt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">{g.label}</p>
               {g.items.map((t) => (
-                <button key={t.id} role="tab" aria-selected={active.id === t.id} onClick={() => openSettings(t.id)} className={cn('flex h-9 w-full items-center rounded-xl px-3 text-left text-[13px] transition-all duration-200', active.id === t.id ? 'grad-soft font-semibold text-accent shadow-xs-surface ring-1 ring-accent/25' : 'text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
+                <button key={t.id} role="tab" aria-selected={active.id === t.id} onClick={() => openSettings(t.id)} className={cn('flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-medium transition-colors', active.id === t.id ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
               ))}
             </div>
           ))}

@@ -28,9 +28,9 @@ function Skills() {
       <Button size="sm" onClick={() => file.current?.click()}><Upload size={13} />Upload skill</Button>
       {skills.length === 0 && <p className="t-meta text-fg-tertiary">No skills yet. Upload reusable markdown or JSON instructions — they are stored locally and added to every prompt while enabled.</p>}
       {skills.map((s) => (
-        <div key={s.id} data-skill-row className="flex items-center gap-2 rounded-xl bg-depth/60 px-3 py-2"><span className="min-w-0 flex-1 truncate text-[13px]">{s.name}</span>
+        <div key={s.id} data-skill-row className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2"><span className="min-w-0 flex-1 truncate text-[13px]">{s.name}</span>
           <Switch checked={s.enabled} label={`Enable ${s.name}`} onChange={async (v) => { await saveSkill({ ...s, enabled: v }); setSkills(await listSkills()) }} />
-          <button aria-label={`Delete ${s.name}`} onClick={async () => { await deleteSkill(s.id); setSkills(await listSkills()) }} className="press flex h-9 w-9 items-center justify-center rounded-full text-fg-tertiary hover:bg-depth"><Trash2 size={14} /></button></div>
+          <button aria-label={`Delete ${s.name}`} onClick={async () => { await deleteSkill(s.id); setSkills(await listSkills()) }} className="press flex h-10 w-10 items-center justify-center rounded-lg text-fg-tertiary hover:bg-subtle"><Trash2 size={14} /></button></div>
       ))}
     </div>
   )
@@ -43,8 +43,8 @@ function Memory() {
   const [v, setV] = useState('')
   return (
     <div className="space-y-2" data-memory>
-      <div className="flex gap-2"><Input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(v); setV('') } }} placeholder="e.g. I prefer TypeScript and Tailwind" aria-label="Add memory" /><Button onClick={() => { add(v); setV('') }}>Add</Button></div>
-      {memory.map((m, i) => <div key={i} className="flex items-center gap-2 rounded-xl bg-depth/60 px-3 py-2"><span className="min-w-0 flex-1 text-[13px] [overflow-wrap:anywhere]">{m}</span><button aria-label="Remove memory" onClick={() => remove(i)} className="press flex h-8 w-8 items-center justify-center rounded-full text-fg-tertiary hover:bg-depth"><Trash2 size={13} /></button></div>)}
+      <div className="flex gap-2"><Input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(v); setV('') } }} placeholder="e.g. I prefer TypeScript and Tailwind" aria-label="Add memory" /><Button variant="accent" className="min-h-10 rounded-lg" onClick={() => { add(v); setV('') }}>Add</Button></div>
+      {memory.map((m, i) => <div key={i} className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2"><span className="min-w-0 flex-1 text-[13px] [overflow-wrap:anywhere]">{m}</span><button aria-label="Remove memory" onClick={() => remove(i)} className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-tertiary hover:bg-subtle"><Trash2 size={13} /></button></div>)}
     </div>
   )
 }
@@ -76,10 +76,10 @@ export function AccountSettings() {
         <div className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-quaternary" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" className="pl-9" /></div>
         {groups.map((g) => (
           <section key={g} data-settings-group={g}><h3 className="t-meta mb-1 font-semibold uppercase tracking-wider text-fg-tertiary">{g}</h3>
-            <div className="divide-y divide-line rounded-2xl bg-primary px-3 shadow-xs-surface">{shown.filter((i) => i.group === g).map((i) => <div key={i.id} className="py-2" data-setting={i.id}>{i.render()}</div>)}</div></section>
+            <div className="divide-y divide-line rounded-xl border border-line bg-panel px-3">{shown.filter((i) => i.group === g).map((i) => <div key={i.id} className="py-2" data-setting={i.id}>{i.render()}</div>)}</div></section>
         ))}
         {shown.length === 0 && <p className="py-6 text-center text-sm text-fg-tertiary">No settings match “{q}”.</p>}
-        <button onClick={() => openSheet('workspaceSettings')} data-open-workspace-settings className="press flex min-h-[48px] w-full items-center justify-between rounded-2xl bg-primary px-4 text-[14px] font-medium shadow-xs-surface">Workspace settings<ArrowRight size={15} className="text-fg-tertiary" /></button>
+        <button onClick={() => openSheet('workspaceSettings')} data-open-workspace-settings className="press flex min-h-[48px] w-full items-center justify-between rounded-xl border border-line bg-panel px-4 text-[14px] font-medium hover:bg-subtle">Workspace settings<ArrowRight size={15} className="text-fg-tertiary" /></button>
       </div>
     </Modal>
   )

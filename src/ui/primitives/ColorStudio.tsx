@@ -61,7 +61,7 @@ export function ColorStudio({ value, onChange, label = 'Colour' }: ColorStudioPr
       <div className="grid grid-cols-8 gap-1.5" role="listbox" aria-label="Curated swatches">
         {COLOR_SWATCHES.map((c) => (
           <button key={c} type="button" role="option" aria-selected={c === hex} aria-label={c} data-swatch={c} onClick={() => { last.current = c; setHsv(hexToHsv(c)); setText(c); setBad(false); onChange(c) }}
-            className={cn('press h-6 w-full rounded-lg shadow-xs-surface', c === hex && 'ring-2 ring-blue ring-offset-1 ring-offset-primary')} style={{ background: c }} />
+            className={cn('press h-6 w-full rounded-lg shadow-xs-surface', c === hex && 'ring-2 ring-accent ring-offset-1 ring-offset-primary')} style={{ background: c }} />
         ))}
       </div>
       <div className="flex items-center gap-2">

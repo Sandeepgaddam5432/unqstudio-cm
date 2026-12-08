@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Sparkles, Trash2, X, Copy } from 'lucide-react'
+import { AlertTriangle, Monitor, Sparkles, Trash2, X, Copy } from 'lucide-react'
 import { Button, Spinner, Badge } from '@/ui/primitives'
 import { DEVICE_SIZES, usePreview, type LogLevel } from '@/store/preview'
 import { useWorkspace } from '@/store/workspace'
@@ -36,7 +36,7 @@ function ErrorBanner() {
     toast.info('Sent to the AI', 'The error and file context were added to the chat.')
   }
   return (
-    <div className="animate-pop absolute inset-x-3 top-3 z-20 max-h-[60%] overflow-auto rounded-xl border border-danger/40 bg-panel/95 p-3 shadow-pop backdrop-blur">
+    <div role="alert" className="animate-pop absolute inset-x-3 top-3 z-20 max-h-[60%] overflow-auto rounded-xl border border-danger/40 bg-panel/95 p-3 shadow-pop backdrop-blur">
       <div className="flex items-start gap-2.5">
         <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />
         <div className="min-w-0 flex-1">
@@ -214,14 +214,26 @@ export function Preview({ className, toolbarExtra }: { className?: string; toolb
             />
           )
         ) : (
-          <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
+          <div className="flex h-full items-center justify-center p-6 text-center">
             {busy ? (
-              <div className="flex flex-col items-center gap-3">
+              <div role="status" aria-live="polite" className="flex max-w-sm flex-col items-center gap-3 text-sm text-fg-secondary">
                 <Spinner size={20} />
-                <p>{p.progress?.message ?? 'Compiling your project…'}{p.progress?.pct != null ? ` ${p.progress.pct}%` : ''}</p>
-                {p.progress?.pct != null && <div className="h-1 w-40 overflow-hidden rounded-full bg-subtle"><div className="h-full bg-accent transition-all" style={{ width: `${p.progress.pct}%` }} /></div>}
+                <p>{p.progress?.message ?? (p.status === 'initializing' ? 'Starting the preview compiler…' : 'Building your preview…')}{p.progress?.pct != null ? ` ${p.progress.pct}%` : ''}</p>
+                {p.progress?.pct != null && <div role="progressbar" aria-label="Preview build progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.progress.pct} className="h-1 w-40 overflow-hidden rounded-full bg-subtle"><div className="h-full bg-accent transition-all" style={{ width: `${p.progress.pct}%` }} /></div>}
               </div>
-            ) : p.status === 'error' ? 'The project has build errors. Fix them to see the preview.' : 'Preparing preview…'}
+            ) : p.status === 'error' ? (
+              <div role="status" aria-live="polite" className="flex max-w-sm flex-col items-center gap-2 text-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-danger/25 bg-danger/5 text-danger"><AlertTriangle size={18} /></span>
+                <p className="font-medium text-fg">Preview unavailable</p>
+                <p className="text-xs leading-relaxed text-muted">Fix the build errors to see the current project here.</p>
+              </div>
+            ) : (
+              <div role="status" className="flex max-w-sm flex-col items-center gap-2 text-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-panel text-muted"><Monitor size={18} /></span>
+                <p className="font-medium text-fg">No preview yet</p>
+                <p className="text-xs leading-relaxed text-muted">Build your project from Chat to see it here.</p>
+              </div>
+            )}
           </div>
         )}
       </div>

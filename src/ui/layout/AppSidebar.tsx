@@ -17,19 +17,11 @@ function goShowcase() {
   setTimeout(() => document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
 }
 
-/** Deterministic premium avatar gradient per project name. */
-function avatarHue(name: string): number {
-  let h = 0
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
-  return h
-}
-
 function Row({ p, active, onPick }: { p: ProjectMeta; active: boolean; onPick: () => void }) {
-  const hue = avatarHue(p.name)
   return (
     <li>
       <button onClick={onPick} data-sidebar-project={p.id} aria-current={active ? 'page' : undefined} className={cn('press group flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-all duration-200', active ? 'bg-accent/12 shadow-xs-surface ring-1 ring-accent/20' : 'hover:bg-subtle')}>
-        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-bold text-white shadow-xs-surface" style={{ backgroundImage: `linear-gradient(135deg, hsl(${hue} 72% 55%), hsl(${(hue + 45) % 360} 78% 48%))` }}>{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-[12px] font-semibold text-accent">{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>
         <span className="min-w-0 flex-1">
           <span className={cn('flex items-center gap-1.5 truncate text-[13px]', active ? 'font-semibold text-fg' : 'font-medium text-fg-secondary group-hover:text-fg')}>{p.starred && <Star size={11} className="shrink-0 fill-accent text-accent" />}<span className="truncate">{p.name}</span></span>
           <span className="block truncate text-[11px] text-faint">{timeAgo(p.updatedAt)}</span>
@@ -72,10 +64,10 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
           <span className="block truncate text-[16px] font-semibold leading-tight tracking-tight">UnQStudio</span>
           <span className="block text-[11px] leading-tight text-faint">AI Studio</span>
         </span>
-        <span className="grad-soft rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent ring-1 ring-accent/20">v3.10</span>
+        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent ring-1 ring-accent/20">v3.10</span>
       </div>
       <div className="space-y-2 px-3 pt-1">
-        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press grad-accent flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110"><Plus size={16} />New Project</button>
+        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 text-[14px] font-semibold text-accent-fg shadow-xs-surface transition-colors hover:bg-accent/90 active:bg-accent/80"><Plus size={16} />New Project</button>
         <div className="relative">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle/70 pl-8 pr-2 text-[13px] shadow-xs-surface outline-none transition-all placeholder:text-fg-tertiary focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
@@ -86,7 +78,7 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
           const on = view === id && !projectId
           return (
             <button key={id} data-sidebar-view={id} aria-current={on ? 'page' : undefined} onClick={done(() => navigateToView(id))} className={cn('press flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] transition-all duration-200', on ? 'bg-accent/12 font-semibold text-accent shadow-xs-surface ring-1 ring-accent/20' : 'text-muted hover:bg-subtle hover:text-fg')}>
-              <Icon size={15} className="shrink-0" />{label}{on && <span aria-hidden="true" className="grad-accent ml-auto h-1.5 w-1.5 rounded-full" />}
+              <Icon size={15} className="shrink-0" />{label}{on && <span aria-hidden="true" className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" />}
             </button>
           )
         })}
@@ -158,12 +150,12 @@ export function AppSidebar() {
     )
   }
   return (
-    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-gradient-to-b from-panel via-panel to-subtle/70 transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
+    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
       <Content collapsed={sidebarCollapsed} />
       {!sidebarCollapsed && (
         <div role="separator" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset" data-sidebar-resize onPointerDown={startSidebarDrag} onDoubleClick={() => { setSideW(256); localStorage.setItem('unq.sidebarW', '256') }} className="group absolute inset-y-0 -right-[7px] z-20 w-[14px] cursor-col-resize touch-none select-none outline-none focus-visible:bg-accent/10">
           <span aria-hidden="true" className={cn('absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent transition-colors duration-150 group-hover:bg-accent/40', sideDrag && 'bg-accent/60')} />
-          <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex h-14 w-[13px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[3px] rounded-full border border-line bg-raised text-faint opacity-70 shadow-xs-surface transition-all duration-150 group-hover:scale-105 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', sideDrag && 'scale-105 border-accent/60 text-accent opacity-100 shadow-glow-accent')}>
+          <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex h-14 w-[13px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[3px] rounded-full border border-line bg-raised text-faint opacity-70 shadow-xs-surface transition-colors duration-150 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', sideDrag && 'border-accent/60 text-accent opacity-100')}>
             {[0, 1, 2].map((i) => <span key={i} className="h-[3px] w-[3px] rounded-full bg-current" />)}
           </span>
         </div>

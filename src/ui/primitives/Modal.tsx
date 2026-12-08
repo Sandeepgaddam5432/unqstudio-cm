@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -34,6 +34,7 @@ export interface ModalProps {
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md' }: ModalProps) {
   const mobile = useIsMobile()
+  const titleId = useId()
   useEscape(open && !mobile, onClose)
   if (!open) return null
   if (mobile) return <BottomSheet open onClose={onClose} title={title} description={description} footer={footer}>{children}</BottomSheet>
@@ -43,15 +44,17 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : 'Dialog'}
         className={cn(
-          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] glass-pop shadow-xl-surface sm:rounded-[24px]',
+          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] glass-pop shadow-md-surface sm:rounded-[24px]',
           sizes[size],
         )}
       >
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 border-b border-line bg-gradient-to-b from-subtle/70 to-transparent px-6 py-5">
+          <div className="flex items-start justify-between gap-4 border-b border-line bg-subtle/60 px-6 py-5">
             <div className="min-w-0">
-              {title && <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>}
+              {title && <h2 id={titleId} className="text-[17px] font-semibold tracking-tight">{title}</h2>}
               {description && <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p>}
             </div>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
@@ -69,6 +72,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
 export function Drawer({ open, onClose, title, children, width = 760 }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; width?: number }) {
   const mobile = useIsMobile()
+  const titleId = useId()
   useEscape(open && !mobile, onClose)
   if (!open) return null
   if (mobile) return <BottomSheet open onClose={onClose} title={title} tall flush>{children}</BottomSheet>
@@ -78,11 +82,13 @@ export function Drawer({ open, onClose, title, children, width = 760 }: { open: 
       <aside
         role="dialog"
         aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : 'Side panel'}
         style={{ width: `min(${width}px, 100vw)` }}
-        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0 shadow-xl-surface"
+        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0 shadow-md-surface"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-gradient-to-b from-subtle/70 to-transparent px-5">
-          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-subtle/60 px-5">
+          <h2 id={title ? titleId : undefined} className="text-[15px] font-semibold tracking-tight">{title}</h2>
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
             <X size={15} />
           </Button>

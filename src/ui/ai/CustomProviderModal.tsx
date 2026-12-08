@@ -85,7 +85,7 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
   return (
     <Modal open onClose={onClose} size="lg" title={editing ? `Edit ${editing.name}` : 'Add Custom Provider'}
       description="Connect any AI endpoint: pick its wire protocol, then test & auto-fetch its models."
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => void save()} data-testid="cp-save">{editing ? 'Save changes' : 'Add provider'}</Button></>}>
+      footer={<><Button variant="ghost" className="min-h-10 rounded-lg" onClick={onClose}>Cancel</Button><Button variant="accent" className="min-h-10 rounded-lg" onClick={() => void save()} data-testid="cp-save">{editing ? 'Save changes' : 'Add provider'}</Button></>}>
       <div className="space-y-4" data-testid="custom-provider-modal">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div><Label>Provider name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="My Gateway" aria-label="Provider name" data-testid="cp-name" /></div>
@@ -93,13 +93,13 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
             <Label>Icon & accent</Label>
             <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Icon preset">
               {BRAND_PRESETS.map((b) => (
-                <button key={b} role="radio" aria-checked={brand === b} aria-label={`Icon ${b}`} onClick={() => setBrand(b)} className={cn('flex h-7 w-7 items-center justify-center rounded-md border transition-colors duration-150', brand === b ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong')}>
+                <button key={b} role="radio" aria-checked={brand === b} aria-label={`Icon ${b}`} onClick={() => setBrand(b)} className={cn('flex h-9 w-9 items-center justify-center rounded-lg border transition-colors', brand === b ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong hover:bg-subtle')}>
                   <BrandGlyph brand={b as BrandKey} size={15} accent={brand === b ? accent : undefined} />
                 </button>
               ))}
             </div>
             <div className="mt-1.5 flex items-center gap-1">
-              {ACCENT_PRESETS.map((c) => <button key={c} aria-label={`Accent ${c}`} onClick={() => setAccent(c)} className={cn('h-4 w-4 rounded-full border', accent === c ? 'ring-2 ring-fg/40 ring-offset-1 ring-offset-panel' : 'border-line')} style={{ background: c }} />)}
+              {ACCENT_PRESETS.map((c) => <button key={c} aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => setAccent(c)} className={cn('h-9 w-9 rounded-full border-2', accent === c ? 'border-fg ring-2 ring-accent/30 ring-offset-1 ring-offset-panel' : 'border-line')} style={{ background: c }} />)}
               <ColorField label="Custom accent colour" value={accent} onChange={setAccent} showValue={false} />
             </div>
           </div>
@@ -109,7 +109,7 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
           <Label>Protocol</Label>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="radiogroup" aria-label="Wire protocol">
             {PROTOCOLS.map((p) => (
-              <button key={p.kind} role="radio" aria-checked={kind === p.kind} data-protocol={p.kind} onClick={() => setKind(p.kind)} className={cn('rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors duration-150', kind === p.kind ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line text-muted hover:border-line-strong hover:text-fg')}>{p.label}</button>
+              <button key={p.kind} role="radio" aria-checked={kind === p.kind} data-protocol={p.kind} onClick={() => setKind(p.kind)} className={cn('min-h-10 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors', kind === p.kind ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:border-line-strong hover:bg-subtle hover:text-fg')}>{p.label}</button>
             ))}
           </div>
           <p className="mt-1.5 text-[11px] leading-snug text-muted">{info.hint} <span className="font-mono text-faint">{info.chatPath}</span></p>
@@ -127,12 +127,12 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
         {kind === 'anthropic' && <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={browserAccess} onChange={(e) => setBrowserAccess(e.target.checked)} />Send <code className="rounded bg-subtle px-1">anthropic-dangerous-direct-browser-access</code> (required to call Anthropic from a browser)</label>}
 
         <div>
-          <div className="mb-1 flex items-center justify-between"><Label>Custom HTTP headers <span className="text-faint">(optional · stored encrypted)</span></Label><Button size="sm" variant="ghost" onClick={() => setRows([...rows, { k: '', v: '' }])}><Plus size={12} />Add Header</Button></div>
+          <div className="mb-1 flex items-center justify-between"><Label>Custom HTTP headers <span className="text-faint">(optional · stored encrypted)</span></Label><Button size="sm" variant="ghost" className="min-h-10 rounded-lg" onClick={() => setRows([...rows, { k: '', v: '' }])}><Plus size={12} />Add Header</Button></div>
           {rows.map((r, i) => (
             <div key={i} className="mb-1 flex gap-1.5">
               <Input value={r.k} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, k: e.target.value } : x)))} placeholder="X-Header" aria-label="Header name" className="h-8 flex-1 text-xs" />
               <Input value={r.v} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)))} placeholder="value" aria-label="Header value" className="h-8 flex-[1.5] text-xs" />
-              <Button size="icon-sm" variant="ghost" aria-label="Remove header" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={13} /></Button>
+              <Button size="icon" variant="ghost" aria-label="Remove header" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={13} /></Button>
             </div>
           ))}
         </div>

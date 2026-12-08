@@ -73,8 +73,8 @@ export function GitTab() {
               <label className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-xs"><span>Private repository</span><Switch checked={priv} onChange={setPriv} label="Private" disabled={!create} /></label>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button variant="primary" onClick={() => run('push')} disabled={!!busy || !repo}>{busy === 'push' ? <Spinner size={13} /> : <Upload size={14} />}Push to GitHub</Button>
-              <Button onClick={() => run('pages')} disabled={!!busy || !repo}>{busy === 'pages' ? <Spinner size={13} /> : <Globe size={14} />}Push + GitHub Pages workflow</Button>
+              <Button variant="accent" className="min-h-10 rounded-lg" onClick={() => run('push')} disabled={!!busy || !repo}>{busy === 'push' ? <Spinner size={13} /> : <Upload size={14} />}Push to GitHub</Button>
+              <Button className="min-h-10 rounded-lg" onClick={() => run('pages')} disabled={!!busy || !repo}>{busy === 'pages' ? <Spinner size={13} /> : <Globe size={14} />}Push + GitHub Pages workflow</Button>
             </div>
             <p className="mt-2 text-[11px] text-faint">The Pages option adds <code>.github/workflows/deploy.yml</code> (needs the token’s <b>workflow</b> scope) and enables Pages.</p>
           </Section>
@@ -87,7 +87,7 @@ export function GitTab() {
             <Field label="Commit message"><Input value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
             <Field label="If the project is missing"><Select value={create ? vis : 'none'} onChange={(e) => { if (e.target.value === 'none') setCreate(false); else { setCreate(true); setVis(e.target.value as 'private' | 'public') } }}><option value="private">Create (private)</option><option value="public">Create (public)</option><option value="none">Do not create</option></Select></Field>
           </div>
-          <Button className="mt-4" variant="primary" onClick={() => run('push')} disabled={!!busy || !project.includes('/')}>{busy ? <Spinner size={13} /> : <Upload size={14} />}Push to GitLab</Button>
+          <Button className="mt-4 min-h-10 rounded-lg" variant="accent" onClick={() => run('push')} disabled={!!busy || !project.includes('/')}>{busy ? <Spinner size={13} /> : <Upload size={14} />}Push to GitLab</Button>
         </Section>
       )}
       <LogBox lines={log} />

@@ -69,7 +69,7 @@ export default function ProjectsView() {
 
   return (
     <div data-projects-view className="mx-auto min-h-full w-full max-w-6xl bg-base pb-40 md:px-8">
-      <header className="sticky top-0 z-20 bg-base/85 px-4 pb-2 backdrop-blur-xl md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
+      <header className="sticky top-0 z-20 bg-base px-4 pb-2 md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
         <div className="flex h-12 items-center justify-between gap-2">
           <div>
             <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">Projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h1>
@@ -94,7 +94,9 @@ export default function ProjectsView() {
       {!projects.loaded ? (
         <div className="space-y-1 px-4 md:px-0">{[0, 1, 2, 3].map((i) => <div key={i} className="skel h-[88px]" />)}</div>
       ) : list.length === 0 ? (
-        <div className="mx-4 mt-6 rounded-2xl border border-dashed border-line-strong py-16 text-center text-sm text-fg-tertiary md:mx-0">{projects.projects.length ? 'No projects match.' : 'No projects yet — start one from Home.'}</div>
+        <div data-project-empty className="mx-4 mt-4 px-4 py-5 text-center text-sm text-fg-tertiary md:mx-0">
+          {projects.projects.length ? 'No projects match. Try a different search or choose a different filter.' : 'No projects yet. Use New project to start blank, choose a template, or import.'}
+        </div>
       ) : mobile ? (
         <div className="divide-y divide-line" data-project-list>{list.map((p) => <Row key={p.id} p={p} onRename={() => { setRenaming(p); setRenameVal(p.name) }} onDelete={() => setDeleting(p)} />)}</div>
       ) : (
@@ -105,7 +107,7 @@ export default function ProjectsView() {
 
       {(!mobile || active) && (
         <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center md:inset-x-auto md:right-8 md:justify-end" style={{ bottom: mobile ? 'calc(var(--sab, 0px) + 84px)' : '1.5rem' }}>
-          <button onClick={() => setNewOpen(true)} data-new-project className="press grad-accent pointer-events-auto flex h-12 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110">
+          <button onClick={() => setNewOpen(true)} data-new-project className="press pointer-events-auto flex h-12 items-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-fg shadow-xs-surface transition-colors hover:bg-accent/90 active:bg-accent/80">
             <Plus size={17} />New project
           </button>
         </div>

@@ -44,8 +44,10 @@ export function DebugTab() {
       </Section>
       <Section title="Event log" right={<Button size="xs" variant="ghost" onClick={clear}><Trash2 size={11} />Clear</Button>}>
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          {CATS.map((c) => <button key={c} onClick={() => setCat(c)} className={cn('rounded-full border px-2.5 py-0.5 text-[11px] capitalize', cat === c ? 'border-fg bg-fg text-bg' : 'border-line text-muted')}>{c}</button>)}
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter…" className="ml-auto h-7 w-40 text-xs" />
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Event categories">
+            {CATS.map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={cn('flex min-h-9 items-center rounded-lg border px-3 text-[11px] capitalize transition-colors', cat === c ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:bg-subtle')}>{c}</button>)}
+          </div>
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter…" className="ml-auto h-9 w-40 text-xs" />
         </div>
         <div className="max-h-80 overflow-auto rounded-xl border border-line bg-subtle/40 font-mono text-[11px]">
           {shown.length === 0 && <p className="p-4 text-center font-sans text-xs text-muted">No events yet. Build a project or send a message.</p>}

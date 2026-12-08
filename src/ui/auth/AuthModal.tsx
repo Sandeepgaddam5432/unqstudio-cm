@@ -60,7 +60,7 @@ export function AuthModal() {
             {a.busy === 'github' ? <Spinner size={16} /> : <GitHubMark />}<span className="flex-1 text-left">Continue with GitHub</span>
             {a.github ? <Badge tone="success"><Check size={9} />signed in</Badge> : a.githubConfigured === null ? <Spinner size={11} /> : a.githubConfigured ? <Badge tone="success">ready</Badge> : <Badge tone="warn">not configured</Badge>}
           </button>
-          {a.error && <p className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">{a.error}</p>}
+          {a.error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">{a.error}</p>}
           {(!gOk || a.githubConfigured === false) && <button onClick={() => a.openGuide(!gOk ? 'google' : 'github')} className="text-xs text-accent hover:underline">How do I enable sign-in? (3-step guide)</button>}
           <p className="pt-1 text-[11px] leading-relaxed text-faint">Google sync uses your own Drive’s private AppData folder; GitHub sync uses a private Gist. Tokens stay in this tab’s session only.</p>
         </div>

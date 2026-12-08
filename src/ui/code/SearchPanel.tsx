@@ -28,7 +28,7 @@ export function SearchPanel() {
     toast.success(`Replaced ${r.replacements} in ${r.files} file${r.files === 1 ? '' : 's'}`, r.skippedLocked.length ? `Skipped locked: ${r.skippedLocked.join(', ')}` : undefined)
   }
   const Toggle = ({ on, set, label, children }: { on: boolean; set: (v: boolean) => void; label: string; children: React.ReactNode }) => (
-    <button onClick={() => set(!on)} aria-pressed={on} aria-label={label} title={label} className={cn('rounded p-1', on ? 'bg-accent/15 text-accent' : 'text-muted hover:text-fg')}>{children}</button>
+    <button onClick={() => set(!on)} aria-pressed={on} aria-label={label} title={label} className={cn('flex h-8 w-8 items-center justify-center rounded-lg', on ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-subtle hover:text-fg')}>{children}</button>
   )
 
   return (
@@ -36,7 +36,7 @@ export function SearchPanel() {
       <div className="space-y-1.5 border-b border-line p-2">
         <div className="relative">
           <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all files" className="h-8 pl-8 pr-20 text-xs" aria-label="Search" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all files" className="h-8 pl-8 pr-28 text-xs" aria-label="Search" />
           <div className="absolute right-1 top-1/2 flex -translate-y-1/2"><Toggle on={cs} set={setCs} label="Match case"><CaseSensitive size={14} /></Toggle><Toggle on={ww} set={setWw} label="Whole word"><WholeWord size={14} /></Toggle><Toggle on={rx} set={setRx} label="Regex"><Regex size={14} /></Toggle></div>
         </div>
         <div className="flex gap-1.5">
@@ -52,10 +52,10 @@ export function SearchPanel() {
           <div key={path} className="mb-1.5">
             <div className="group flex items-center justify-between px-1.5 py-1 font-mono text-[11px] text-muted">
               <span className="truncate">{path} <span className="text-faint">({hs.length})</span>{vfs.isLocked(path) && ' 🔒'}</span>
-              <button onClick={() => void replace([path])} className="hidden rounded px-1 text-[10px] hover:bg-subtle group-hover:block">Replace</button>
+              <button onClick={() => void replace([path])} className="flex min-h-7 shrink-0 items-center rounded-md px-2 text-[10px] text-muted hover:bg-subtle hover:text-accent">Replace</button>
             </div>
             {hs.slice(0, 50).map((h, i) => (
-              <button key={i} onClick={() => revealAt(h.path, h.line, h.col)} className="flex w-full gap-2 rounded px-1.5 py-0.5 text-left font-mono text-[11px] hover:bg-subtle">
+              <button key={i} onClick={() => revealAt(h.path, h.line, h.col)} className="flex min-h-9 w-full gap-2 rounded-lg px-2 py-1 text-left font-mono text-[11px] hover:bg-subtle">
                 <span className="w-7 shrink-0 text-right text-faint">{h.line}</span>
                 <span className="truncate">{h.text.slice(Math.max(0, h.col - 30), h.col - 1)}<mark className="rounded bg-warn/30 px-px text-fg">{h.text.slice(h.col - 1, h.col - 1 + h.length)}</mark>{h.text.slice(h.col - 1 + h.length, h.col + 80)}</span>
               </button>

@@ -26,16 +26,16 @@ function LiveUrl({ projectId, url, setUrl }: { projectId: string; url: string; s
   const svg = useMemo(() => (valid ? qrSvg(url.trim(), { label: 'QR code for your live app' }) : ''), [url, valid])
   const save = (v: string) => { setUrl(v); void getAdapter().kvSet(`liveUrl:${projectId}`, v.trim()) }
   return (
-    <div data-live-url className="rounded-2xl border border-line bg-subtle/60 p-3">
+    <div data-live-url className="rounded-xl border border-line bg-panel p-3">
       <Label>Live URL</Label>
       <div className="flex gap-2">
         <Input value={url} onChange={(e) => save(e.target.value)} placeholder="https://your-app.pages.dev" aria-label="Live URL" spellCheck={false} className="min-w-0 flex-1" />
-        <Button size="icon" variant="ghost" disabled={!valid} aria-label="Copy live URL" onClick={() => { void navigator.clipboard?.writeText(url.trim()); setCopied(true); haptic('success'); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={15} className="text-success" /> : <Copy size={15} />}</Button>
-        {valid && <a href={url.trim()} target="_blank" rel="noopener noreferrer" aria-label="Open live URL" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-subtle"><ExternalLink size={15} /></a>}
+        <Button size="icon" variant="ghost" className="min-h-10 rounded-lg" disabled={!valid} aria-label="Copy live URL" onClick={() => { void navigator.clipboard?.writeText(url.trim()); setCopied(true); haptic('success'); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={15} className="text-success" /> : <Copy size={15} />}</Button>
+        {valid && <a href={url.trim()} target="_blank" rel="noopener noreferrer" aria-label="Open live URL" className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-muted hover:bg-subtle"><ExternalLink size={15} /></a>}
       </div>
       {valid ? (
         <div className="mt-3 flex items-center gap-3">
-          <div data-qr className="h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-line bg-white p-1" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div data-qr className="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-1" dangerouslySetInnerHTML={{ __html: svg }} />
           <p className="text-xs text-muted"><span className="mb-1 flex items-center gap-1 font-medium text-fg"><QrCode size={13} />Scan to open on your phone</span>Generated in your browser — nothing is sent anywhere.</p>
         </div>
       ) : <p className="mt-2 text-xs text-faint">Deploy below, or paste an existing URL to get a scannable QR code.</p>}
@@ -65,11 +65,11 @@ function SeoEditor() {
       <div><Label>App title</Label><Input value={seo.title} onChange={(e) => setSeo({ ...seo, title: e.target.value })} aria-label="App title" /></div>
       <div><Label>Meta description</Label><Textarea rows={3} value={seo.description} onChange={(e) => setSeo({ ...seo, description: e.target.value })} aria-label="Meta description" /><p className="mt-1 text-[11px] text-faint">{seo.description.length}/160 recommended</p></div>
       <div><Label>Favicon (emoji or image URL)</Label><div className="flex items-center gap-2"><Input value={seo.favicon.startsWith('data:') ? '' : seo.favicon} onChange={(e) => setSeo({ ...seo, favicon: e.target.value })} placeholder="🚀" aria-label="Favicon" className="min-w-0 flex-1" />{fav && <img src={fav} alt="Favicon preview" className="h-8 w-8 rounded border border-line p-1" />}</div></div>
-      <div data-og-preview className="overflow-hidden rounded-2xl border border-line">
-        <div className="flex h-24 items-center justify-center bg-gradient-to-br from-accent/30 to-fuchsia-500/20 text-3xl">{fav ? <img src={fav} alt="" className="h-10 w-10" /> : <Globe size={28} className="text-muted" />}</div>
-        <div className="space-y-0.5 bg-subtle/60 p-3"><p className="text-[10px] uppercase tracking-wide text-faint">your-app.pages.dev</p><p className="truncate text-sm font-semibold">{seo.title || 'Untitled app'}</p><p className="line-clamp-2 text-xs text-muted">{seo.description || 'Add a description so people know what your app does.'}</p></div>
+      <div data-og-preview className="overflow-hidden rounded-xl border border-line bg-panel">
+        <div className="flex h-24 items-center justify-center bg-subtle text-3xl">{fav ? <img src={fav} alt="" className="h-10 w-10" /> : <Globe size={28} className="text-muted" />}</div>
+        <div className="space-y-0.5 border-t border-line bg-panel p-3"><p className="text-[10px] uppercase tracking-wide text-fg-tertiary">your-app.pages.dev</p><p className="truncate text-sm font-semibold">{seo.title || 'Untitled app'}</p><p className="line-clamp-2 text-xs text-muted">{seo.description || 'Add a description so people know what your app does.'}</p></div>
       </div>
-      <Button variant="primary" onClick={() => void save()} disabled={saving} className="min-h-[44px] w-full">Save to index.html</Button>
+      <Button variant="accent" onClick={() => void save()} disabled={saving} className="min-h-11 w-full rounded-lg">Save to index.html</Button>
     </div>
   )
 }
@@ -96,7 +96,7 @@ function Body({ onClose }: { onClose: () => void }) {
         <div className="space-y-4">
           <LiveUrl projectId={vfs.meta.id} url={url} setUrl={setUrl} />
           <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Deploy target">
-            {hosts.map((h) => <button key={h.id} onClick={() => setHost(h.id)} aria-pressed={host === h.id} className={`press flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${host === h.id ? 'border-fg bg-fg text-bg' : 'border-line bg-panel text-muted hover:text-fg'}`}>{h.icon}{h.label}</button>)}
+            {hosts.map((h) => <button key={h.id} onClick={() => setHost(h.id)} aria-pressed={host === h.id} className={`press flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-medium transition-colors ${host === h.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:bg-subtle hover:text-fg'}`}>{h.icon}{h.label}</button>)}
           </div>
           {host === 'cloud' && <DeployTab goto={() => setTab('git')} onUrl={onUrl} />}
           {host === 'pages' && <GitTab />}

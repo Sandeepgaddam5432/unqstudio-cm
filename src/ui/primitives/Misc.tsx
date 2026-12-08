@@ -24,7 +24,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 export function EmptyState({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 p-6 text-center">
-      {icon && <div className="grad-soft flex h-12 w-12 items-center justify-center rounded-2xl text-accent shadow-xs-surface ring-1 ring-accent/20">{icon}</div>}
+      {icon && <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">{icon}</div>}
       <p className="text-[15px] font-semibold tracking-tight">{title}</p>
       {children && <div className="max-w-xs text-xs leading-relaxed text-muted">{children}</div>}
     </div>
@@ -41,7 +41,7 @@ export function Section({ title, description, children, right }: { title: string
     <section className="mb-7">
       <div className="mb-3.5 flex items-start justify-between gap-3">
         <div className="flex gap-2.5">
-          <span aria-hidden="true" className="grad-accent mt-0.5 h-4 w-1 shrink-0 rounded-full" />
+          <span aria-hidden="true" className="mt-0.5 h-4 w-1 shrink-0 rounded-full bg-accent" />
           <div>
             <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
             {description && <p className="mt-0.5 text-xs leading-relaxed text-muted">{description}</p>}

@@ -69,8 +69,8 @@ export default function CommandPalette() {
   return createPortal(
     <div className="fixed inset-0 z-[75] flex items-start justify-center px-3 pt-[12vh]">
       <div className="animate-fade absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setPaletteOpen(false)} />
-      <div role="dialog" aria-label="Command palette" className="animate-pop glass-pop relative w-full max-w-xl overflow-hidden rounded-[24px] shadow-xl-surface">
-        <div className="flex items-center gap-2.5 border-b border-line px-4">
+      <div role="dialog" aria-label="Command palette" aria-modal="true" className="animate-pop relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-panel shadow-pop">
+        <div className="flex items-center gap-2.5 border-b border-line px-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-accent/40">
           <Search size={15} className="text-faint" />
           <input
             autoFocus
@@ -82,8 +82,9 @@ export default function CommandPalette() {
               else if (e.key === 'Enter') { e.preventDefault(); run(results[sel]) }
               else if (e.key === 'Escape') setPaletteOpen(false)
             }}
+            aria-label="Search commands"
             placeholder="Search files, actions, models, templates, themes…"
-            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-tertiary"
+            className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-tertiary"
           />
           <Kbd>esc</Kbd>
         </div>
@@ -95,7 +96,7 @@ export default function CommandPalette() {
               data-i={i}
               onMouseMove={() => setSel(i)}
               onClick={() => run(c)}
-              className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors', i === sel ? 'grad-soft font-medium text-fg ring-1 ring-accent/20' : '')}
+              className={cn('flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60', i === sel ? 'bg-accent/10 font-medium text-accent ring-1 ring-accent/20' : 'text-fg-secondary hover:bg-subtle hover:text-fg')}
             >
               <span className="text-muted">{c.icon}</span>
               <span className="flex-1 truncate">{c.label}</span>

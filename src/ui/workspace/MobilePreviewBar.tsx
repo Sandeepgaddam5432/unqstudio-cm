@@ -7,7 +7,7 @@ import { popoutWrapper } from '@/core/runtime/previewHtml'
 import { haptic } from '@/lib/haptics'
 import { cn } from '@/lib/cn'
 
-/** Mobile Preview floating bottom bar: ‹ Chat · Click to add · … overflow · blue Publish. */
+/** Mobile Preview floating bottom bar: Chat, visual edit, overflow tools, and the solid Publish action. */
 export function MobilePreviewBar() {
   const requestTab = useApp((s) => s.requestTab)
   const setMode = useApp((s) => s.setMode)
@@ -21,13 +21,13 @@ export function MobilePreviewBar() {
     window.open(url, '_blank', 'noopener')
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
-  const pill = 'press flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium'
+  const control = 'press flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium'
   return (
     <div data-preview-bar className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 px-3" style={{ paddingBottom: 'max(var(--sab, 0px), 12px)' }}>
-      <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-primary/90 p-1 shadow-floating backdrop-blur-md">
-        <button onClick={() => { haptic('select'); requestTab('chat') }} data-preview-back aria-label="Back to chat" className={cn(pill, 'text-fg-primary')}><ChevronLeft size={16} />Chat</button>
-        <button onClick={() => { haptic('select'); p.set({ inspectMode: !p.inspectMode, selected: null }) }} disabled={!p.html} aria-pressed={p.inspectMode} data-visual-edit-toggle className={cn(pill, 'disabled:opacity-40', p.inspectMode ? 'bg-blue text-blue-fg' : 'text-fg-secondary')}><MousePointerClick size={15} />Click to add</button>
-        <Dropdown align="start" width={230} mobileSheet sheetTitle="Preview" trigger={<button aria-label="More preview actions" data-preview-overflow className="press flex h-11 w-10 items-center justify-center rounded-full text-fg-secondary"><MoreHorizontal size={18} /></button>}
+      <div className="pointer-events-auto flex min-w-0 flex-1 items-center justify-between gap-0.5 rounded-xl border border-line bg-panel p-1 shadow-xs-surface">
+        <button onClick={() => { haptic('select'); requestTab('chat') }} data-preview-back aria-label="Back to chat" className={cn(control, 'text-fg-secondary hover:bg-subtle')}><ChevronLeft size={16} />Chat</button>
+        <button onClick={() => { haptic('select'); p.set({ inspectMode: !p.inspectMode, selected: null }) }} disabled={!p.html} aria-pressed={p.inspectMode} aria-label="Visual edit" title="Click to add" data-visual-edit-toggle className={cn(control, 'border border-line disabled:opacity-40', p.inspectMode ? 'border-blue/40 bg-blue/10 text-blue' : 'text-fg-secondary hover:bg-subtle')}><MousePointerClick size={15} /><span className="hidden sm:inline">Click to add</span></button>
+        <Dropdown align="start" width={230} mobileSheet sheetTitle="Preview" trigger={<button aria-label="More preview actions" data-preview-overflow className="press flex h-11 w-10 items-center justify-center rounded-lg text-fg-secondary hover:bg-subtle"><MoreHorizontal size={18} /></button>}
           items={[
             { label: 'Refresh', icon: <RefreshCw size={14} />, onSelect: p.reload },
             { label: 'Change page', icon: <FileText size={14} />, onSelect: () => document.querySelector<HTMLInputElement>('input[aria-label="Preview route"]')?.focus() },
@@ -39,7 +39,7 @@ export function MobilePreviewBar() {
             { label: 'Open code', icon: <Code2 size={14} />, onSelect: () => setMode('code') },
           ]} />
       </div>
-      <button onClick={() => { haptic('tap'); openPublish() }} data-publish-pill aria-label="Publish" className="press grad-accent pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-white shadow-glow-accent"><Rocket size={15} />Publish</button>
+      <button onClick={() => { haptic('tap'); openPublish() }} data-publish-pill aria-label="Publish" className="press pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-[14px] font-semibold text-accent-fg hover:bg-accent/90"><Rocket size={15} />Publish</button>
     </div>
   )
 }

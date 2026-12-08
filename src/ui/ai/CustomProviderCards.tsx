@@ -35,8 +35,8 @@ export function CustomProviderCards({ compact = false, showAdd = true }: { compa
 
   return (
     <div data-testid="custom-provider-cards">
-      {showAdd && <Button variant="primary" onClick={openNew} className="w-full sm:w-auto" data-testid="add-custom-provider"><Plus size={14} />Add Custom Provider</Button>}
-      {providers.length === 0 && !compact && <p className="mt-3 rounded-xl border border-dashed border-line px-3 py-5 text-center text-xs text-muted">No custom providers yet. Connect any OpenAI-, Anthropic-, Gemini- or Ollama-style endpoint — a private gateway, a proxy, or a self-hosted model.</p>}
+      {showAdd && <Button variant="accent" onClick={openNew} className="min-h-11 w-full rounded-lg sm:w-auto" data-testid="add-custom-provider"><Plus size={14} />Add Custom Provider</Button>}
+      {providers.length === 0 && !compact && <p className="mt-3 rounded-xl border border-line bg-panel px-3 py-5 text-center text-xs text-muted">No custom providers yet. Connect any OpenAI-, Anthropic-, Gemini- or Ollama-style endpoint — a private gateway, a proxy, or a self-hosted model.</p>}
       <ul className={showAdd ? 'mt-3 space-y-1.5' : 'space-y-1.5'}>
         {providers.map((p) => (
           <li key={p.id} className="flex items-center gap-3 rounded-xl border border-line bg-panel px-3 py-2.5" data-custom-provider={p.id}>
@@ -46,11 +46,11 @@ export function CustomProviderCards({ compact = false, showAdd = true }: { compa
               <p className="truncate font-mono text-[11px] text-faint">{host(p.baseUrl)} · {p.models.length} manual model{p.models.length === 1 ? '' : 's'}{p.headerNames.length ? ` · ${p.headerNames.length} header${p.headerNames.length === 1 ? '' : 's'}` : ''}</p>
             </div>
             <div className="flex shrink-0 items-center gap-0.5">
-              <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => openEdit(p.id)}><Pencil size={13} /></Button>
-              <Button size="icon-sm" variant="ghost" aria-label={`Duplicate ${p.name}`} onClick={() => void dup(p.id)}><Copy size={13} /></Button>
+              <Button size="icon" variant="ghost" className="rounded-lg" aria-label={`Edit ${p.name}`} onClick={() => openEdit(p.id)}><Pencil size={13} /></Button>
+              <Button size="icon" variant="ghost" className="rounded-lg" aria-label={`Duplicate ${p.name}`} onClick={() => void dup(p.id)}><Copy size={13} /></Button>
               {confirm === p.id
                 ? <Button size="sm" variant="danger" onClick={() => void del(p.id)}>Delete?</Button>
-                : <Button size="icon-sm" variant="ghost" aria-label={`Delete ${p.name}`} onClick={() => setConfirm(p.id)}><Trash2 size={13} /></Button>}
+                : <Button size="icon" variant="ghost" className="rounded-lg" aria-label={`Delete ${p.name}`} onClick={() => setConfirm(p.id)}><Trash2 size={13} /></Button>}
             </div>
           </li>
         ))}

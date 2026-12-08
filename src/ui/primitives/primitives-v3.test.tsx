@@ -2,9 +2,91 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DISMISS_VELOCITY, RUBBER_LIMIT, rubberBand, shouldDismiss, velocityOf } from './sheetPhysics'
 import { BottomSheet } from './BottomSheet'
+import { Button } from './Button'
+import { Switch } from './Field'
+import { Modal } from './Modal'
+import { Segmented, Tabs } from './Tabs'
 import { HAPTIC_PATTERNS, haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/lib/haptics'
 import { keyboardInset, useVisualViewport } from '@/ui/hooks/useVisualViewport'
 import { segmentIndex } from '@/ui/workspace/Body'
+import CommandPalette from '@/ui/CommandPalette'
+import { useApp } from '@/store/app'
+import { useWorkspace } from '@/store/workspace'
+
+const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
+afterEach(() => {
+  if (scrollIntoViewDescriptor) Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoViewDescriptor)
+  else Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+})
+
+describe('shared visual contracts', () => {
+  it('uses a solid semantic accent for the primary action', () => {
+    render(<Button variant="accent">Primary action</Button>)
+    const button = screen.getByRole('button', { name: 'Primary action' })
+    expect(button).toHaveClass('bg-accent', 'text-accent-fg')
+    expect(button).not.toHaveClass('grad-accent', 'shadow-glow-accent')
+  })
+
+  it('uses a solid semantic accent for a checked switch', () => {
+    render(<Switch checked onChange={vi.fn()} label="Email updates" />)
+    const toggle = screen.getByRole('switch', { name: 'Email updates' })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    expect(toggle).toHaveClass('bg-accent')
+    expect(toggle).not.toHaveClass('grad-accent', 'shadow-glow-accent')
+  })
+
+  it('uses a solid semantic accent for the selected tab', () => {
+    render(<Tabs items={[{ id: 'general', label: 'General' }, { id: 'privacy', label: 'Privacy' }]} value="privacy" onChange={vi.fn()} />)
+    const selected = screen.getByRole('tab', { name: 'Privacy' })
+    expect(selected).toHaveAttribute('aria-selected', 'true')
+    expect(selected).toHaveClass('text-accent')
+    expect(selected.querySelector('span')).toHaveClass('bg-accent')
+    expect(selected.querySelector('.grad-accent')).toBeNull()
+  })
+
+  it('keeps segmented controls compact with a solid selected state', () => {
+    render(<Segmented items={[{ id: 'grid', label: 'Grid' }, { id: 'list', label: 'List' }]} value="list" onChange={vi.fn()} />)
+    const group = screen.getByRole('radiogroup')
+    const selected = screen.getByRole('radio', { name: 'List' })
+    expect(group).toHaveClass('rounded-xl')
+    expect(group).not.toHaveClass('rounded-full')
+    expect(selected).toHaveClass('rounded-lg', 'text-accent')
+  })
+
+  it('keeps Command Palette keyboard selection and Escape with a solid selected row', () => {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
+    act(() => {
+      useWorkspace.setState({ vfs: null })
+      useApp.setState({ paletteOpen: true, settingsOpen: false })
+    })
+    render(<CommandPalette />)
+    const input = screen.getByPlaceholderText(/Search files, actions/)
+
+    fireEvent.change(input, { target: { value: 'settings' } })
+    expect(screen.getByRole('button', { name: /Open settings/ })).toBeInTheDocument()
+    fireEvent.change(input, { target: { value: '' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    const selected = document.querySelector('[data-i="1"]')!
+    expect(selected).toHaveClass('bg-accent/10')
+    expect(selected).not.toHaveClass('grad-soft')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(useApp.getState().settingsOpen).toBe(true)
+    expect(useApp.getState().paletteOpen).toBe(false)
+
+    act(() => useApp.setState({ paletteOpen: true }))
+    fireEvent.keyDown(screen.getByPlaceholderText(/Search files, actions/), { key: 'Escape' })
+    expect(useApp.getState().paletteOpen).toBe(false)
+    act(() => useApp.setState({ settingsOpen: false }))
+  })
+
+  it('keeps a named dialog and dismisses it on Escape', () => {
+    const onClose = vi.fn()
+    render(<Modal open onClose={onClose} title="Settings">Content</Modal>)
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
 
 describe('sheet physics', () => {
   it('follows the finger downward 1:1 and resists upward drags (rubber band)', () => {
@@ -50,6 +132,15 @@ describe('BottomSheet', () => {
     expect(onClose).toHaveBeenCalled()
     rerender(<BottomSheet open={false} onClose={onClose}>x</BottomSheet>)
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('restores the previous body scroll style when closed', () => {
+    document.body.style.overflow = 'auto'
+    const onClose = vi.fn()
+    const { rerender } = render(<BottomSheet open onClose={onClose}>content</BottomSheet>)
+    expect(document.body.style.overflow).toBe('hidden')
+    rerender(<BottomSheet open={false} onClose={onClose}>content</BottomSheet>)
+    expect(document.body.style.overflow).toBe('auto')
   })
 })
 

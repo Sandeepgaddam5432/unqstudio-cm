@@ -52,7 +52,7 @@ function OptionList<T extends string>({ options, value, pick }: { options: Selec
 }
 
 /**
- * Custom glassy select — replaces every native OS `<select>`.
+ * Custom accessible select — replaces every native OS `<select>`.
  * Desktop/tablet: Floating-UI popover. Phone (<640px): bottom sheet with swipe-to-dismiss.
  */
 export function SelectSheet<T extends string = string>({ value, onChange, options, title, placeholder = 'Select…', className, disabled, width, ...rest }: SelectSheetProps<T>) {

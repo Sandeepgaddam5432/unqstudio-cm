@@ -95,8 +95,8 @@ export function InspectorForm() {
         <Button size="sm" variant="accent" type="submit" disabled={!ask.trim()} className="min-h-[36px]"><Sparkles size={13} />Ask</Button>
       </form>
       <div className="mt-3 flex gap-2">
-        <Button size="sm" variant="primary" className="flex-1" disabled={!dirty.size} onClick={save}><Save size={13} />Save to source</Button>
-        <Button size="sm" variant="accent" className="flex-1" onClick={askAi}><Sparkles size={13} />Edit with AI</Button>
+        <Button size="sm" variant="accent" className="flex-1" disabled={!dirty.size} onClick={save}><Save size={13} />Save to source</Button>
+        <Button size="sm" variant="secondary" className="flex-1" onClick={askAi}><Sparkles size={13} />Edit with AI</Button>
       </div>
       <p className="mt-2 text-[10px] leading-relaxed text-faint">Edits preview instantly. “Save to source” rewrites the matching Tailwind classes / text when they can be located unambiguously.</p>
     </div>

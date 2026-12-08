@@ -53,7 +53,7 @@ export function ThemeStudio() {
         <Palette size={22} className="mx-auto mb-2 text-faint" />
         <p className="text-sm font-medium">No theme tokens found</p>
         <p className="mx-auto mt-1 max-w-[220px] text-xs text-muted">This project’s <code>/src/index.css</code> has no UnQStudio theme block. Add one to control colors, radius and fonts visually.</p>
-        <Button className="mt-3" variant="primary" size="sm" onClick={async () => { await applyThemeToProject(vfs, DEFAULT_THEME); toast.success('Theme tokens added') }}>Add theme tokens</Button>
+        <Button className="mt-3" variant="accent" size="sm" onClick={async () => { await applyThemeToProject(vfs, DEFAULT_THEME); toast.success('Theme tokens added') }}>Add theme tokens</Button>
       </div>
     )
   }

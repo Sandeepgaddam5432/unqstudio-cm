@@ -40,13 +40,13 @@ export function TokenInspector() {
     <div className="h-full overflow-auto p-3 text-xs">
       <div className="mb-3 grid grid-cols-2 gap-2">
         {[['Next request (est.)', `${formatTokens(total)} tok`], ['Input cost (est.)', formatCost(cost)], ['System + rules', `${formatTokens(data.sys)} tok`], ['Files in context', `${formatTokens(data.fileTokens)} tok`], ['Chat history', `${formatTokens(history)} tok`], ['Session spend', `${formatTokens(sess.i + sess.o)} tok · ${formatCost(sess.c || null)}`]].map(([k, v]) => (
-          <div key={k} className="rounded-xl border border-line p-2.5"><p className="text-[10px] uppercase tracking-wider text-faint">{k}</p><p className="mt-0.5 font-mono text-[13px]">{v}</p></div>
+          <div key={k} className="rounded-lg border border-line bg-panel p-2"><p className="text-[10px] uppercase tracking-wider text-fg-tertiary">{k}</p><p className="mt-0.5 font-mono text-[13px]">{v}</p></div>
         ))}
       </div>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">Context files — pin to always include</p>
+      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">Context files — pin to always include</p>
       {data.files.map((f) => (
         <div key={f.path} className="group flex items-center gap-2 py-1">
-          <button onClick={() => togglePin(f.path)} aria-label={`Pin ${f.path}`} className={cn(pinned.includes(f.path) ? 'text-accent' : 'text-faint opacity-0 group-hover:opacity-100')}><Pin size={11} /></button>
+          <button onClick={() => togglePin(f.path)} aria-label={`Pin ${f.path}`} aria-pressed={pinned.includes(f.path)} className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', pinned.includes(f.path) ? 'bg-accent/10 text-accent' : 'text-fg-tertiary hover:bg-subtle hover:text-fg')}><Pin size={12} /></button>
           <span className={cn('w-40 shrink-0 truncate font-mono text-[11px]', !f.included && 'text-faint line-through')} title={f.path}>{f.path}</span>
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-subtle"><div className={cn('h-full rounded-full', f.included ? 'bg-accent/70' : 'bg-faint/40')} style={{ width: `${(f.tokens / max) * 100}%` }} /></div>
           <span className="w-12 shrink-0 text-right font-mono text-[11px] text-muted">{f.included ? formatTokens(f.tokens) : '—'}</span>

@@ -80,18 +80,18 @@ export function DeployTab({ goto, onUrl }: { goto: (t: 'git') => void; onUrl?: (
           ['vercel', 'Vercel', vc, <Triangle size={15} key="v" />, 'POST /v13/deployments with inline files'],
           ['cloudflare', 'Cloudflare Pages', cf, <Cloud size={15} key="c" />, 'Direct upload (browser CORS may block it)'],
         ] as const).map(([id, label, ok, icon, hint]) => (
-          <div key={id} className="rounded-2xl border border-line p-4">
+          <div key={id} className="rounded-xl border border-line bg-panel p-4">
             <p className="flex items-center gap-2 text-sm font-medium">{icon}{label}</p>
             <p className="mt-1 min-h-8 text-xs text-muted">{hint}</p>
-            {ok ? <Button className="mt-3 w-full" variant="primary" disabled={!!busy || !name} onClick={() => run(id)}>{busy === id && <Spinner size={13} />}Deploy to {label}</Button> : <NotConnected service={id} name={label} />}
+            {ok ? <Button className="mt-3 min-h-10 w-full rounded-lg" variant="accent" disabled={!!busy || !name} onClick={() => run(id)}>{busy === id && <Spinner size={13} />}Deploy to {label}</Button> : <NotConnected service={id} name={label} />}
           </div>
         ))}
       </div>
-      <div className="mt-4 flex items-center justify-between rounded-2xl border border-line px-4 py-3 text-xs"><span>Prefer GitHub Pages? Push with the generated Actions workflow.</span><Button size="sm" onClick={() => goto('git')}>Open Git tab</Button></div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-3 text-xs"><span>Prefer GitHub Pages? Push with the generated Actions workflow.</span><Button size="sm" className="min-h-10 rounded-lg" onClick={() => goto('git')}>Open Git tab</Button></div>
       <LogBox lines={log} />
       {result && <ResultLink href={result.href} label={result.label} />}
       {showCf && (
-        <div className="mt-4 rounded-2xl border border-warn/30 bg-warn/5 p-4 text-xs">
+        <div className="mt-4 rounded-xl border border-warn/30 bg-warn/5 p-4 text-xs">
           <p className="mb-2 font-medium text-warn">Cloudflare’s API is usually blocked for browsers (no CORS). Use the Git-connect route instead:</p>
           <ol className="list-decimal space-y-1 pl-5 text-muted">{CLOUDFLARE_FALLBACK_STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
         </div>

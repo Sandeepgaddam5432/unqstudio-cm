@@ -13,7 +13,7 @@ import { toast } from '@/store/toast'
 const icon = (I: LucideIcon) => <I size={14} />
 
 /**
- * Lovable-style mobile Home (v3.3): ONE locked, zero-scroll screen — workspace pill + avatar on top, the hero heading and the glassy composer
+ * Mobile Home: one focused start screen — workspace pill + avatar on top, the hero heading and a solid composer
  * centred over the aurora, and nothing else. Templates / starters live behind Projects → `+ New project`.
  */
 export default function MobileHome() {
@@ -48,7 +48,7 @@ export default function MobileHome() {
       </header>
       <div className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingTop: 'calc(var(--sat, 0px) + 60px)', paddingBottom: 'calc(var(--sab, 0px) + 84px)' }}>
         <div className="m-auto flex w-full max-w-[672px] flex-col items-center" data-launch-stack>
-          <h1 className="animate-rise t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="text-grad">build</span> today?</h1>
+          <h1 className="t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="text-accent">build</span> today?</h1>
           <div className="composer-float w-full text-left" data-hero-composer>
             <Composer variant="hero" value={prompt} onChange={setPrompt} images={images} onImages={setImages} onSubmit={() => void start()} busy={busy} allowEmptySubmit submitLabel="Create project" plusItems={plusItems}
               mode={aiMode} onMode={(m) => setSettings({ aiMode: m })} placeholder="Ask UnQStudio to build…" />

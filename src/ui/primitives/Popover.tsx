@@ -109,7 +109,7 @@ export function Dropdown({ trigger, items, content, align = 'start', className, 
             {...getFloatingProps({ onKeyDown: onMenuKey })}
             data-dropdown-panel
             style={{ ...floatingStyles, width, zIndex: 80 }}
-            className={cn('animate-pop flex max-h-[min(70dvh,560px)] min-h-0 flex-col overflow-auto rounded-xl border border-line bg-panel p-1 shadow-pop', className)}
+            className={cn('animate-pop flex max-h-[min(70dvh,560px)] min-h-0 flex-col overflow-auto rounded-xl border border-line bg-panel p-1 shadow-md-surface', className)}
           >
             {body}
           </div>,

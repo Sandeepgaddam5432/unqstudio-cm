@@ -1,8 +1,41 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createElement, createRef } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { BRIDGE_SCRIPT } from '@/core/runtime/bridgeScript'
+import { usePreview } from '@/store/preview'
+import { PreviewToolbar } from './PreviewToolbar'
 import { navigateCommand, normalizeRoute, parseRouteMessage } from '@/core/runtime/routeBridge'
 import { applyQuickEditToClasses, composeAskPrompt, planSourceEdit } from '@/core/runtime/inspectorEdit'
 import { selectionRect } from './VisualInspector'
+
+afterEach(cleanup)
+
+describe('PreviewToolbar controls', () => {
+  it('keeps browser, viewport, edit, console, and low-frequency preview actions on solid chrome', () => {
+    usePreview.setState({ html: '<main />', device: 'desktop', customW: 1024, customH: 768, zoom: 'fit', rotated: false, appearance: 'light', inspectMode: false, consoleOpen: false })
+    render(createElement(PreviewToolbar, { frame: createRef<HTMLIFrameElement>(), onScreenshot: vi.fn(), onPopout: vi.fn(), fullscreen: false, onFullscreen: vi.fn() }))
+
+    for (const label of ['Back', 'Forward', 'Reload', 'Visual edit', 'Console', 'Pop out preview', 'Fullscreen preview', 'Preview options']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByLabelText('Preview route')).toBeInTheDocument()
+    const viewport = screen.getByRole('group', { name: 'Viewport' })
+    for (const label of ['Desktop', 'Tablet', 'Mobile']) expect(viewport.querySelector(`[aria-label="${label}"]`)).toBeInTheDocument()
+
+    const toolbar = document.querySelector('[data-preview-toolbar]')!
+    expect(toolbar).not.toHaveClass('backdrop-blur-xl')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Preview options' }))
+    for (const label of ['Capture screenshot', 'Rotate device', 'Custom viewport size', 'Zoom: fit to panel', 'Zoom: 50%', 'Preview in dark mode']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('button', { name: 'Rotate device' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Custom viewport size' }))
+    expect(screen.getByLabelText('Custom width')).toBeInTheDocument()
+    expect(screen.getByLabelText('Custom height')).toBeInTheDocument()
+  })
+})
 
 describe('route bar helpers', () => {
   it('normalises routes and refuses external URLs', () => {

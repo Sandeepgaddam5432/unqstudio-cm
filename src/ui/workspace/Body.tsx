@@ -36,7 +36,7 @@ export function WorkspaceBody() {
       return (
         <div className="relative h-full min-w-0">
           <Suspense fallback={null}><CodeMode /></Suspense>
-          <button onClick={() => setMode('studio')} data-back-to-studio className="press absolute bottom-3 left-3 z-30 flex h-11 items-center gap-1.5 rounded-full bg-primary/90 px-4 text-[13px] font-medium shadow-floating backdrop-blur-md" style={{ marginBottom: 'var(--sab, 0px)' }}><ChevronLeft size={16} />Studio</button>
+          <button onClick={() => setMode('studio')} data-back-to-studio className="press absolute bottom-3 left-3 z-30 flex h-11 items-center gap-1.5 rounded-lg border border-line bg-panel px-4 text-[13px] font-medium shadow-xs-surface hover:bg-subtle" style={{ marginBottom: 'var(--sab, 0px)' }}><ChevronLeft size={16} />Studio</button>
         </div>
       )
     }

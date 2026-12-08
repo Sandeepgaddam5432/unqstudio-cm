@@ -20,11 +20,10 @@ export function ProjectCard({ p, onRename, onDelete }: { p: ProjectMeta; onRenam
     } catch (e) { toast.error('Export failed', e instanceof Error ? e.message : String(e)) }
   }
   return (
-    <div data-project-card onClick={() => navigateToProject(p.id)} className="card-lift group relative flex cursor-pointer flex-col overflow-hidden rounded-[20px] bg-primary shadow-xs-surface ring-1 ring-line/60 hover:shadow-floating">
+    <div data-project-card onClick={() => navigateToProject(p.id)} className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-primary shadow-xs-surface ring-1 ring-line hover:ring-line-strong">
       <div className="dot-grid relative flex aspect-video items-center justify-center overflow-hidden border-b border-line bg-subtle">
-        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top" /> : <span className="text-grad text-5xl font-bold tracking-tight">{initial}</span>}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/15 to-transparent" />
-        <button onClick={(e) => { e.stopPropagation(); void projects.update(p.id, { starred: !p.starred, updatedAt: p.updatedAt }) }} aria-label={p.starred ? 'Unstar project' : 'Star project'} aria-pressed={!!p.starred} className="press absolute right-2 top-2 flex h-9 w-9 md:opacity-0 md:transition-opacity md:duration-150 md:focus-visible:opacity-100 md:group-hover:opacity-100 items-center justify-center rounded-full bg-panel/85 shadow-sm backdrop-blur"><Star size={15} className={p.starred ? 'fill-accent text-accent' : 'text-muted'} /></button>
+        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top" /> : <span className="text-5xl font-semibold tracking-tight text-accent">{initial}</span>}
+        <button onClick={(e) => { e.stopPropagation(); void projects.update(p.id, { starred: !p.starred, updatedAt: p.updatedAt }) }} aria-label={p.starred ? 'Unstar project' : 'Star project'} aria-pressed={!!p.starred} className="press absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-panel text-muted shadow-xs-surface ring-1 ring-line md:opacity-0 md:transition-opacity md:duration-150 md:focus-visible:opacity-100 md:group-hover:opacity-100"><Star size={15} className={p.starred ? 'fill-accent text-accent' : 'text-muted'} /></button>
       </div>
       <div className="flex items-start justify-between gap-2 p-3.5">
         <div className="min-w-0">

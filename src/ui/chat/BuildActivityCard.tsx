@@ -25,7 +25,7 @@ export function BuildActivityCard({ m, agent }: { m: ChatMessage; agent?: BuildS
   if (!live && !ops.length) return null
   const byPath = new Map(ops.map((o) => [o.path, o]))
   return (
-    <div data-build-card data-live={live} className={cn('relative my-2 overflow-hidden rounded-2xl border bg-panel', live ? 'border-accent/30' : 'border-line')}>
+    <div data-build-card data-live={live} className={cn('relative my-2 overflow-hidden rounded-xl border bg-panel', live ? 'border-accent/35' : 'border-line')}>
       {live && <div aria-hidden className="shimmer pointer-events-none absolute inset-x-0 top-0 h-0.5" />}
       <button onClick={() => setManual(!open)} aria-expanded={open} className="flex min-h-[44px] w-full items-center gap-2 px-3 text-left text-[13px] font-medium">
         <ChevronRight size={14} className={cn('shrink-0 text-muted transition-transform', open && 'rotate-90')} />

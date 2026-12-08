@@ -20,9 +20,9 @@ function TimelineRow({ it }: { it: TimelineItem }) {
   const [open, setOpen] = useState(false)
   const expandable = !!it.detail
   return (
-    <li data-timeline-item={it.kind} className="rounded-xl bg-primary shadow-xs-surface">
+    <li data-timeline-item={it.kind} className="rounded-xl border border-line bg-panel">
       <button disabled={!expandable} onClick={() => setOpen((v) => !v)} aria-expanded={expandable ? open : undefined} className="flex min-h-[44px] w-full items-center gap-2.5 px-3 text-left text-[13px]">
-        <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-depth', it.state === 'error' ? 'text-danger' : 'text-fg-secondary')}>{it.state === 'error' ? <AlertTriangle size={14} /> : ICON[it.kind]}</span>
+        <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-subtle', it.state === 'error' ? 'text-danger' : 'text-fg-secondary')}>{it.state === 'error' ? <AlertTriangle size={14} /> : ICON[it.kind]}</span>
         <span className={cn('min-w-0 flex-1 truncate', it.path && 'font-mono text-[12px]')}>{it.label}</span>
         {it.state === 'done' && it.kind !== 'thought' && <Check size={13} className="shrink-0 text-success" />}
         {expandable && <ChevronRight size={14} className={cn('shrink-0 text-fg-tertiary transition-transform', open && 'rotate-90')} />}
@@ -52,17 +52,17 @@ export function DiffLines({ before, after }: { before: string; after: string }) 
 function ChangeCard({ c, onView }: { c: ChangeItem; onView: () => void }) {
   const [open, setOpen] = useState(false)
   return (
-    <li data-change-card={c.verb} className="overflow-hidden rounded-xl bg-primary shadow-xs-surface">
+    <li data-change-card={c.verb} className="overflow-hidden rounded-xl border border-line bg-panel">
       <div className="flex min-h-[48px] items-center gap-2 px-3">
         <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 text-left text-[13px]">
           <ChevronRight size={14} className={cn('shrink-0 text-fg-tertiary transition-transform', open && 'rotate-90')} />
           <span className="min-w-0 truncate"><span className="font-medium">{c.verb}</span> <span className="font-mono text-[12px] text-fg-secondary">{c.path.split('/').pop()}</span></span>
           <span className="t-meta shrink-0 text-success">+{c.added}</span><span className="t-meta shrink-0 text-danger">−{c.removed}</span>
         </button>
-        <button onClick={() => { void navigator.clipboard?.writeText(c.path); toast.success('Path copied', c.path) }} aria-label={`Copy path ${c.path}`} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg-tertiary hover:bg-depth"><Copy size={14} /></button>
-        <button onClick={onView} className="press hidden h-8 shrink-0 items-center rounded-full bg-depth px-3 text-[12px] font-medium sm:flex">View file</button>
+        <button onClick={() => { void navigator.clipboard?.writeText(c.path); toast.success('Path copied', c.path) }} aria-label={`Copy path ${c.path}`} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-fg-tertiary hover:bg-subtle"><Copy size={14} /></button>
+        <button onClick={onView} className="press hidden h-8 shrink-0 items-center rounded-lg bg-subtle px-3 text-[12px] font-medium hover:bg-raised sm:flex">View file</button>
       </div>
-      {open && (<><DiffLines before={c.before} after={c.after} /><div className="border-t border-line p-2 sm:hidden"><button onClick={onView} className="press h-9 w-full rounded-full bg-depth text-[12px] font-medium">View file</button></div></>)}
+      {open && (<><DiffLines before={c.before} after={c.after} /><div className="border-t border-line p-2 sm:hidden"><button onClick={onView} className="press h-9 w-full rounded-lg bg-subtle text-[12px] font-medium hover:bg-raised">View file</button></div></>)}
     </li>
   )
 }
@@ -97,7 +97,7 @@ export function ActivityInspector() {
           data.changes.length ? <ul className="space-y-2" aria-label="File changes">{data.changes.map((c) => <ChangeCard key={c.id} c={c} onView={() => { close(); openOpDiff({ path: c.path, op: c.verb === 'Created' ? 'create' : c.verb === 'Deleted' ? 'delete' : 'update', before: c.verb === 'Created' ? undefined : c.before, after: c.after }) }} />)}</ul> : <p className="py-8 text-center text-sm text-fg-tertiary">No files changed in this turn.</p>
         )}
       </div>
-      <div className="shrink-0 border-t border-line p-3 text-center"><button onClick={() => { close(); useApp.getState().requestTab('preview') }} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-depth px-4 text-[13px] font-medium"><Eye size={14} />Preview</button></div>
+      <div className="shrink-0 border-t border-line p-3 text-center"><button onClick={() => { close(); useApp.getState().requestTab('preview') }} className="press inline-flex h-10 items-center gap-1.5 rounded-lg bg-subtle px-4 text-[13px] font-medium hover:bg-raised"><Eye size={14} />Preview</button></div>
     </div>
   )
   return mobile

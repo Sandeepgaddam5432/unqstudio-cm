@@ -43,7 +43,7 @@ export function FeaturesTab() {
   return (
     <div className="p-5">
       <Section title="Feature flags" description="Toggle behaviours. Changes apply immediately.">
-        <div className="divide-y divide-line rounded-2xl border border-line">
+        <div className="divide-y divide-line rounded-xl border border-line bg-panel">
           {FLAGS.map(([k, label, desc]) => (
             <div key={k} className="flex items-center justify-between gap-4 px-4 py-3"><div><p className="text-[13px] font-medium">{label}</p><p className="text-xs text-muted">{desc}</p></div><Switch checked={s.flags[k]} onChange={(v) => s.setFlag(k, v)} label={label} /></div>
           ))}
@@ -105,7 +105,7 @@ export function FeaturesTab() {
         <Textarea rows={6} value={json} onChange={(e) => setJson(e.target.value)} placeholder='{ "templates": [ { "name": "My starter", "files": { "/src/App.tsx": "…" } } ] }' className="font-mono text-[11px]" />
         <div className="mt-2 flex gap-2">
           <Button size="sm" onClick={() => setJson(JSON.stringify(reg, null, 2))}>Export current</Button>
-          <Button size="sm" variant="primary" disabled={!json.trim()} onClick={() => { try { const r = parseRegistry(JSON.parse(json)); s.set({ plugins: { themes: [...reg.themes, ...r.themes], templates: [...reg.templates, ...r.templates], providers: [...reg.providers, ...r.providers], mcp: [...reg.mcp, ...r.mcp] } }); toast.success('Registry imported', `${r.themes.length} themes · ${r.templates.length} templates · ${r.providers.length} providers · ${r.mcp.length} connectors`) } catch (e) { toast.error('Invalid registry', e instanceof Error ? e.message : String(e)) } }}>Import (merge)</Button>
+          <Button size="sm" variant="accent" className="min-h-10 rounded-lg" disabled={!json.trim()} onClick={() => { try { const r = parseRegistry(JSON.parse(json)); s.set({ plugins: { themes: [...reg.themes, ...r.themes], templates: [...reg.templates, ...r.templates], providers: [...reg.providers, ...r.providers], mcp: [...reg.mcp, ...r.mcp] } }); toast.success('Registry imported', `${r.themes.length} themes · ${r.templates.length} templates · ${r.providers.length} providers · ${r.mcp.length} connectors`) } catch (e) { toast.error('Invalid registry', e instanceof Error ? e.message : String(e)) } }}>Import (merge)</Button>
         </div>
         {reg.templates.length > 0 && <div className="mt-3 space-y-1">{reg.templates.map((t) => <div key={t.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-1.5 text-xs">{t.name} <span className="text-faint">{Object.keys(t.files).length} files</span><Button size="icon-sm" variant="ghost" aria-label="Remove template" onClick={() => setReg({ templates: reg.templates.filter((x) => x.id !== t.id) })}><Trash2 size={12} /></Button></div>)}</div>}
       </Section>

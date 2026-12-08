@@ -38,20 +38,20 @@ export function DiffViewer({ target, onClose }: { target: DiffTarget; onClose: (
 
   return (
     <div className="flex h-full flex-col bg-bg">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
-        <span className="truncate font-mono text-xs">{cur.path}</span>
+      <div className="flex h-10 min-w-0 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
+        <span className="min-w-0 flex-1 truncate font-mono text-xs">{cur.path}</span>
         <span className="hidden truncate text-[11px] text-muted sm:block">{cur.label}</span>
-        <span className="font-mono text-[11px]"><span className="text-success">+{counts.added}</span> <span className="text-danger">−{counts.removed}</span></span>
-        <div className="ml-auto flex items-center gap-1.5">
+        <span className="shrink-0 font-mono text-[11px]"><span className="text-success">+{counts.added}</span> <span className="text-danger">−{counts.removed}</span></span>
+        <div role="group" aria-label="Diff actions" className="ml-auto flex max-w-[72%] shrink-0 items-center gap-1.5 overflow-x-auto scrollbar-none">
           <Dropdown
             align="end"
             width={260}
-            trigger={<Button size="xs" variant="secondary">Compare with<ChevronDown size={11} /></Button>}
+            trigger={<Button size="xs" variant="secondary" className="min-h-8 rounded-lg">Compare with<ChevronDown size={11} /></Button>}
             items={cps.length ? cps.slice(0, 30).map((cp) => ({ label: cp.label, hint: timeAgo(cp.createdAt), onSelect: () => void compareWith(cp) })) : [{ label: 'No checkpoints', disabled: true }]}
           />
           <Segmented size="sm" value={view} onChange={setView} items={[{ id: 'split', label: <Columns2 size={12} /> }, { id: 'unified', label: <Rows2 size={12} /> }]} />
-          <Button size="xs" variant="secondary" onClick={revert}><Undo2 size={11} />Revert</Button>
-          <Button size="xs" variant="primary" onClick={onClose}><Check size={11} />Accept</Button>
+          <Button size="xs" variant="secondary" className="min-h-8 rounded-lg" onClick={revert}><Undo2 size={11} />Revert</Button>
+          <Button size="xs" variant="accent" className="min-h-8 rounded-lg" onClick={onClose}><Check size={11} />Accept</Button>
           <Button size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close diff"><X size={14} /></Button>
         </div>
       </div>

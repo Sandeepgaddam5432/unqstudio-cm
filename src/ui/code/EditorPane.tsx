@@ -43,14 +43,14 @@ export function EditorPane() {
                 {vfs.isLocked(p) && <Lock size={10} className="text-warn" />}
                 <span className={cn(!vfs.has(p) && 'line-through opacity-60')}>{basenameOf(p)}</span>
               </button>
-              <button onClick={() => closeFile(p)} className="rounded p-0.5 opacity-0 hover:bg-subtle group-hover:opacity-100" aria-label={`Close ${basenameOf(p)}`}><X size={11} /></button>
+              <button onClick={() => closeFile(p)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-fg-tertiary opacity-70 hover:bg-subtle hover:text-fg group-hover:opacity-100 focus-visible:opacity-100" aria-label={`Close ${basenameOf(p)}`}><X size={12} /></button>
             </div>
           )
         })}
         {diffTarget && (
           <div className="flex h-9 shrink-0 items-center gap-1.5 border-r border-line bg-bg pl-3 pr-1.5 text-xs text-accent">
             <GitCompare size={11} />Diff: {basenameOf(diffTarget.path)}
-            <button onClick={() => showDiff(null)} className="rounded p-0.5 hover:bg-subtle" aria-label="Close diff"><X size={11} /></button>
+            <button onClick={() => showDiff(null)} className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-subtle" aria-label="Close diff"><X size={12} /></button>
           </div>
         )}
       </div>

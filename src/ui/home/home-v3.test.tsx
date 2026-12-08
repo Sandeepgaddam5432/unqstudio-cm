@@ -1,4 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import Home from './Home'
+import { NewProjectSheet } from './NewProjectSheet'
+import ProjectsView from './ProjectsView'
+import ChatsView from './ChatsView'
+import { useProjects } from '@/store/projects'
+
+vi.mock('./TemplateCard', () => ({
+  TemplateCard: ({ item }: { item: { category: string; template: { name: string } } }) => <article data-showcase-card={item.category}>{item.template.name}</article>,
+  TemplatePreviewFrame: () => null,
+}))
 import { MemoryAdapter } from '@/core/vfs/memoryAdapter'
 import { createProject } from '@/core/vfs/projects'
 import { MAX_THUMB_CHARS, capThumbnail, fallbackThumbnail, persistThumbnail, snapshotToThumbnail, type ThumbSnapshot } from '@/core/preview/thumbnail'
@@ -76,5 +87,60 @@ describe('templates showcase', () => {
     expect(filterShowcase(items, 'E-Commerce').map((i) => i.template.id)).toEqual(['store'])
     expect(filterShowcase(items, 'AI App').map((i) => i.template.id)).toEqual(['aichat'])
     expect(filterShowcase(items, 'Blog')).toHaveLength(1)
+  })
+})
+
+const originalRefresh = useProjects.getInitialState().refresh
+beforeEach(() => useProjects.setState({ projects: [], loaded: true, refresh: async () => {} }))
+afterEach(() => {
+  cleanup()
+  useProjects.setState({ projects: [], loaded: false, refresh: originalRefresh })
+})
+
+describe('Home hierarchy and entry points', () => {
+  it('shows one primary composer without competing starter/template rows in the Home hero', () => {
+    const { container } = render(<Home />)
+    const hero = container.querySelector('[data-hero]')
+    expect(hero?.querySelectorAll('[data-hero-composer]')).toHaveLength(1)
+    expect(hero?.querySelector('[data-starter-chips]')).toBeNull()
+    expect(hero?.querySelector('[data-template-chips]')).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Create project' })).toHaveLength(1)
+    expect(hero?.querySelectorAll('[data-hero-send]')).toHaveLength(1)
+  })
+
+  it('keeps showcase templates and New Project template plus GitHub/ZIP import paths reachable', async () => {
+    const home = render(<Home />)
+    expect(home.container.querySelector('[data-showcase] h2')).toHaveTextContent('Templates & Showcase')
+    expect(home.container.querySelectorAll('[data-showcase-card]').length).toBeGreaterThan(0)
+    home.unmount()
+
+    render(<NewProjectSheet open onClose={() => {}} />)
+    expect(document.querySelector('[data-template-list] [data-template-option]')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Import from GitHub or ZIP' }))
+    expect(await screen.findByRole('button', { name: 'From a GitHub repository' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'From a ZIP file' })).toBeInTheDocument()
+  })
+})
+
+describe('Projects and Chats empty states', () => {
+  it('keeps the Projects empty guidance and next action compact', () => {
+    const { container } = render(<ProjectsView />)
+    const empty = container.querySelector('[data-project-empty]')
+    expect(empty).toBeTruthy()
+    expect(empty).toHaveTextContent('No projects yet')
+    expect(empty).not.toHaveClass('border-dashed')
+    expect(empty).not.toHaveClass('py-16')
+    expect(screen.getByRole('button', { name: 'New project' })).toBeInTheDocument()
+  })
+
+  it('keeps the Chats empty guidance and next action compact', async () => {
+    const { container } = render(<ChatsView />)
+    await act(async () => { await Promise.resolve() })
+    const empty = container.querySelector('[data-chat-empty]')
+    expect(empty).toBeTruthy()
+    expect(empty).toHaveTextContent('No chats yet')
+    expect(empty).not.toHaveClass('border-dashed')
+    expect(empty).not.toHaveClass('py-16')
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument()
   })
 })

@@ -35,7 +35,7 @@ export default function ChatsView() {
 
   return (
     <div data-chats-view className="mx-auto min-h-full w-full max-w-3xl bg-base pb-40 md:px-8">
-      <header className="sticky top-0 z-20 bg-base/85 px-4 pb-2 backdrop-blur-xl md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
+      <header className="sticky top-0 z-20 bg-base px-4 pb-2 md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
         <div className="flex h-12 items-center justify-between gap-2">
           <div>
             <h1 className="text-[22px] font-semibold tracking-tight">Chats</h1>
@@ -69,7 +69,7 @@ export default function ChatsView() {
       {!projects.loaded ? (
         <div className="space-y-1 px-4 md:px-0">{[0, 1, 2, 3].map((i) => <div key={i} className="skel h-[72px]" />)}</div>
       ) : list.length === 0 ? (
-        <div className="mx-4 mt-6 rounded-2xl border border-dashed border-line-strong py-16 text-center text-sm text-fg-tertiary md:mx-0" data-chat-empty>{q ? 'No chats match.' : empty[filter]}</div>
+        <div className="mx-4 mt-4 px-4 py-5 text-center text-sm text-fg-tertiary md:mx-0" data-chat-empty>{q ? 'No chats match. Try a different search.' : empty[filter]}</div>
       ) : (
         <ul className="divide-y divide-line" data-chat-list>
           {list.map((p) => {
@@ -98,7 +98,7 @@ export default function ChatsView() {
 
       {(!mobile || active) && (
         <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center md:inset-x-auto md:right-8 md:justify-end" style={{ bottom: mobile ? 'calc(var(--sab, 0px) + 84px)' : '1.5rem' }}>
-          <button onClick={() => { navigateToView('home'); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 350) }} data-new-chat className="press grad-accent pointer-events-auto flex h-12 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-white shadow-glow-accent transition-all duration-200 hover:-translate-y-px hover:brightness-110">
+          <button onClick={() => { navigateToView('home'); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 350) }} data-new-chat className="press pointer-events-auto flex h-12 items-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-fg shadow-xs-surface transition-colors hover:bg-accent/90 active:bg-accent/80">
             <Plus size={17} />New chat
           </button>
         </div>

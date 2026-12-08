@@ -116,7 +116,7 @@ export function FileTree() {
             try { await vfs.move(src, n.path); expand(n.path) } catch (er) { err('Move failed')(er) }
           }}
           style={{ paddingLeft: 6 + depth * 12 }}
-          className={cn('group flex h-7 cursor-pointer items-center gap-1 rounded-lg pr-1 text-[13px] transition-colors', activeFile === n.path ? 'bg-accent/12 font-medium text-fg ring-1 ring-accent/15' : 'text-muted hover:bg-subtle/70 hover:text-fg', dropTarget === n.path && 'ring-1 ring-accent')}
+          className={cn('group flex h-8 cursor-pointer items-center gap-1 rounded-lg pr-1 text-[13px] transition-colors', activeFile === n.path ? 'bg-accent/12 font-medium text-fg ring-1 ring-accent/15' : 'text-muted hover:bg-subtle hover:text-fg', dropTarget === n.path && 'ring-1 ring-accent')}
           onClick={() => (n.dir ? toggle(n.path) : openFile(n.path))}
         >
           <span className="w-3 shrink-0 text-faint">{n.dir ? (open ? <ChevronDown size={12} /> : <ChevronRight size={12} />) : null}</span>
@@ -124,11 +124,11 @@ export function FileTree() {
           <span className="min-w-0 flex-1 truncate">{n.name}</span>
           {isPinned && <Tooltip label="Pinned to AI context"><Pin size={10} className="shrink-0 text-accent" /></Tooltip>}
           {locked && <Tooltip label={lockedDirect ? 'Locked — AI cannot modify' : 'Locked via parent folder'}><Lock size={11} className={cn('shrink-0', lockedDirect ? 'text-warn' : 'text-warn/50')} /></Tooltip>}
-          <span onClick={(e) => e.stopPropagation()} className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+          <span onClick={(e) => e.stopPropagation()} className="opacity-60 focus-within:opacity-100 group-hover:opacity-100">
             <Dropdown
               align="end"
               width={200}
-              trigger={<button className="rounded p-0.5 hover:bg-panel" aria-label={`Actions for ${n.name}`}><MoreHorizontal size={13} /></button>}
+              trigger={<button className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-panel" aria-label={`Actions for ${n.name}`}><MoreHorizontal size={13} /></button>}
               items={[
                 ...(n.dir ? [
                   { label: 'New file', icon: <FilePlus size={14} />, onSelect: () => { expand(n.path); setEditing({ kind: 'file', parent: n.path }) } },

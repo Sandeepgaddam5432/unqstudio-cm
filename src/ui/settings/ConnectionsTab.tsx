@@ -25,7 +25,7 @@ function ServiceCard({ def }: { def: ServiceDef }) {
   const remove = async () => { for (const f of def.fields) if (saved[f.key]) await vault.removeSecret(connSecretName(def.id, f.key)); setRes(null); toast.info(`${def.name} disconnected`) }
 
   return (
-    <div className="rounded-2xl border border-line p-4">
+    <div className="rounded-xl border border-line bg-panel p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium">{def.name}{connected ? <Badge tone="success"><Check size={9} />connected</Badge> : <Badge>not connected</Badge>}</p>
@@ -42,12 +42,12 @@ function ServiceCard({ def }: { def: ServiceDef }) {
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {vault.locked && <Button size="sm" onClick={() => vault.setUnlockOpen(true)}><Lock size={12} />Unlock vault</Button>}
-        <Button size="sm" variant="primary" onClick={save} disabled={!Object.values(vals).some((v) => v.trim())}>Save</Button>
-        <Button size="sm" onClick={test} disabled={busy || !Object.keys(merged).length}>{busy && <Spinner size={12} />}Test</Button>
+        {vault.locked && <Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={() => vault.setUnlockOpen(true)}><Lock size={12} />Unlock vault</Button>}
+        <Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={save} disabled={!Object.values(vals).some((v) => v.trim())}>Save</Button>
+        <Button size="sm" className="min-h-10 rounded-lg" onClick={test} disabled={busy || !Object.keys(merged).length}>{busy && <Spinner size={12} />}Test</Button>
         {connected && <Button size="sm" variant="ghost" onClick={remove}>Disconnect</Button>}
       </div>
-      {res && <p className={`mt-3 rounded-lg border px-3 py-2 text-xs ${res.ok ? 'border-success/30 bg-success/5 text-success' : 'border-danger/30 bg-danger/5 text-danger'}`}>{res.message}</p>}
+      {res && <p role="status" className={`mt-3 rounded-lg border px-3 py-2 text-xs ${res.ok ? 'border-success/30 bg-success/5 text-success' : 'border-danger/30 bg-danger/5 text-danger'}`}>{res.message}</p>}
     </div>
   )
 }

@@ -42,9 +42,9 @@ export function WorkspaceSettings() {
         {vis.map((g) => {
           const open = needle ? true : !closed[g.id]
           return (
-            <section key={g.id} data-ws-group={g.id} className="overflow-hidden rounded-2xl bg-primary shadow-xs-surface">
+            <section key={g.id} data-ws-group={g.id} className="overflow-hidden rounded-xl border border-line bg-panel">
               <button onClick={() => setClosed((c) => ({ ...c, [g.id]: open }))} aria-expanded={open} className="flex min-h-[48px] w-full items-center gap-2 px-4 text-left text-[14px] font-medium"><ChevronRight size={15} className={cn('text-fg-tertiary transition-transform', open && 'rotate-90')} />{g.title}</button>
-              {open && <div className="divide-y divide-line border-t border-line">{g.rows.map((r) => <button key={r.label} onClick={r.run} className="press flex min-h-[52px] w-full flex-col justify-center px-4 py-2 text-left hover:bg-depth"><span className="text-[14px]">{r.label}</span><span className="t-meta text-fg-tertiary">{r.desc}</span></button>)}</div>}
+              {open && <div className="divide-y divide-line border-t border-line">{g.rows.map((r) => <button key={r.label} onClick={r.run} className="press flex min-h-[52px] w-full flex-col justify-center px-4 py-2 text-left hover:bg-subtle"><span className="text-[14px]">{r.label}</span><span className="t-meta text-fg-tertiary">{r.desc}</span></button>)}</div>}
             </section>
           )
         })}

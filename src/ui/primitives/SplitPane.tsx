@@ -96,7 +96,7 @@ export function SplitPane({ direction = 'horizontal', initial = 0.5, min = 0.12,
         )}
       >
         <span aria-hidden="true" className={cn('absolute bg-border-depth transition-colors duration-150 group-hover:bg-accent/70 group-focus-visible:bg-accent', dragging && 'bg-accent', horizontal ? 'inset-y-0 left-1/2 w-px -translate-x-1/2' : 'inset-x-0 top-1/2 h-px -translate-y-1/2')} />
-        <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-raised text-faint opacity-70 shadow-xs-surface transition-all duration-150 group-hover:scale-105 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', dragging && 'scale-105 border-accent/60 text-accent opacity-100 shadow-glow-accent', horizontal ? 'h-14 w-[13px] flex-col gap-[3px]' : 'h-[13px] w-14 flex-row gap-[3px]')}>
+        <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md border border-line bg-raised text-fg-tertiary opacity-80 shadow-xs-surface transition-colors duration-150 group-hover:border-accent/50 group-hover:text-accent group-hover:opacity-100 group-focus-visible:border-accent/60 group-focus-visible:text-accent group-focus-visible:opacity-100', dragging && 'border-accent/60 text-accent opacity-100', horizontal ? 'h-14 w-[13px] flex-col gap-[3px]' : 'h-[13px] w-14 flex-row gap-[3px]')}>
           {[0, 1, 2].map((i) => <span key={i} className="h-[3px] w-[3px] rounded-full bg-current" />)}
         </span>
       </div>

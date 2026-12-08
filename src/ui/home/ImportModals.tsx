@@ -38,7 +38,7 @@ export function ImportModals({ open, onClose }: { open: boolean; onClose: () => 
       navigateToProject(p.id)
     } catch (e) { toast.error('Import failed', e instanceof Error ? e.message : String(e)) }
   }
-  const row = 'press flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] shadow-xs-surface hover:shadow-md-surface'
+  const row = 'press flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-panel px-3 text-left text-[14px] transition-colors hover:bg-subtle'
   return (
     <>
       <input ref={zipInput} type="file" accept=".zip,application/zip" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onZip(f) }} />

@@ -43,7 +43,8 @@ describe('RecoveryCard (v3.4 streaming reliability)', () => {
   it('buttons are disabled while another request is busy, and the card hides while streaming or when nothing was cut off', () => {
     useChat.setState({ busy: true })
     const { rerender } = render(<RecoveryCard m={interrupted()} />)
-    expect(screen.getByRole('button', { name: /Resume/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Resume \/src\/App\.tsx/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Retry failed file only/ })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: /Retry failed file only/ }))
     expect(recover).not.toHaveBeenCalled()
     rerender(<RecoveryCard m={interrupted({ streaming: true })} />)

@@ -49,4 +49,23 @@ describe('Composer v3.2', () => {
     expect(screen.getByLabelText('Add')).toBeTruthy(); expect(screen.getByLabelText('Voice input')).toBeTruthy(); expect(screen.getByLabelText('Mode').textContent).toContain('Build'); expect(screen.getByLabelText('Send')).toBeTruthy()
     expect((screen.getByLabelText('Message') as HTMLTextAreaElement).placeholder).toBe('Ask for a change... (@ files, / skills)')
   })
+
+  it('keeps every composer action while using one solid primary send action', () => {
+    const { container } = render(<Composer value="Build a useful project" onChange={() => {}} images={[]} onImages={() => {}} onSubmit={() => {}} mode="build" onMode={() => {}} mentionPaths={['/src/App.tsx']} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    for (const label of [/Attach image/, /Mention a file/, /^Skills\//, /Enhance prompt/, /Rules library/]) expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    expect(container.querySelector('input[type="file"][accept="image/png,image/jpeg,image/webp"]')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voice input' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mode' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Select model' })).toBeInTheDocument()
+    const send = screen.getByRole('button', { name: 'Send' })
+    expect(send).not.toHaveClass('grad-accent')
+    expect(send).not.toHaveClass('shadow-glow-accent')
+  })
+
+  it('keeps Queue message and Stop generating separately available while busy', () => {
+    render(<Composer value="A queued follow-up" onChange={() => {}} images={[]} onImages={() => {}} onSubmit={() => {}} busy queueing onStop={() => {}} mode="build" onMode={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Queue message' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Stop generating' })).toBeEnabled()
+  })
 })

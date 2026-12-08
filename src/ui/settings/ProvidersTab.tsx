@@ -16,7 +16,7 @@ function VaultCard() {
   const v = useVault()
   const [pass, setPass] = useState('')
   return (
-    <div className="mb-6 rounded-2xl border border-line p-4">
+    <div className="mb-6 rounded-xl border border-line bg-panel p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <ShieldCheck size={18} className="mt-0.5 text-muted" />
@@ -26,12 +26,12 @@ function VaultCard() {
           </div>
         </div>
         {v.encrypted && !v.locked && <Button size="sm" onClick={() => v.lock()}><Lock size={13} />Lock now</Button>}
-        {v.locked && <Button size="sm" variant="primary" onClick={() => v.setUnlockOpen(true)}><Unlock size={13} />Unlock</Button>}
+        {v.locked && <Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={() => v.setUnlockOpen(true)}><Unlock size={13} />Unlock</Button>}
       </div>
       {!v.encrypted && (
         <form className="mt-3 flex gap-2" onSubmit={async (e) => { e.preventDefault(); try { await v.enable(pass); setPass(''); toast.success('Vault encrypted') } catch (err) { toast.error('Could not encrypt', String(err)) } }}>
           <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="New passphrase (min 6 characters)" className="h-8 text-xs" />
-          <Button size="sm" variant="primary" type="submit" disabled={pass.length < 6}>Encrypt</Button>
+          <Button size="sm" variant="accent" className="min-h-10 rounded-lg" type="submit" disabled={pass.length < 6}>Encrypt</Button>
         </form>
       )}
       {v.encrypted && !v.locked && <Button size="sm" variant="ghost" className="mt-2" onClick={async () => { await v.disable(); toast.info('Passphrase removed – keys stored unencrypted') }}>Remove passphrase</Button>}
@@ -79,7 +79,7 @@ function ProviderRow({ p }: { p: Def }) {
 function Group({ title, description, list, empty, limit = 60 }: { title: string; description?: string; list: Def[]; empty?: string; limit?: number }) {
   return (
     <Section title={title} description={description} right={<Badge>{list.length}</Badge>}>
-      <div className="divide-y divide-line rounded-2xl border border-line" data-provider-section={title}>
+      <div className="divide-y divide-line rounded-xl border border-line bg-panel" data-provider-section={title}>
         {list.length === 0 && <p className="px-3 py-5 text-center text-xs text-muted">{empty ?? 'Nothing here yet.'}</p>}
         {list.slice(0, limit).map((p) => <ProviderRow key={p.id} p={p} />)}
       </div>
@@ -105,7 +105,7 @@ export function ProvidersTab() {
     <div className="p-5">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-3">
         <div className="min-w-0"><p className="text-[13px] font-medium">Connect anything</p><p className="text-xs text-muted">OpenAI, Anthropic, Gemini or Ollama wire protocol — any base URL.</p></div>
-        <Button variant="primary" onClick={openNew} data-testid="add-custom-provider"><Plus size={14} />Add Custom Provider</Button>
+        <Button variant="accent" className="min-h-11 rounded-lg" onClick={openNew} data-testid="add-custom-provider"><Plus size={14} />Add Custom Provider</Button>
       </div>
       <VaultCard />
       <RegistryCard />
@@ -115,12 +115,12 @@ export function ProvidersTab() {
       <Group title="Local AI" description="Runs on your machine — no key needed. Allow browser origins (CORS)." list={local} />
       <Section title="All Providers" description={`Provider Directory · ${all.length} providers. Enter a key and the live model list is fetched automatically.`}>
         <div className="mb-3 space-y-2">
-          <Input value={q} onChange={(e) => { setQ(e.target.value); setLimit(120) }} placeholder={`Search ${all.length} providers…`} aria-label="Search providers" className="h-8 text-xs" />
+          <Input value={q} onChange={(e) => { setQ(e.target.value); setLimit(120) }} placeholder={`Search ${all.length} providers…`} aria-label="Search providers" className="h-10 rounded-lg text-xs" />
           <div className="scrollbar-none flex gap-1 overflow-x-auto" role="tablist" aria-label="Provider compatibility filter">
-            {FILTERS.map((f) => <button key={f.id} role="tab" aria-selected={filter === f.id} onClick={() => { setFilter(f.id); setLimit(120) }} className={cn('h-7 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors duration-150', filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg')}>{f.label}</button>)}
+            {FILTERS.map((f) => <button key={f.id} role="tab" aria-selected={filter === f.id} onClick={() => { setFilter(f.id); setLimit(120) }} className={cn('flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-medium transition-colors', filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:bg-subtle hover:text-fg')}>{f.label}</button>)}
           </div>
         </div>
-        <div className="divide-y divide-line rounded-2xl border border-line">
+        <div className="divide-y divide-line rounded-xl border border-line bg-panel">
           {list.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted">No providers in this view.</p>}
           {list.slice(0, limit).map((p) => <ProviderRow key={p.id} p={p} />)}
         </div>

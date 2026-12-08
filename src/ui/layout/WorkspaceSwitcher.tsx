@@ -28,8 +28,8 @@ export function WorkspaceSwitcherPill() {
   const openSheet = useApp((s) => s.openSheet)
   return (
     <button onClick={() => { haptic('tap'); openSheet('workspace') }} data-workspace-pill aria-label="Switch workspace" aria-haspopup="dialog"
-      className="press flex h-10 max-w-[60%] items-center gap-2 rounded-full bg-primary/90 py-1 pl-1.5 pr-3 shadow-xs-surface backdrop-blur-md hover:shadow-md-surface">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-fuchsia-500 text-[12px] font-semibold text-white">{workspace[0]}</span>
+      className="press flex h-10 max-w-[60%] items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1.5 pr-3 shadow-xs-surface transition-colors hover:bg-subtle">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-accent-fg">{workspace[0]}</span>
       <span className="t-label truncate font-medium">{workspace}</span>
       <ChevronDown size={14} className="shrink-0 text-fg-tertiary" />
     </button>
@@ -40,7 +40,7 @@ export function WorkspaceSwitcherPill() {
 export function AccountAvatarButton() {
   const openSheet = useApp((s) => s.openSheet)
   return (
-    <button onClick={() => { haptic('tap'); openSheet('account') }} data-account-avatar aria-label="Account menu" aria-haspopup="dialog" className="press flex h-10 w-10 items-center justify-center rounded-full bg-primary/90 shadow-xs-surface backdrop-blur-md hover:shadow-md-surface">
+    <button onClick={() => { haptic('tap'); openSheet('account') }} data-account-avatar aria-label="Account menu" aria-haspopup="dialog" className="press flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel shadow-xs-surface transition-colors hover:bg-subtle">
       <Avatar size={28} />
     </button>
   )
@@ -59,7 +59,7 @@ export function WorkspaceSheet() {
     <Modal open={sheet === 'workspace'} onClose={closeSheet} title="Workspaces" size="sm">
       <div data-workspace-sheet className="space-y-3">
         <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3 shadow-xs-surface">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-accent to-fuchsia-500 text-base font-semibold text-white">{workspace[0]}</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-base font-semibold text-accent-fg">{workspace[0]}</span>
           <div className="min-w-0 flex-1"><p className="t-label truncate font-medium">{workspace}</p><p className="t-meta text-fg-tertiary">{count} project{count === 1 ? '' : 's'} · {signedIn ? 'Cloud sync available' : 'Stored on this device'}</p></div>
           <span className="rounded-full bg-depth px-2 py-0.5 t-meta text-fg-secondary">Current</span>
         </div>
