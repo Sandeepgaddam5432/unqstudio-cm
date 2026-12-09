@@ -146,7 +146,7 @@ Application entry points.
 ### `src/App.tsx`
 
 **Purpose:** Root component: routes between Home and the Workspace by project id, mounts global overlays (Settings drawer, Command palette, onboarding, custom-provider studio, vault unlock, auth, toasts) and registers the global shortcuts (⌘K palette, ⌘E mode).  
-**Size:** 108 lines · React component module
+**Size:** 110 lines · React component module
 
 **Exports:**
 
@@ -3097,7 +3097,7 @@ Provider onboarding / key entry UI.
 ### `src/ui/ai/CustomProviderModal.tsx`
 
 **Purpose:** The “Add / Edit Custom Provider” studio: name, icon preset + accent, protocol selector, base URL, vault-stored key, custom headers, 1-click Test & Auto-Fetch Models with live preview, manual model IDs.  
-**Size:** 167 lines · React component module
+**Size:** 171 lines · React component module
 
 **Exports:**
 
@@ -3123,7 +3123,7 @@ Provider onboarding / key entry UI.
 ### `src/ui/ai/ProviderKeyForm.tsx`
 
 **Purpose:** Key entry with debounced live /models auto-fetch, Fetch Models button, error badges, custom model IDs, proxy warning.  
-**Size:** 106 lines · React component module
+**Size:** 107 lines · React component module
 
 **Exports:**
 
@@ -3655,7 +3655,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/Home.tsx`
 
 **Purpose:** Home entry: mobile renders the single-composer MobileHome; desktop uses a single-composer hero, recent projects, Templates & Showcase, and existing import/remix actions.  
-**Size:** 260 lines · React component module
+**Size:** 267 lines · React component module
 
 **Exports:**
 
@@ -3681,7 +3681,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/MobileHome.tsx`
 
 **Purpose:** Focused mobile Home: workspace pill + avatar, hero heading and solid composer over a restrained user-selected Aurora; no competing starter/template rows or duplicate FABs.  
-**Size:** 62 lines · React component module
+**Size:** 63 lines · React component module
 
 **Exports:**
 
@@ -3707,7 +3707,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/ProjectCard.tsx`
 
 **Purpose:** Project grid card with live thumbnail and hover-only star/actions on desktop.  
-**Size:** 50 lines · React component module
+**Size:** 51 lines · React component module
 
 **Exports:**
 
@@ -4060,7 +4060,7 @@ Design-system primitives (Floating-UI Dropdown/bottom sheet, Modal, Tabs, SplitP
 - `export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref)`
 - `export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref)`
 - `export function Select({ className, children, value, onChange, disabled, 'aria-label': ariaLabel }: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value'> & { value?: …`
-- `export function Label({ children, hint, className }: { children: ReactNode; hint?: ReactNode; className?: string })`
+- `export function Label({ children, hint, className, htmlFor }: { children: ReactNode; hint?: ReactNode; className?: string; htmlFor?: string })`
 - `export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: string; disabled?: boolean })`
 
 **Internal dependencies:** `src/lib/cn.ts`, `src/ui/primitives/SelectSheet.tsx`
@@ -4177,11 +4177,13 @@ Design-system primitives (Floating-UI Dropdown/bottom sheet, Modal, Tabs, SplitP
 ### `src/ui/primitives/Tabs.tsx`
 
 **Purpose:** Tabs and Segmented controls.  
-**Size:** 59 lines · React component module
+**Size:** 94 lines · React component module
 
 **Exports:**
 
 - `export interface TabItem<T extends string>`
+- `export type RovingOrientation = 'horizontal' | 'vertical' | 'both'`
+- `export function onRovingButtonKeyDown<T extends string>(`
 - `export function Tabs<T extends string>({ items, value, onChange, className, size = …`
 - `export function Segmented<T extends string>({ items, value, onChange, className, size = …`
 
@@ -4436,7 +4438,7 @@ Settings drawer tabs.
 ### `src/ui/settings/AppearancePanel.tsx`
 
 **Purpose:** Appearance settings: System/Light/Dark, Dashboard Background swatches + custom gradient, accent, haptics.  
-**Size:** 60 lines · React component module
+**Size:** 62 lines · React component module
 
 **Exports:**
 
@@ -4462,7 +4464,7 @@ Settings drawer tabs.
 ### `src/ui/settings/ConnectorsHub.tsx`
 
 **Purpose:** Categorised searchable Connectors hub with Add custom (providers / HTTP MCP).  
-**Size:** 159 lines · React component module
+**Size:** 160 lines · React component module
 
 **Exports:**
 
@@ -4528,7 +4530,7 @@ Settings drawer tabs.
 ### `src/ui/settings/ProvidersTab.tsx`
 
 **Purpose:** Providers settings: vault card, registry card, compatibility filter tabs (Configured/Browser-Ready/Local/Proxy/All), per-provider key form.  
-**Size:** 132 lines · React component module
+**Size:** 133 lines · React component module
 
 **Exports:**
 

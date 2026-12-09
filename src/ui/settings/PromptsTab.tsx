@@ -25,8 +25,8 @@ export function PromptsTab() {
     <div className="p-5">
       <Section title={draft.id ? 'Edit rule' : 'New rule'} description="Enabled rules are appended to every system prompt (Build, Plan and Ask).">
         <div className="space-y-3">
-          <div><Label>Name</Label><Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Brand voice" /></div>
-          <div><Label>Instruction</Label><Textarea rows={4} value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} placeholder="Always…" /></div>
+          <div><Label htmlFor="prompt-rule-name">Name</Label><Input id="prompt-rule-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Brand voice" /></div>
+          <div><Label htmlFor="prompt-rule-instruction">Instruction</Label><Textarea id="prompt-rule-instruction" rows={4} value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} placeholder="Always…" /></div>
           <div className="flex gap-2"><Button variant="accent" size="sm" className="min-h-10 rounded-lg" onClick={save} disabled={!draft.name.trim() || !draft.content.trim()}><Plus size={13} />{draft.id ? 'Update' : 'Add rule'}</Button>{draft.id && <Button size="sm" variant="ghost" className="min-h-10 rounded-lg" onClick={() => setDraft({ id: '', name: '', content: '', enabled: true })}>Cancel</Button>}</div>
         </div>
       </Section>

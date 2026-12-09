@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DISMISS_VELOCITY, RUBBER_LIMIT, rubberBand, shouldDismiss, velocityOf } from './sheetPhysics'
 import { BottomSheet } from './BottomSheet'
 import { Button } from './Button'
-import { Switch } from './Field'
+import { Input, Label, Switch } from './Field'
 import { Modal } from './Modal'
 import { Segmented, Tabs } from './Tabs'
 import { HAPTIC_PATTERNS, haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/lib/haptics'
@@ -35,6 +35,11 @@ describe('shared visual contracts', () => {
     expect(toggle).not.toHaveClass('grad-accent', 'shadow-glow-accent')
   })
 
+  it('associates visible labels with their form controls', () => {
+    render(<div><Label htmlFor="project-name-field">Project name</Label><Input id="project-name-field" /></div>)
+    expect(screen.getByLabelText('Project name')).toBe(screen.getByRole('textbox'))
+  })
+
   it('uses a solid semantic accent for the selected tab', () => {
     render(<Tabs items={[{ id: 'general', label: 'General' }, { id: 'privacy', label: 'Privacy' }]} value="privacy" onChange={vi.fn()} />)
     const selected = screen.getByRole('tab', { name: 'Privacy' })
@@ -51,6 +56,29 @@ describe('shared visual contracts', () => {
     expect(group).toHaveClass('rounded-xl')
     expect(group).not.toHaveClass('rounded-full')
     expect(selected).toHaveClass('rounded-lg', 'text-accent')
+  })
+
+  it('uses roving focus and arrow-key selection for tabs and segmented controls', () => {
+    const changeTab = vi.fn()
+    const tabs = [{ id: 'general', label: 'General' }, { id: 'privacy', label: 'Privacy' }, { id: 'account', label: 'Account' }]
+    render(<Tabs items={tabs} value="general" onChange={changeTab} />)
+    const general = screen.getByRole('tab', { name: 'General' })
+    const privacy = screen.getByRole('tab', { name: 'Privacy' })
+    expect(general).toHaveAttribute('tabindex', '0')
+    expect(privacy).toHaveAttribute('tabindex', '-1')
+    fireEvent.keyDown(general, { key: 'ArrowRight' })
+    expect(changeTab).toHaveBeenCalledWith('privacy')
+    expect(privacy).toHaveFocus()
+    fireEvent.keyDown(privacy, { key: 'End' })
+    expect(changeTab).toHaveBeenLastCalledWith('account')
+
+    const changeMode = vi.fn()
+    render(<Segmented items={[{ id: 'studio', label: 'Studio' }, { id: 'code', label: 'Code' }]} value="studio" onChange={changeMode} />)
+    const studio = screen.getByRole('radio', { name: 'Studio' })
+    const code = screen.getByRole('radio', { name: 'Code' })
+    fireEvent.keyDown(studio, { key: 'ArrowDown' })
+    expect(changeMode).toHaveBeenCalledWith('code')
+    expect(code).toHaveFocus()
   })
 
   it('keeps Command Palette keyboard selection and Escape with a solid selected row', () => {

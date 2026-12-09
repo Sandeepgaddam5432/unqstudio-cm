@@ -10,7 +10,7 @@ import { useCustomProviders } from '@/store/customProviders'
 import { matchesQuery, scoreModel } from '@/core/ai/modelSearch'
 import type { EnrichedModel } from '@/core/ai/modelFetcher'
 import type { ProviderDef } from '@/core/ai/providers'
-import { Spinner } from '@/ui/primitives'
+import { onRovingButtonKeyDown, Spinner } from '@/ui/primitives'
 import { ModelIcon } from '@/ui/icons/ModelIcon'
 import { ProviderIcon } from '@/ui/icons/ProviderIcon'
 import { GROUP_LABELS, GROUP_ORDER, canonicalModelKey, dedupeModels, groupModels, primaryTag } from './modelGroups'
@@ -239,9 +239,9 @@ export function ModelPicker({ close }: { close: () => void }) {
             <Search size={14} className="shrink-0" />
             <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onNavKey} role="combobox" aria-expanded="true" aria-controls="mp-rows" aria-autocomplete="list" aria-activedescendant={activeIdx >= 0 ? `mp-row-${activeIdx}` : undefined} placeholder="Search models, providers, vision, reasoning, free…" aria-label="Search models" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-tertiary" />
           </label>
-          <div className="scrollbar-none -mx-0.5 flex gap-1 overflow-x-auto px-0.5" role="tablist" aria-label="Provider filter" data-no-sheet-drag>
+          <div className="scrollbar-none -mx-0.5 flex gap-1 overflow-x-auto px-0.5" role="tablist" aria-orientation="horizontal" aria-label="Provider filter" data-no-sheet-drag>
             {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={cn('h-7 shrink-0 rounded-lg border px-3 text-[11.5px] font-medium transition-colors duration-150', tab === t.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
+              <button key={t.id} role="tab" aria-selected={tab === t.id} aria-controls="mp-rows" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} onKeyDown={(event) => onRovingButtonKeyDown(event, TABS, t.id, setTab, 'tab')} className={cn('h-9 shrink-0 rounded-lg border px-3 text-[11.5px] font-medium transition-colors duration-150 sm:h-7', tab === t.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
             ))}
           </div>
         </div>

@@ -42,12 +42,13 @@ export default function MobileHome() {
   return (
     <div data-hero data-home-single className="relative isolate flex h-full w-full flex-col overflow-hidden">
       <AuroraBackdrop className="-z-10" />
-      <header role="banner" data-mobile-home-header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-4 pb-2" style={{ paddingTop: 'calc(var(--sat, 0px) + 8px)' }}>
+      <header data-mobile-home-header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-4 pb-2" style={{ paddingTop: 'calc(var(--sat, 0px) + 8px)' }}>
         <WorkspaceSwitcherPill />
         <AccountAvatarButton />
       </header>
       <div className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingTop: 'calc(var(--sat, 0px) + 60px)', paddingBottom: 'calc(var(--sab, 0px) + 84px)' }}>
         <div className="m-auto flex w-full max-w-[672px] flex-col items-center" data-launch-stack>
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-fg-tertiary"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />YOUR AI BUILD SPACE</p>
           <h1 className="t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="text-accent">build</span> today?</h1>
           <div className="composer-float w-full text-left" data-hero-composer>
             <Composer variant="hero" value={prompt} onChange={setPrompt} images={images} onImages={setImages} onSubmit={() => void start()} busy={busy} allowEmptySubmit submitLabel="Create project" plusItems={plusItems}

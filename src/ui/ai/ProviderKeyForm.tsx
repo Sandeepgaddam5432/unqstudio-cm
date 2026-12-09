@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { AlertTriangle, Check, ExternalLink, KeyRound, Lock, Plus, RefreshCw, X } from 'lucide-react'
 import { Badge, Button, Input, Label, Spinner } from '@/ui/primitives'
 import { useVault, providerSecretName, getSecret } from '@/store/vault'
@@ -12,6 +12,7 @@ import { fetchLiveFor, modelsForProvider } from '@/store/aiConfig'
 export function ProviderKeyForm({ provider, onSaved }: { provider: ProviderDef; onSaved?: () => void }) {
   const vault = useVault()
   const settings = useSettings()
+  const fieldId = useId()
   const saved = getSecret(providerSecretName(provider.id))
   const [key, setKey] = useState('')
   const [url, setUrl] = useState(settings.baseUrls[provider.id] ?? '')
@@ -67,13 +68,13 @@ export function ProviderKeyForm({ provider, onSaved }: { provider: ProviderDef; 
       )}
       {!provider.noKey && (
         <div>
-          <Label hint={provider.keyUrl && <a href={provider.keyUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-accent">Get a key <ExternalLink size={10} /></a>}>API key {saved && <Badge tone="success" className="ml-1"><Check size={9} />saved</Badge>}</Label>
-          <Input type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder={saved ? '•••••••• (leave empty to keep)' : 'Paste your API key'} />
+          <Label htmlFor={`${fieldId}-api-key`} hint={provider.keyUrl && <a href={provider.keyUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-accent">Get a key <ExternalLink size={10} /></a>}>API key {saved && <Badge tone="success" className="ml-1"><Check size={9} />saved</Badge>}</Label>
+          <Input id={`${fieldId}-api-key`} type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder={saved ? '•••••••• (leave empty to keep)' : 'Paste your API key'} />
         </div>
       )}
       <div>
-        <Label hint={provider.baseUrl}>Base URL {(provider.local || provider.id === 'custom') ? '' : '(optional override)'}</Label>
-        <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={provider.baseUrl} spellCheck={false} />
+        <Label htmlFor={`${fieldId}-base-url`} hint={provider.baseUrl}>Base URL {(provider.local || provider.id === 'custom') ? '' : '(optional override)'}</Label>
+        <Input id={`${fieldId}-base-url`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={provider.baseUrl} spellCheck={false} />
       </div>
       {proxyOnly && (
         <div className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-xs text-muted"><AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" /><span><b className="text-fg">Requires Proxy / Gateway 🔌</b> — {provider.name} needs server-side credentials (IAM / signed requests), so it can’t be called directly from a browser. Use it through a gateway (e.g. OpenRouter) or set a custom base URL pointing at your own proxy.</span></div>
@@ -86,7 +87,7 @@ export function ProviderKeyForm({ provider, onSaved }: { provider: ProviderDef; 
           ))}
         </div>
         <div className="flex gap-2">
-          <Input value={newModel} onChange={(e) => setNewModel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addModel(newModel)} placeholder="Add a custom model ID…" className="h-8 text-xs" />
+          <Input value={newModel} aria-label="Add a custom model ID" onChange={(e) => setNewModel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addModel(newModel)} placeholder="Add a custom model ID…" className="h-8 text-xs" />
           <Button size="sm" onClick={() => addModel(newModel)}><Plus size={13} />Add</Button>
           <Button size="sm" onClick={fetchModels} disabled={proxyOnly || live?.status === 'loading' || (!provider.noKey && !key.trim() && !saved)} data-fetch-models>{live?.status === 'loading' ? <Spinner size={12} /> : <RefreshCw size={12} />}<span className="hidden sm:inline">Fetch Models</span></Button>
         </div>

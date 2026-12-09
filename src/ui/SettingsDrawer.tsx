@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { AppearancePanel } from '@/ui/settings/AppearancePanel'
 import { AccountTab } from '@/ui/settings/AccountTab'
-import { Drawer, Logo, Section, Segmented, SelectSheet, Switch } from '@/ui/primitives'
+import { Drawer, Logo, onRovingButtonKeyDown, Section, Segmented, SelectSheet, Switch } from '@/ui/primitives'
 import { useApp } from '@/store/app'
 import { useSettings } from '@/store/settings'
 import { ProvidersTab } from '@/ui/settings/ProvidersTab'
@@ -93,10 +93,10 @@ export default function SettingsDrawer() {
       <div className="flex h-full min-h-0 flex-col md:flex-row" data-settings-hub>
         <nav className="hidden w-52 shrink-0 overflow-y-auto border-r border-line p-2 md:block" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
           {SETTINGS_GROUPS.map((g) => (
-            <div key={g.label} className="mb-3">
+            <div key={g.label} role="group" aria-label={g.label} className="mb-3">
               <p className="px-2.5 pb-1 pt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">{g.label}</p>
               {g.items.map((t) => (
-                <button key={t.id} role="tab" aria-selected={active.id === t.id} onClick={() => openSettings(t.id)} className={cn('flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-medium transition-colors', active.id === t.id ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-subtle hover:text-fg')}>{t.label}</button>
+                <button key={t.id} id={`settings-tab-${t.id}`} role="tab" aria-selected={active.id === t.id} aria-controls="settings-panel" tabIndex={active.id === t.id ? 0 : -1} onClick={() => openSettings(t.id)} onKeyDown={(event) => onRovingButtonKeyDown(event, ALL, t.id, (id) => openSettings(id), 'tab', 'vertical')} className={cn('relative flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-medium transition-colors', active.id === t.id ? 'bg-accent/10 font-semibold text-accent' : 'text-muted hover:bg-subtle hover:text-fg')}>{active.id === t.id && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" />}{t.label}</button>
               ))}
             </div>
           ))}
@@ -104,7 +104,7 @@ export default function SettingsDrawer() {
         <div className="shrink-0 border-b border-line p-2 md:hidden">
           <SelectSheet value={active.id} onChange={(v) => openSettings(v)} aria-label="Settings section" title="Settings" className="w-full" options={SETTINGS_GROUPS.flatMap((g) => g.items.map((t) => ({ value: t.id, label: t.label, group: g.label })))} />
         </div>
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto" data-settings-panel>{active.render()}</div>
+        <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${active.id}`} tabIndex={0} className="min-h-0 min-w-0 flex-1 overflow-auto" data-settings-panel>{active.render()}</div>
       </div>
     </Drawer>
   )

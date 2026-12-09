@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  server: { host: '0.0.0.0', allowedHosts: ['.e2b.app'] },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     outDir: 'dist',

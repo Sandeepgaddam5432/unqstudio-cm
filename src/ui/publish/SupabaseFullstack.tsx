@@ -44,8 +44,8 @@ export function SupabaseFullstack({ tables }: { tables: Table[] | null }) {
         <div className="space-y-2 rounded-xl border border-line bg-panel p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium"><FileCode2 size={13} />SQL migration generator</p>
           <div className="grid gap-2 sm:grid-cols-[140px_1fr_auto]">
-            <div><Label>Table</Label><Input aria-label="Table name" value={table} onChange={(e) => setTable(e.target.value)} /></div>
-            <div><Label hint="name type [not null]">Columns</Label><Input aria-label="Columns" value={cols} onChange={(e) => setCols(e.target.value)} /></div>
+            <div><Label htmlFor="supabase-table-name">Table</Label><Input id="supabase-table-name" aria-label="Table name" value={table} onChange={(e) => setTable(e.target.value)} /></div>
+            <div><Label htmlFor="supabase-table-columns" hint="name type [not null]">Columns</Label><Input id="supabase-table-columns" aria-label="Columns" value={cols} onChange={(e) => setCols(e.target.value)} /></div>
             <div className="flex items-end"><Button size="sm" className="min-h-10 rounded-lg" onClick={generate}>Generate</Button></div>
           </div>
           {sql && (

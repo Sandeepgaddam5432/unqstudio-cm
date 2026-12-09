@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Plus, RefreshCw, Trash2, X } from 'lucide-react'
-import { Badge, ColorField, Button, Input, Label, Modal, Spinner } from '@/ui/primitives'
+import { Badge, ColorField, Button, Input, Label, Modal, onRovingButtonKeyDown, Spinner } from '@/ui/primitives'
 import { BrandGlyph } from '@/ui/icons/ProviderIcon'
 import type { BrandKey } from '@/ui/icons/brandSvgs'
 import { useCustomProviders } from '@/store/customProviders'
@@ -16,6 +16,8 @@ import { cn } from '@/lib/cn'
 
 type Row = { k: string; v: string }
 type Fetch = { status: 'idle' | 'loading' | 'ok' | 'error'; models: EnrichedModel[]; message?: string; ms?: number }
+const BRAND_OPTIONS = BRAND_PRESETS.map((id) => ({ id }))
+const PROTOCOL_OPTIONS = PROTOCOLS.map(({ kind }) => ({ id: kind }))
 
 /** First-class “+ Add Custom Provider” studio: 4 wire protocols, vault-held key + headers, live “Test & Auto-Fetch Models”. */
 export function CustomProviderModal() {
@@ -88,18 +90,20 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
       footer={<><Button variant="ghost" className="min-h-10 rounded-lg" onClick={onClose}>Cancel</Button><Button variant="accent" className="min-h-10 rounded-lg" onClick={() => void save()} data-testid="cp-save">{editing ? 'Save changes' : 'Add provider'}</Button></>}>
       <div className="space-y-4" data-testid="custom-provider-modal">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-          <div><Label>Provider name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="My Gateway" aria-label="Provider name" data-testid="cp-name" /></div>
+          <div><Label htmlFor="cp-name">Provider name</Label><Input id="cp-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="My Gateway" aria-label="Provider name" data-testid="cp-name" /></div>
           <div className="min-w-0">
             <Label>Icon & accent</Label>
-            <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Icon preset">
+            <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-orientation="horizontal" aria-label="Icon preset">
               {BRAND_PRESETS.map((b) => (
-                <button key={b} role="radio" aria-checked={brand === b} aria-label={`Icon ${b}`} onClick={() => setBrand(b)} className={cn('flex h-9 w-9 items-center justify-center rounded-lg border transition-colors', brand === b ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong hover:bg-subtle')}>
+                <button key={b} role="radio" aria-checked={brand === b} tabIndex={brand === b ? 0 : -1} aria-label={`Icon ${b}`} onClick={() => setBrand(b)} onKeyDown={(event) => onRovingButtonKeyDown(event, BRAND_OPTIONS, b, setBrand, 'radio', 'both')} className={cn('flex h-9 w-9 items-center justify-center rounded-lg border transition-colors', brand === b ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong hover:bg-subtle')}>
                   <BrandGlyph brand={b as BrandKey} size={15} accent={brand === b ? accent : undefined} />
                 </button>
               ))}
             </div>
             <div className="mt-1.5 flex items-center gap-1">
-              {ACCENT_PRESETS.map((c) => <button key={c} aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => setAccent(c)} className={cn('h-9 w-9 rounded-full border-2', accent === c ? 'border-fg ring-2 ring-accent/30 ring-offset-1 ring-offset-panel' : 'border-line')} style={{ background: c }} />)}
+              <div role="group" aria-label="Accent presets" className="flex items-center gap-1">
+                {ACCENT_PRESETS.map((c) => <button key={c} aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => setAccent(c)} className={cn('h-9 w-9 rounded-full border-2', accent === c ? 'border-fg ring-2 ring-accent/30 ring-offset-1 ring-offset-panel' : 'border-line')} style={{ background: c }} />)}
+              </div>
               <ColorField label="Custom accent colour" value={accent} onChange={setAccent} showValue={false} />
             </div>
           </div>
@@ -107,19 +111,19 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
 
         <div>
           <Label>Protocol</Label>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="radiogroup" aria-label="Wire protocol">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="radiogroup" aria-orientation="horizontal" aria-label="Wire protocol">
             {PROTOCOLS.map((p) => (
-              <button key={p.kind} role="radio" aria-checked={kind === p.kind} data-protocol={p.kind} onClick={() => setKind(p.kind)} className={cn('min-h-10 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors', kind === p.kind ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:border-line-strong hover:bg-subtle hover:text-fg')}>{p.label}</button>
+              <button key={p.kind} role="radio" aria-checked={kind === p.kind} tabIndex={kind === p.kind ? 0 : -1} data-protocol={p.kind} onClick={() => setKind(p.kind)} onKeyDown={(event) => onRovingButtonKeyDown(event, PROTOCOL_OPTIONS, p.kind, setKind, 'radio', 'both')} className={cn('min-h-10 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors', kind === p.kind ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:border-line-strong hover:bg-subtle hover:text-fg')}>{p.label}</button>
             ))}
           </div>
           <p className="mt-1.5 text-[11px] leading-snug text-muted">{info.hint} <span className="font-mono text-faint">{info.chatPath}</span></p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div><Label>Base URL</Label><Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={info.placeholder} aria-label="Base URL" data-testid="cp-url" /></div>
+          <div><Label htmlFor="cp-url">Base URL</Label><Input id="cp-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={info.placeholder} aria-label="Base URL" data-testid="cp-url" /></div>
           <div>
-            <Label>API key {noKey && <span className="text-faint">(not required)</span>}</Label>
-            <Input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} disabled={noKey} placeholder={editing && savedKey ? '•••••••• saved in Vault' : 'sk-…'} aria-label="API key" autoComplete="off" data-testid="cp-key" />
+            <Label htmlFor="cp-key">API key {noKey && <span className="text-faint">(not required)</span>}</Label>
+            <Input id="cp-key" type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} disabled={noKey} placeholder={editing && savedKey ? '•••••••• saved in Vault' : 'sk-…'} aria-label="API key" autoComplete="off" data-testid="cp-key" />
             <label className="mt-1 flex items-center gap-1.5 text-[11px] text-muted"><input type="checkbox" checked={noKey} onChange={(e) => setNoKey(e.target.checked)} />No API key needed (local / open proxy)</label>
           </div>
         </div>
@@ -153,9 +157,9 @@ function Form({ editing, onClose }: { editing: ReturnType<typeof useCustomProvid
         </div>
 
         <div>
-          <Label>Add Model ID <span className="text-faint">(for proxies that disable /models)</span></Label>
+          <Label htmlFor="cp-model-input">Add Model ID <span className="text-faint">(for proxies that disable /models)</span></Label>
           <div className="flex gap-1.5">
-            <Input value={modelInput} onChange={(e) => setModelInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addModel() } }} placeholder="e.g. my-model-v1" aria-label="Model ID" className="h-8 flex-1 text-xs" data-testid="cp-model-input" />
+            <Input id="cp-model-input" value={modelInput} onChange={(e) => setModelInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addModel() } }} placeholder="e.g. my-model-v1" aria-label="Model ID" className="h-8 flex-1 text-xs" data-testid="cp-model-input" />
             <Button size="sm" variant="secondary" onClick={addModel}><Plus size={12} />Add</Button>
           </div>
           {models.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{models.map((m) => <span key={m} className="inline-flex items-center gap-1 rounded-md bg-subtle px-1.5 py-0.5 font-mono text-[11px]">{m}<button aria-label={`Remove ${m}`} onClick={() => setModels(models.filter((x) => x !== m))}><Trash2 size={10} className="text-faint hover:text-danger" /></button></span>)}</div>}

@@ -32,6 +32,7 @@
 | V3.10 Security hardening + craft-floor polish — publish leak gate (git/static/zip), Supabase service-key guard, proxy Origin requirement, caret/placeholder contrast | ✅ done |
 | Milestone C immediate handoff tranche — interactive ask_user, persistent rules + Project Knowledge sync, Project Brain context ranking | ✅ done (unversioned) |
 | Whole-app UI craft pass (presentation-only; 3.10.0 unchanged) | ✅ implementation and runnable gates complete — Tasks 1–7 done; browser QA remains environment-limited because Chromium is unavailable |
+| Unversioned accessibility + landing/list continuation (3.10.0 unchanged) | ✅ skip/focus/keyboard/form associations, accessible project/chat controls, Home/Projects/Chats hierarchy; 62 files / 752 tests + typecheck, lint, docs and build pass; Chromium unavailable |
 
 Historical Milestone C handoff gates: `verify:docs` · `tsc --noEmit` · `eslint src` · Vitest 61 files / 729 tests · production build (catalog fetch skipped; committed snapshot used). Chromium E2E and live-LLM runs were not performed for that tranche. Unit tests need Node ≥ 22.
 
@@ -44,6 +45,13 @@ Historical Milestone C handoff gates: `verify:docs` · `tsc --noEmit` · `eslint
 - [x] Task 6 Publish/Share and Command Palette presentation polish; all existing tabs, SEO/QR, deploy/export/database actions, keyboard shortcuts, search and command behavior retained. Focused regressions passed (5 files / 34 tests); `npm run docs:map` and `npm run verify:docs` passed.
 - [x] Task 7 cross-surface regression and final runnable gates: added `whole-app-polish` Playwright coverage to `scripts/e2e.mjs`; `verify:docs`, typecheck, lint, full suite (62 files / 746 tests), and production build passed (catalog sync skipped; committed snapshot retained). `npx playwright install --list` found no browser executable and an earlier Chromium download failed with `ECONNRESET`; E2E/visual QA was skipped and is not claimed.
 - Historical pre-polish baseline after lockfile-only dependency restore: Vitest 61 files / 729 tests passed.
+
+## Unversioned continuation — keyboard access + landing/list hierarchy (2026-12-07)
+- [x] Hash-router-safe skip-to-main navigation, one main landmark, higher-contrast shared focus rings, and reduced-motion-aware skip-link transition.
+- [x] Reusable roving arrow/Home/End behavior and selected-only tab stops for shared tabs/segmented controls, Settings, ModelPicker, provider/connector filters, Appearance swatches, and custom-provider single-choice groups.
+- [x] Associate visible form labels with fields; expose separate named project/chat open and action buttons; refine desktop/mobile Home and Projects/Chats hierarchy. Add regressions for keyboard navigation, labels, Settings tabs, connector filters, and project/chat opening.
+- [x] Final runnable gates: typecheck, lint, Vitest 62 files / 752 tests, `verify:docs`, production build (catalog sync skipped; committed snapshot retained).
+- [ ] Chromium visual/E2E QA remains environment-limited: `npx playwright install --list` found no installed browser executable; no browser result is claimed.
 
 ## v3.3.0 — True Lovable mobile UX (M1–M6)
 - [x] M1 single-viewport Home + one FAB per tab · [x] M2 SwipePager + springs · [x] M3 model selector overhaul · [x] M4 Home→Chat fix, hammer removed · [x] M5 CORS proxy + URL normalisation · [x] M6 e2e (CDP touch) + docs/screenshots.

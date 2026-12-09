@@ -27,9 +27,9 @@ function LiveUrl({ projectId, url, setUrl }: { projectId: string; url: string; s
   const save = (v: string) => { setUrl(v); void getAdapter().kvSet(`liveUrl:${projectId}`, v.trim()) }
   return (
     <div data-live-url className="rounded-xl border border-line bg-panel p-3">
-      <Label>Live URL</Label>
+      <Label htmlFor="publish-live-url">Live URL</Label>
       <div className="flex gap-2">
-        <Input value={url} onChange={(e) => save(e.target.value)} placeholder="https://your-app.pages.dev" aria-label="Live URL" spellCheck={false} className="min-w-0 flex-1" />
+        <Input id="publish-live-url" value={url} onChange={(e) => save(e.target.value)} placeholder="https://your-app.pages.dev" aria-label="Live URL" spellCheck={false} className="min-w-0 flex-1" />
         <Button size="icon" variant="ghost" className="min-h-10 rounded-lg" disabled={!valid} aria-label="Copy live URL" onClick={() => { void navigator.clipboard?.writeText(url.trim()); setCopied(true); haptic('success'); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={15} className="text-success" /> : <Copy size={15} />}</Button>
         {valid && <a href={url.trim()} target="_blank" rel="noopener noreferrer" aria-label="Open live URL" className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-muted hover:bg-subtle"><ExternalLink size={15} /></a>}
       </div>
@@ -62,9 +62,9 @@ function SeoEditor() {
   }
   return (
     <div data-seo-editor className="space-y-3">
-      <div><Label>App title</Label><Input value={seo.title} onChange={(e) => setSeo({ ...seo, title: e.target.value })} aria-label="App title" /></div>
-      <div><Label>Meta description</Label><Textarea rows={3} value={seo.description} onChange={(e) => setSeo({ ...seo, description: e.target.value })} aria-label="Meta description" /><p className="mt-1 text-[11px] text-faint">{seo.description.length}/160 recommended</p></div>
-      <div><Label>Favicon (emoji or image URL)</Label><div className="flex items-center gap-2"><Input value={seo.favicon.startsWith('data:') ? '' : seo.favicon} onChange={(e) => setSeo({ ...seo, favicon: e.target.value })} placeholder="🚀" aria-label="Favicon" className="min-w-0 flex-1" />{fav && <img src={fav} alt="Favicon preview" className="h-8 w-8 rounded border border-line p-1" />}</div></div>
+      <div><Label htmlFor="seo-app-title">App title</Label><Input id="seo-app-title" value={seo.title} onChange={(e) => setSeo({ ...seo, title: e.target.value })} aria-label="App title" /></div>
+      <div><Label htmlFor="seo-meta-description">Meta description</Label><Textarea id="seo-meta-description" rows={3} value={seo.description} onChange={(e) => setSeo({ ...seo, description: e.target.value })} aria-label="Meta description" /><p className="mt-1 text-[11px] text-faint">{seo.description.length}/160 recommended</p></div>
+      <div><Label htmlFor="seo-favicon">Favicon (emoji or image URL)</Label><div className="flex items-center gap-2"><Input id="seo-favicon" value={seo.favicon.startsWith('data:') ? '' : seo.favicon} onChange={(e) => setSeo({ ...seo, favicon: e.target.value })} placeholder="🚀" aria-label="Favicon" className="min-w-0 flex-1" />{fav && <img src={fav} alt="Favicon preview" className="h-8 w-8 rounded border border-line p-1" />}</div></div>
       <div data-og-preview className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className="flex h-24 items-center justify-center bg-subtle text-3xl">{fav ? <img src={fav} alt="" className="h-10 w-10" /> : <Globe size={28} className="text-muted" />}</div>
         <div className="space-y-0.5 border-t border-line bg-panel p-3"><p className="text-[10px] uppercase tracking-wide text-fg-tertiary">your-app.pages.dev</p><p className="truncate text-sm font-semibold">{seo.title || 'Untitled app'}</p><p className="line-clamp-2 text-xs text-muted">{seo.description || 'Add a description so people know what your app does.'}</p></div>

@@ -59,6 +59,17 @@ describe('ModelPicker (virtualized)', () => {
     expect(screen.getByTestId('picker-add-custom')).toBeTruthy(); expect(screen.getByRole('button', { name: 'Refresh Catalog' })).toBeTruthy()
   })
 
+  it('uses one tab stop and arrow-key selection for the provider filter tabs', () => {
+    render(<ModelPicker close={() => {}} />)
+    const recommended = screen.getByRole('tab', { name: 'Recommended' })
+    const configured = screen.getByRole('tab', { name: 'Configured' })
+    expect(recommended).toHaveAttribute('tabindex', '0')
+    expect(configured).toHaveAttribute('tabindex', '-1')
+    fireEvent.keyDown(recommended, { key: 'ArrowRight' })
+    expect(configured).toHaveAttribute('aria-selected', 'true')
+    expect(configured).toHaveFocus()
+  })
+
   it('All Providers: 300+ providers but only a window of DOM rows', () => {
     const { container } = render(<ModelPicker close={() => {}} />)
     fireEvent.click(screen.getByRole('tab', { name: 'All Providers' }))
@@ -102,8 +113,12 @@ describe('Settings drawer — categorised navigation', () => {
     expect(SETTINGS_GROUPS.flatMap((g) => g.items.map((i) => i.label))).toEqual(['Providers Hub', 'Prompt Rules', 'Chat & Editor', 'Appearance', 'Sign In & Cloud Sync', 'Connections', 'Plugins & MCP', 'Data & Storage', 'Debug & Logs'])
     act(() => useApp.setState({ settingsOpen: true, settingsTab: 'appearance' }))
     render(<SettingsDrawer />)
-    expect(screen.getByRole('tab', { name: 'Appearance', selected: true })).toBeTruthy()
+    const appearance = screen.getByRole('tab', { name: 'Appearance', selected: true })
+    expect(appearance).toHaveAttribute('tabindex', '0')
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'settings-tab-appearance')
     expect(screen.getByLabelText('Settings section')).toBeTruthy()
+    fireEvent.keyDown(appearance, { key: 'ArrowDown' })
+    expect(screen.getByRole('tab', { name: 'Sign In & Cloud Sync', selected: true })).toHaveFocus()
     act(() => useApp.setState({ settingsOpen: false }))
   })
   it('legacy "general" id still resolves (to Chat & Editor)', () => {

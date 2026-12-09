@@ -101,8 +101,8 @@ export function FeaturesTab() {
       </Section>
 
       <Section title="Registry JSON" description="Declarative export/import of themes, templates, providers and MCP connectors. Templates can only be added here.">
-        <Label>JSON</Label>
-        <Textarea rows={6} value={json} onChange={(e) => setJson(e.target.value)} placeholder='{ "templates": [ { "name": "My starter", "files": { "/src/App.tsx": "…" } } ] }' className="font-mono text-[11px]" />
+        <Label htmlFor="registry-json">JSON</Label>
+        <Textarea id="registry-json" rows={6} value={json} onChange={(e) => setJson(e.target.value)} placeholder='{ "templates": [ { "name": "My starter", "files": { "/src/App.tsx": "…" } } ] }' className="font-mono text-[11px]" />
         <div className="mt-2 flex gap-2">
           <Button size="sm" onClick={() => setJson(JSON.stringify(reg, null, 2))}>Export current</Button>
           <Button size="sm" variant="accent" className="min-h-10 rounded-lg" disabled={!json.trim()} onClick={() => { try { const r = parseRegistry(JSON.parse(json)); s.set({ plugins: { themes: [...reg.themes, ...r.themes], templates: [...reg.templates, ...r.templates], providers: [...reg.providers, ...r.providers], mcp: [...reg.mcp, ...r.mcp] } }); toast.success('Registry imported', `${r.themes.length} themes · ${r.templates.length} templates · ${r.providers.length} providers · ${r.mcp.length} connectors`) } catch (e) { toast.error('Invalid registry', e instanceof Error ? e.message : String(e)) } }}>Import (merge)</Button>

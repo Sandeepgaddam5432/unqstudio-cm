@@ -14,7 +14,7 @@ export const FAQ: { q: string; a: string }[] = [
 export function AboutFaq() {
   return (
     <footer className="border-t border-line" aria-label="About UnQStudio">
-      <details className="group mx-auto w-full max-w-6xl px-4 py-4 sm:px-8" data-about-faq>
+      <details className="group mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8" data-about-faq>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs text-muted transition-colors duration-150 hover:text-fg [&::-webkit-details-marker]:hidden">
           <span>About &amp; FAQ — what is UnQStudio?</span>
           <ChevronDown size={14} className="transition-transform duration-150 group-open:rotate-180" />

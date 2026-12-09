@@ -20,18 +20,19 @@ export function ProjectCard({ p, onRename, onDelete }: { p: ProjectMeta; onRenam
     } catch (e) { toast.error('Export failed', e instanceof Error ? e.message : String(e)) }
   }
   return (
-    <div data-project-card onClick={() => navigateToProject(p.id)} className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-primary shadow-xs-surface ring-1 ring-line hover:ring-line-strong">
-      <div className="dot-grid relative flex aspect-video items-center justify-center overflow-hidden border-b border-line bg-subtle">
-        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top" /> : <span className="text-5xl font-semibold tracking-tight text-accent">{initial}</span>}
-        <button onClick={(e) => { e.stopPropagation(); void projects.update(p.id, { starred: !p.starred, updatedAt: p.updatedAt }) }} aria-label={p.starred ? 'Unstar project' : 'Star project'} aria-pressed={!!p.starred} className="press absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-panel text-muted shadow-xs-surface ring-1 ring-line md:opacity-0 md:transition-opacity md:duration-150 md:focus-visible:opacity-100 md:group-hover:opacity-100"><Star size={15} className={p.starred ? 'fill-accent text-accent' : 'text-muted'} /></button>
+    <article data-project-card className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-xs-surface transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-md-surface">
+      <button type="button" data-project-open onClick={() => navigateToProject(p.id)} aria-label={`Open project ${p.name}`} className="absolute inset-0 z-0 rounded-2xl" />
+      <div className="pointer-events-none relative z-10 flex aspect-video items-center justify-center overflow-hidden border-b border-line bg-subtle">
+        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top" /> : <span aria-hidden="true" className="text-5xl font-semibold tracking-tight text-accent">{initial}</span>}
+        <button type="button" onClick={() => void projects.update(p.id, { starred: !p.starred, updatedAt: p.updatedAt })} aria-label={p.starred ? `Unstar ${p.name}` : `Star ${p.name}`} aria-pressed={!!p.starred} className="press pointer-events-auto absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-panel text-muted shadow-xs-surface ring-1 ring-line md:opacity-0 md:transition-opacity md:duration-150 md:focus-visible:opacity-100 md:group-hover:opacity-100"><Star size={15} className={p.starred ? 'fill-accent text-accent' : 'text-muted'} /></button>
       </div>
-      <div className="flex items-start justify-between gap-2 p-3.5">
+      <div className="pointer-events-none relative z-10 flex items-start justify-between gap-2 p-3.5">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">{p.pinned && <Pin size={11} className="shrink-0 text-accent" />}<h3 className="truncate text-sm font-semibold">{p.name}</h3></div>
+          <div className="flex items-center gap-1.5">{p.pinned && <Pin aria-hidden="true" size={11} className="shrink-0 text-accent" />}<h3 title={p.name} className="truncate text-sm font-semibold">{p.name}</h3></div>
           <p className="mt-0.5 text-xs text-muted">Edited {timeAgo(p.updatedAt)}{p.forkOf ? ' · remix' : ''}</p>
         </div>
-        <div onClick={(e) => e.stopPropagation()} className="md:opacity-0 md:transition-opacity md:duration-150 md:focus-within:opacity-100 md:group-hover:opacity-100">
-          <Dropdown align="end" width={210} mobileSheet sheetTitle={p.name} trigger={<Button variant="ghost" size="icon" aria-label="Project actions"><MoreHorizontal size={16} /></Button>}
+        <div className="pointer-events-auto relative z-20 md:opacity-0 md:transition-opacity md:duration-150 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+          <Dropdown align="end" width={210} mobileSheet sheetTitle={p.name} trigger={<Button variant="ghost" size="icon" aria-label={`Project actions for ${p.name}`}><MoreHorizontal size={16} /></Button>}
             items={[
               { label: 'Open', icon: <Eye size={14} />, onSelect: () => navigateToProject(p.id) },
               { label: 'Rename', icon: <Pencil size={14} />, onSelect: onRename },
@@ -44,6 +45,6 @@ export function ProjectCard({ p, onRename, onDelete }: { p: ProjectMeta; onRenam
             ]} />
         </div>
       </div>
-    </div>
+    </article>
   )
 }

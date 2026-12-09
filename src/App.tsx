@@ -35,6 +35,7 @@ const SettingsDrawer = lazy(() => import('@/ui/SettingsDrawer'))
 export default function App() {
   const { theme, resolvedTheme, setResolvedTheme, settingsOpen, toggleMode, setPaletteOpen } = useApp()
   const [route, setRoute] = useState(() => parseRoute(location.hash))
+  const mainRef = useRef<HTMLElement>(null)
   const mobile = useIsMobile()
   const [skel, setSkel] = useState(false)
   const first = useRef(true)
@@ -83,13 +84,14 @@ export default function App() {
 
   return (
     <div className="flex h-full min-w-0">
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); mainRef.current?.focus() }}>Skip to main content</a>
       <AppSidebar />
-      <div className={cn('h-full min-w-0 flex-1 overflow-x-hidden', mobile && !route.projectId ? 'overflow-y-hidden' : 'overflow-y-auto')} data-app-main>
+      <main ref={mainRef} id="main-content" tabIndex={-1} className={cn('h-full min-w-0 flex-1 overflow-x-hidden', mobile && !route.projectId ? 'overflow-y-hidden' : 'overflow-y-auto')} data-app-main>
       <Suspense fallback={<ViewSkeleton kind={route.projectId ? 'workspace' : route.view} />}>
         {route.projectId ? <Workspace key={route.projectId} projectId={route.projectId} /> : mobile ? <MobileShell view={route.view} panes={{ home: <Home />, projects: <ProjectsView />, chats: <ChatsView /> }} /> : skel ? <ViewSkeleton kind={route.view} /> : route.view === 'projects' ? <ProjectsView /> : route.view === 'chats' ? <ChatsView /> : <Home />}
         {settingsOpen && <SettingsDrawer />}
       </Suspense>
-      </div>
+      </main>
       {mobile && !route.projectId && <MobileBottomNav view={route.view} />}
       <WorkspaceSheet />
       <AccountMenu />

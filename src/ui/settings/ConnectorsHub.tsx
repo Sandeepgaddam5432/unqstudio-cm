@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ExternalLink, Plus, Search, Trash2 } from 'lucide-react'
-import { Badge, Button, Input, Label, Modal, SelectSheet, Spinner, Switch } from '@/ui/primitives'
+import { Badge, Button, Input, Label, Modal, onRovingButtonKeyDown, SelectSheet, Spinner, Switch } from '@/ui/primitives'
 import { BrandGlyph } from '@/ui/icons/ProviderIcon'
 import { isBrandKey } from '@/ui/icons/modelFamily'
 import { CUSTOM_KINDS, testCustom, testExtra, validateCustom, type ConnectorDef, type CustomConnector, type CustomKind, type TestResult } from '@/core/connectors'
@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn'
 
 type Cat = 'Home' | 'All connectors' | 'Enabled' | 'Build' | 'Deploy' | 'Data' | 'AI' | 'Services'
 const PILLS: Cat[] = ['Home', 'All connectors', 'Enabled', 'Build', 'Deploy', 'Data', 'AI', 'Services']
+const PILL_ITEMS = PILLS.map((id) => ({ id }))
 const FEATURED = ['github', 'supabase', 'netlify', 'stripe', 'openai', 'vercel']
 
 export function BrandTile({ brand, size = 22 }: { brand: string; size?: number }) {
@@ -46,8 +47,8 @@ function ConnectorCard({ def }: { def: ConnectorDef }) {
       {open && (
         <div className="space-y-2.5 rounded-lg border border-line bg-subtle/40 p-3" data-connector-form>
           {def.fields.map((f) => (
-            <div key={f.key}><Label hint={f.optional ? 'optional' : undefined}>{f.label}</Label>
-              <Input type={f.secret ? 'password' : 'text'} autoComplete="off" spellCheck={false} aria-label={`${def.name} ${f.label}`} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} placeholder={connectorValues(def.id)[f.key] ? (f.secret ? '•••••••• (saved)' : connectorValues(def.id)[f.key]) : f.placeholder} /></div>
+            <div key={f.key}><Label htmlFor={`connector-${def.id}-${f.key}`} hint={f.optional ? 'optional' : undefined}>{f.label}</Label>
+              <Input id={`connector-${def.id}-${f.key}`} type={f.secret ? 'password' : 'text'} autoComplete="off" spellCheck={false} aria-label={`${def.name} ${f.label}`} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} placeholder={connectorValues(def.id)[f.key] ? (f.secret ? '•••••••• (saved)' : connectorValues(def.id)[f.key]) : f.placeholder} /></div>
           ))}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="accent" className="min-h-10 rounded-lg" onClick={doSave} disabled={!Object.values(vals).some((v) => v.trim())} data-connector-save>Save</Button>
@@ -99,10 +100,10 @@ function AddCustomModal({ open, onClose }: { open: boolean; onClose: () => void 
     <Modal open={open} onClose={onClose} title="Add custom connector" description="REST API, Webhook or Remote MCP server. Secrets are encrypted in the local Key Vault." size="md"
       footer={<><Button variant="ghost" className="min-h-10 rounded-lg" onClick={onClose}>Cancel</Button><Button variant="accent" className="min-h-10 rounded-lg" onClick={() => void submit()} data-custom-save>Add connector</Button></>}>
       <div className="space-y-3" data-custom-form>
-        <div><Label>Name</Label><Input aria-label="Connector name" value={name} onChange={(e) => setName(e.target.value)} placeholder="My billing API" /></div>
+        <div><Label htmlFor="custom-connector-name">Name</Label><Input id="custom-connector-name" aria-label="Connector name" value={name} onChange={(e) => setName(e.target.value)} placeholder="My billing API" /></div>
         <div><Label>Type</Label><SelectSheet<CustomKind> aria-label="Connector type" title="Connector type" className="w-full" value={kind} onChange={setKind} options={CUSTOM_KINDS.map((k) => ({ value: k.value, label: k.label, hint: k.hint }))} /></div>
-        <div><Label>Endpoint URL</Label><Input aria-label="Endpoint URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://api.example.com/v1" /></div>
-        <div className="grid grid-cols-2 gap-2"><div><Label hint="optional">Auth header</Label><Input aria-label="Auth header name" value={header} onChange={(e) => setHeader(e.target.value)} /></div><div><Label hint="optional">Secret / token</Label><Input type="password" autoComplete="off" aria-label="Auth header value" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Bearer …" /></div></div>
+        <div><Label htmlFor="custom-connector-url">Endpoint URL</Label><Input id="custom-connector-url" aria-label="Endpoint URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://api.example.com/v1" /></div>
+        <div className="grid grid-cols-2 gap-2"><div><Label htmlFor="custom-connector-header" hint="optional">Auth header</Label><Input id="custom-connector-header" aria-label="Auth header name" value={header} onChange={(e) => setHeader(e.target.value)} /></div><div><Label htmlFor="custom-connector-secret" hint="optional">Secret / token</Label><Input id="custom-connector-secret" type="password" autoComplete="off" aria-label="Auth header value" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Bearer …" /></div></div>
         {err && <p role="alert" className="text-xs text-danger">{err}</p>}
       </div>
     </Modal>
@@ -136,8 +137,8 @@ export function ConnectorsHub() {
             <div className="relative flex-1"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-quaternary" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search connectors" aria-label="Search connectors" className="h-11 pl-9" /></div>
             <button data-add-custom onClick={() => setAdding(true)} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-[13px] font-semibold text-accent-fg hover:bg-accent/90"><Plus size={14} />Add custom</button>
           </div>
-          <div className="hide-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Connector categories">
-            {PILLS.map((c) => <button key={c} role="tab" aria-selected={cat === c} data-connector-pill={c} onClick={() => setCat(c)} className={cn('press flex min-h-10 shrink-0 items-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors', cat === c ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-fg-secondary hover:bg-subtle')}>{c}</button>)}
+          <div className="hide-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="radiogroup" aria-orientation="horizontal" aria-label="Connector categories">
+            {PILLS.map((c) => <button key={c} role="radio" aria-checked={cat === c} tabIndex={cat === c ? 0 : -1} data-connector-pill={c} onClick={() => setCat(c)} onKeyDown={(event) => onRovingButtonKeyDown(event, PILL_ITEMS, c, setCat, 'radio', 'both')} className={cn('press flex min-h-10 shrink-0 items-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors', cat === c ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-fg-secondary hover:bg-subtle')}>{c}</button>)}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {list.map((s) => <ConnectorCard key={s.id} def={s} />)}

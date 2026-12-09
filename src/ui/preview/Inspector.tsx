@@ -66,7 +66,7 @@ export function InspectorForm() {
   }
 
   const num = (label: string, v: number, setV: (n: number) => void, key: string, apply: (n: number) => Record<string, string>) => (
-    <div><Label>{label}</Label><Input type="number" min={0} value={v} onChange={(e) => { const n = Number(e.target.value) || 0; setV(n); live(key, apply(n)) }} className="h-8 text-xs" /></div>
+    <div><Label htmlFor={`inspector-${key}`}>{label}</Label><Input id={`inspector-${key}`} type="number" min={0} value={v} onChange={(e) => { const n = Number(e.target.value) || 0; setV(n); live(key, apply(n)) }} className="h-8 text-xs" /></div>
   )
 
   return (
@@ -80,7 +80,7 @@ export function InspectorForm() {
         <button onClick={() => set({ selected: null })} className="text-faint hover:text-fg" aria-label="Close inspector"><X size={14} /></button>
       </div>
       <div className="space-y-2.5">
-        {sel.editableText && <div><Label>Text</Label><Input value={text} onChange={(e) => { setText(e.target.value); live('text', {}, { text: e.target.value }) }} className="h-8 text-xs" /></div>}
+        {sel.editableText && <div><Label htmlFor="inspector-text">Text</Label><Input id="inspector-text" value={text} onChange={(e) => { setText(e.target.value); live('text', {}, { text: e.target.value }) }} className="h-8 text-xs" /></div>}
         <div className="grid grid-cols-2 gap-2">
           <div><Label>Text color</Label><ColorField label="Text color" value={color} className="w-full" onChange={(hex) => { setColor(hex); live('color', { color: hex }) }} /></div>
           <div><Label>Background</Label><ColorField label="Background color" value={bg} className="w-full" onChange={(hex) => { setBg(hex); live('bg', { backgroundColor: hex }) }} /></div>

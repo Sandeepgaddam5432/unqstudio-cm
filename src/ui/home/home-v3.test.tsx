@@ -122,6 +122,31 @@ describe('Home hierarchy and entry points', () => {
   })
 })
 
+describe('accessible project and chat navigation', () => {
+  it('opens a project from a named button instead of a mouse-only card container', () => {
+    useProjects.setState({ projects: [meta('alpha')], loaded: true, refresh: async () => {} })
+    const { container } = render(<ProjectsView />)
+    const open = screen.getByRole('button', { name: 'Open project alpha' })
+    const actions = screen.getByRole('button', { name: 'Project actions for alpha' })
+    expect(container.querySelector('[data-project-card]')).toBeInTheDocument()
+    expect(open).toBeInTheDocument()
+    expect(open).not.toContainElement(actions)
+    fireEvent.click(open)
+    expect(location.hash).toBe('#/p/alpha')
+  })
+
+  it('opens a chat from a named button while keeping row actions separate', () => {
+    useProjects.setState({ projects: [meta('alpha', { updatedAt: Date.now() })], loaded: true, refresh: async () => {} })
+    const { container } = render(<ChatsView />)
+    const open = screen.getByRole('button', { name: /Open chat for alpha/ })
+    const actions = screen.getByRole('button', { name: 'Chat actions for alpha' })
+    expect(container.querySelector('[data-chat-row]')).toBeInTheDocument()
+    expect(open).not.toContainElement(actions)
+    fireEvent.click(open)
+    expect(location.hash).toBe('#/p/alpha')
+  })
+})
+
 describe('Projects and Chats empty states', () => {
   it('keeps the Projects empty guidance and next action compact', () => {
     const { container } = render(<ProjectsView />)

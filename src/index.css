@@ -255,8 +255,8 @@ html[data-nav-drag] [data-nav-indicator] { transition: none }
 /* ── Whole-app craft pass compatibility utilities ───────────────────────────
    Legacy class names render restrained semantic surfaces while older views are
    refreshed; no ambient wash, gradient brand, glow, lift, or entrance effect. */
-:root { --ring-focus: color-mix(in srgb, var(--c-accent) 55%, transparent); }
-.dark { --ring-focus: color-mix(in srgb, var(--c-accent) 60%, transparent); }
+:root { --ring-focus: color-mix(in srgb, var(--c-accent) 72%, var(--c-fg)); }
+.dark { --ring-focus: color-mix(in srgb, var(--c-accent) 72%, var(--c-fg)); }
 .grad-accent { background-image: none; background-color: var(--c-accent); }
 .grad-soft { background-image: none; background-color: color-mix(in srgb, var(--c-accent) 10%, var(--c-panel)); }
 .text-grad { background: none; color: var(--c-accent); }
@@ -269,4 +269,24 @@ html[data-nav-drag] [data-nav-indicator] { transition: none }
 @media (min-width: 768px) { .t-headline { font-size: 38px; line-height: 1.08; letter-spacing: -0.028em; } }
 :focus-visible { outline: 2px solid var(--ring-focus); outline-offset: 2px; }
 *::-webkit-scrollbar-thumb:hover { background: var(--c-line-strong); }
-@media (prefers-reduced-motion: reduce) { .animate-rise, .card-lift { animation: none; transition-duration: .01ms; } .card-lift:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .animate-rise, .card-lift { animation: none; transition-duration: .01ms; } .card-lift:hover { transform: none; } .skip-link { transition: none; } }
+
+/* Keyboard-first orientation: a visible, theme-aware way into the active screen. */
+.skip-link {
+  position: fixed;
+  top: calc(var(--sat, 0px) + 8px);
+  left: 8px;
+  z-index: 1000;
+  transform: translateY(calc(-100% - 16px));
+  border: 1px solid var(--c-line-strong);
+  border-radius: 10px;
+  background: var(--c-panel);
+  color: var(--c-fg);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-floating-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 150ms ease-out;
+}
+.skip-link:focus-visible { transform: translateY(0); }
+#main-content { scroll-margin-top: 1rem; }

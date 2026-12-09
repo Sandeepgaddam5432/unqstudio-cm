@@ -86,15 +86,15 @@ export function ThemeStudio() {
       </div>
 
       <div>
-        <Label hint={`${tokens.radius}px`}>Border radius</Label>
-        <input type="range" min={0} max={32} value={tokens.radius} onChange={(e) => commit({ ...tokens, radius: Number(e.target.value) })} className="w-full accent-[var(--c-accent)]" aria-label="Border radius" />
+        <Label htmlFor="theme-border-radius" hint={`${tokens.radius}px`}>Border radius</Label>
+        <input id="theme-border-radius" type="range" min={0} max={32} value={tokens.radius} onChange={(e) => commit({ ...tokens, radius: Number(e.target.value) })} className="w-full accent-[var(--c-accent)]" aria-label="Border radius" />
       </div>
 
       <div>
         <Label>Typography (Google Fonts)</Label>
         <Dropdown
           width={240}
-          trigger={<Button className="w-full justify-between" size="md"><span>{tokens.font}</span><ChevronDown size={13} /></Button>}
+          trigger={<Button className="w-full justify-between" size="md" aria-label={`Typography (Google Fonts), current font: ${tokens.font}`}><span>{tokens.font}</span><ChevronDown size={13} /></Button>}
           triggerClassName="w-full"
           content={(close) => (
             <div>

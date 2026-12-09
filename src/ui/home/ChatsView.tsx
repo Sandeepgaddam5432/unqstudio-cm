@@ -35,11 +35,11 @@ export default function ChatsView() {
 
   return (
     <div data-chats-view className="mx-auto min-h-full w-full max-w-3xl bg-base pb-40 md:px-8">
-      <header className="sticky top-0 z-20 bg-base px-4 pb-2 md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
-        <div className="flex h-12 items-center justify-between gap-2">
-          <div>
-            <h1 className="text-[22px] font-semibold tracking-tight">Chats</h1>
-            <p className="text-xs text-fg-tertiary">Every conversation with your AI studio.</p>
+      <header className="sticky top-0 z-20 bg-base px-4 pb-3 md:px-0" style={{ paddingTop: 'calc(var(--sat, 0px) + 12px)' }}>
+        <div className="flex min-h-12 items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight">Chats</h1>
+            <p className="mt-0.5 text-xs text-fg-tertiary">Every conversation with your AI studio.</p>
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Search chats" aria-pressed={searching} onClick={() => { setSearching((v) => !v); if (searching) setQ('') }}><Search size={18} /></Button>
@@ -69,27 +69,27 @@ export default function ChatsView() {
       {!projects.loaded ? (
         <div className="space-y-1 px-4 md:px-0">{[0, 1, 2, 3].map((i) => <div key={i} className="skel h-[72px]" />)}</div>
       ) : list.length === 0 ? (
-        <div className="mx-4 mt-4 px-4 py-5 text-center text-sm text-fg-tertiary md:mx-0" data-chat-empty>{q ? 'No chats match. Try a different search.' : empty[filter]}</div>
+        <div className="mx-4 mt-4 rounded-2xl border border-line bg-panel px-4 py-6 text-center text-sm text-fg-secondary md:mx-0" data-chat-empty>{q ? 'No chats match. Try a different search.' : empty[filter]}</div>
       ) : (
-        <ul className="divide-y divide-line" data-chat-list>
+        <ul className="divide-y divide-line md:space-y-1 md:divide-y-0" data-chat-list>
           {list.map((p) => {
             const unread = isUnread(p, seen)
             return (
-              <li key={p.id} data-chat-row onClick={() => open(p)} className="flex min-h-[72px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-depth/60 active:bg-depth md:rounded-xl md:px-3">
-                <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-full', unread ? 'bg-blue' : 'bg-transparent')} />
-                <div className="min-w-0 flex-1">
-                  <h3 className={cn('truncate text-[14px]', unread ? 'font-semibold' : 'font-medium')}>{p.name}</h3>
-                  <p className="t-meta mt-0.5 flex items-center gap-2 text-fg-tertiary">{new Date(p.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {timeAgo(p.updatedAt)}</p>
-                </div>
-                <span data-file-count className="t-meta inline-flex items-center gap-1 rounded-full bg-depth px-2 py-0.5 text-fg-secondary"><FileCode2 size={11} />{counts[p.id] ?? '…'}</span>
-                <div onClick={(e) => e.stopPropagation()}>
-                  <Dropdown align="end" width={200} mobileSheet sheetTitle={p.name} trigger={<Button variant="ghost" size="icon" aria-label="Chat actions"><MoreHorizontal size={17} /></Button>}
-                    items={[
-                      { label: 'Open chat', icon: <Eye size={14} />, onSelect: () => open(p) },
-                      unread ? { label: 'Mark as read', icon: <MailOpen size={14} />, onSelect: () => { markSeen(p.id); refreshSeen() } } : { label: 'Mark as unread', icon: <MailOpen size={14} />, onSelect: () => { markUnseen(p); refreshSeen() } },
-                      p.archived ? { label: 'Unarchive', icon: <ArchiveRestore size={14} />, onSelect: () => projects.update(p.id, { archived: false, updatedAt: p.updatedAt }) } : { label: 'Archive', icon: <Archive size={14} />, onSelect: () => projects.update(p.id, { archived: true, updatedAt: p.updatedAt }) },
-                    ]} />
-                </div>
+              <li key={p.id} data-chat-row className="group flex min-h-[72px] items-center gap-1 px-2 py-1 transition-colors hover:bg-subtle/60 active:bg-subtle md:rounded-xl md:border md:border-transparent md:px-3 md:hover:border-line md:hover:bg-panel">
+                <button type="button" data-chat-open onClick={() => open(p)} aria-label={`Open chat for ${p.name}${unread ? ', unread' : ''}`} className="press flex min-h-[64px] min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:bg-subtle">
+                  <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', unread ? 'bg-blue' : 'bg-transparent')} />
+                  <span className="min-w-0 flex-1">
+                    <span title={p.name} className={cn('block truncate text-[14px]', unread ? 'font-semibold' : 'font-medium')}>{p.name}</span>
+                    <span className="t-meta mt-0.5 flex items-center gap-2 text-fg-tertiary">{new Date(p.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {timeAgo(p.updatedAt)}</span>
+                  </span>
+                  <span data-file-count className="t-meta inline-flex shrink-0 items-center gap-1 rounded-full bg-depth px-2 py-0.5 text-fg-secondary"><FileCode2 size={11} />{counts[p.id] ?? '…'}</span>
+                </button>
+                <Dropdown align="end" width={200} mobileSheet sheetTitle={p.name} trigger={<Button variant="ghost" size="icon" aria-label={`Chat actions for ${p.name}`}><MoreHorizontal size={17} /></Button>}
+                  items={[
+                    { label: 'Open chat', icon: <Eye size={14} />, onSelect: () => open(p) },
+                    unread ? { label: 'Mark as read', icon: <MailOpen size={14} />, onSelect: () => { markSeen(p.id); refreshSeen() } } : { label: 'Mark as unread', icon: <MailOpen size={14} />, onSelect: () => { markUnseen(p); refreshSeen() } },
+                    p.archived ? { label: 'Unarchive', icon: <ArchiveRestore size={14} />, onSelect: () => projects.update(p.id, { archived: false, updatedAt: p.updatedAt }) } : { label: 'Archive', icon: <Archive size={14} />, onSelect: () => projects.update(p.id, { archived: true, updatedAt: p.updatedAt }) },
+                  ]} />
               </li>
             )
           })}

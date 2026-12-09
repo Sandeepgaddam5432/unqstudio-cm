@@ -134,20 +134,27 @@ function DesktopHome() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header role="banner" className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg px-4 py-2 sm:px-6">
-        <div className="flex items-center gap-2">
-          <Logo />
-          <span className="text-[15px] font-semibold tracking-tight">UnQStudio</span>
+      <header className="sticky top-0 z-20 border-b border-line bg-panel">
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <Logo size={24} />
+            <span className="text-[15px] font-semibold tracking-tight">UnQStudio</span>
+            <span aria-hidden="true" className="hidden h-4 w-px bg-line-strong sm:block" />
+            <span className="hidden text-xs font-medium text-fg-tertiary sm:block">AI Studio</span>
+          </div>
+          <AccountAvatarButton />
         </div>
-        <AccountAvatarButton />
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 sm:px-8">
-        <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-12 pt-12 text-center sm:-mx-8 sm:px-8 sm:pt-16" data-hero>
+      <div data-home-content className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 sm:px-6 lg:px-8">
+        <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-14 pt-14 text-center sm:-mx-6 sm:px-6 sm:pb-16 sm:pt-20 lg:-mx-8 lg:px-8" data-hero>
           <AuroraBackdrop className="-z-10" />
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-fg-tertiary">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />YOUR AI BUILD SPACE
+          </p>
           <h1 className="t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-accent">build</span> today?</h1>
           <p className="t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
-          <div ref={composerWrap} className="composer-float mt-8 w-full max-w-[672px] text-left" data-hero-composer>{composerEl}</div>
+          <div ref={composerWrap} className="composer-float mt-8 w-full max-w-[720px] text-left" data-hero-composer>{composerEl}</div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
             <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-accent" />Private by design</span>
             <span className="flex items-center gap-1.5"><Zap size={14} className="text-accent" />Live preview in seconds</span>
@@ -155,32 +162,32 @@ function DesktopHome() {
           </div>
         </section>
 
-        <section>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <section data-home-projects>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">Recent projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h2>
-              <p className="mt-0.5 text-xs text-fg-tertiary">Pick up right where you left off.</p>
+              <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">Recent projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h2>
+              <p className="mt-1 text-xs text-fg-tertiary">Pick up right where you left off.</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input ref={zipInput} type="file" accept=".zip,application/zip" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onZip(f) }} />
-              <Button size="sm" onClick={() => zipInput.current?.click()}><Upload size={13} />Import ZIP</Button>
-              <Button size="sm" onClick={() => setGhOpen(true)}><GitBranch size={13} />From GitHub</Button>
+              <Button size="sm" className="min-h-10 rounded-lg" onClick={() => zipInput.current?.click()}><Upload size={13} />Import ZIP</Button>
+              <Button size="sm" className="min-h-10 rounded-lg" onClick={() => setGhOpen(true)}><GitBranch size={13} />From GitHub</Button>
               <div className="relative">
                 <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects" className="h-8 w-44 pl-8 text-xs sm:w-56" aria-label="Search projects" />
+                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects" className="h-10 w-44 pl-8 text-xs sm:w-56" aria-label="Search projects" />
               </div>
             </div>
           </div>
           {!projects.loaded ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {[0, 1, 2, 3].map((i) => <div key={i} className="animate-pulse-soft h-48 rounded-2xl border border-line bg-panel" />)}
             </div>
           ) : filtered.length === 0 ? (
-            <div data-project-empty className="rounded-xl bg-panel px-4 py-5 text-center text-sm text-fg-secondary">
+            <div data-project-empty className="rounded-2xl border border-line bg-panel px-4 py-6 text-center text-sm text-fg-secondary">
               {projects.projects.length ? 'No projects match your search.' : 'No projects yet. Describe an idea above, explore the showcase below, or import a project.'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((p) => (
                 <ProjectCard key={p.id} p={p} onRename={() => { setRenaming(p); setRenameVal(p.name) }} onDelete={() => setDeleting(p)} />
               ))}
@@ -188,24 +195,24 @@ function DesktopHome() {
           )}
         </section>
 
-        <section id="showcase" className="mt-12" data-showcase>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <section id="showcase" className="mt-14" data-showcase>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-[17px] font-semibold tracking-tight">Templates &amp; Showcase</h2>
-              <p className="mt-0.5 text-xs text-fg-tertiary">Production-ready starting points — remix and make it yours.</p>
+              <h2 className="text-xl font-semibold tracking-tight">Templates &amp; Showcase</h2>
+              <p className="mt-1 text-xs text-fg-tertiary">Production-ready starting points — remix and make it yours.</p>
             </div>
             <div className="scrollbar-none -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 py-1" role="group" aria-label="Template categories">
               {SHOWCASE_CATEGORIES.map((c) => (
-                <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={cn('press min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-medium', category === c ? 'border-fg bg-fg text-bg' : 'border-line bg-panel text-muted hover:text-fg')}>{c}</button>
+                <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={cn('press min-h-10 shrink-0 rounded-full border px-3.5 text-xs font-medium transition-colors', category === c ? 'border-accent bg-accent text-accent-fg' : 'border-line bg-panel text-muted hover:border-line-strong hover:text-fg')}>{c}</button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {showcase.map((it) => <TemplateCard key={it.template.id} item={it} busy={busy} onPreview={() => setPreviewing(it)} onRemix={() => void remix(it)} />)}
             {showcase.length === 0 && <p className="col-span-full py-6 text-center text-sm text-fg-tertiary">No templates in this category yet.</p>}
           </div>
         </section>
-      </main>
+      </div>
       <AboutFaq />
 
       <Modal open={!!previewing} onClose={() => setPreviewing(null)} title={previewing?.template.name} description={previewing?.template.description} size="lg"

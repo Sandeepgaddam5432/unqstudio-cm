@@ -57,8 +57,8 @@ function Overview({ close }: { close: () => void }) {
   const zip = async () => { try { const { exportZip } = await import('@/core/vfs/zip'); downloadBlob(await exportZip(vfs.snapshot(), vfs.meta.name, { scaffold: true }), `${slugify(vfs.meta.name)}.zip`); toast.success('Runnable ZIP downloaded') } catch (e) { toast.error('Export failed', e instanceof Error ? e.message : String(e)) } }
   return (
     <div className="space-y-5" data-ps-section="overview">
-      <div><Label>Project name</Label><Input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()} aria-label="Project name" /></div>
-      <div><Label>Description</Label><Textarea rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} onBlur={() => void save()} aria-label="Project description" /></div>
+      <div><Label htmlFor="project-settings-name">Project name</Label><Input id="project-settings-name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()} aria-label="Project name" /></div>
+      <div><Label htmlFor="project-settings-description">Description</Label><Textarea id="project-settings-description" rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} onBlur={() => void save()} aria-label="Project description" /></div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="dot-grid flex aspect-[16/10] w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-subtle sm:w-40">{thumb ? <img src={thumb} alt="Project thumbnail" className="h-full w-full object-cover object-top" /> : <ImageIcon className="text-faint" />}</div>
         <Button className="min-h-10 rounded-lg" onClick={() => void refresh()}><RefreshCw size={13} />Refresh thumbnail</Button>

@@ -2,7 +2,7 @@ import { CustomProviderCards } from '@/ui/ai/CustomProviderCards'
 import { ProviderIcon } from '@/ui/icons/ProviderIcon'
 import { useState } from 'react'
 import { ChevronRight, Lock, Plus, ShieldCheck, Unlock } from 'lucide-react'
-import { Badge, Button, Input, Section, Switch } from '@/ui/primitives'
+import { Badge, Button, Input, onRovingButtonKeyDown, Section, Switch } from '@/ui/primitives'
 import { ProviderKeyForm } from '@/ui/ai/ProviderKeyForm'
 import { allProviders, isConfigured, isProviderEnabled, modelsForProvider } from '@/store/aiConfig'
 import { RegistryCard } from './registryUi'
@@ -43,6 +43,7 @@ type Filter = 'ready' | 'local' | 'proxy' | 'all'
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'ready', label: 'Browser-Ready' }, { id: 'local', label: 'Local' }, { id: 'proxy', label: 'Requires Proxy' }, { id: 'all', label: 'All Providers' },
 ]
+const FILTER_ITEMS = FILTERS.map(({ id }) => ({ id }))
 const FEATURED = ['openai', 'anthropic', 'gemini', 'openrouter', 'groq', 'deepseek', 'xai', 'mistral', 'together', 'fireworks', 'cerebras', 'moonshot']
 type Def = ReturnType<typeof allProviders>[number]
 
@@ -116,8 +117,8 @@ export function ProvidersTab() {
       <Section title="All Providers" description={`Provider Directory · ${all.length} providers. Enter a key and the live model list is fetched automatically.`}>
         <div className="mb-3 space-y-2">
           <Input value={q} onChange={(e) => { setQ(e.target.value); setLimit(120) }} placeholder={`Search ${all.length} providers…`} aria-label="Search providers" className="h-10 rounded-lg text-xs" />
-          <div className="scrollbar-none flex gap-1 overflow-x-auto" role="tablist" aria-label="Provider compatibility filter">
-            {FILTERS.map((f) => <button key={f.id} role="tab" aria-selected={filter === f.id} onClick={() => { setFilter(f.id); setLimit(120) }} className={cn('flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-medium transition-colors', filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:bg-subtle hover:text-fg')}>{f.label}</button>)}
+          <div className="scrollbar-none flex gap-1 overflow-x-auto" role="radiogroup" aria-orientation="horizontal" aria-label="Provider compatibility filter">
+            {FILTERS.map((f) => <button key={f.id} role="radio" aria-checked={filter === f.id} tabIndex={filter === f.id ? 0 : -1} onClick={() => { setFilter(f.id); setLimit(120) }} onKeyDown={(event) => onRovingButtonKeyDown(event, FILTER_ITEMS, f.id, (id) => { setFilter(id); setLimit(120) }, 'radio', 'both')} className={cn('flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-medium transition-colors', filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-panel text-muted hover:bg-subtle hover:text-fg')}>{f.label}</button>)}
           </div>
         </div>
         <div className="divide-y divide-line rounded-xl border border-line bg-panel">

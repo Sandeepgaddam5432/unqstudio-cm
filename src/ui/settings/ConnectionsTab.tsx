@@ -36,8 +36,8 @@ function ServiceCard({ def }: { def: ServiceDef }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {def.fields.map((f) => (
           <div key={f.key}>
-            <Label hint={f.optional ? 'optional' : undefined}>{f.label}</Label>
-            <Input type={f.secret ? 'password' : 'text'} autoComplete="off" spellCheck={false} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} placeholder={saved[f.key] ? (f.secret ? '•••••••• (saved)' : saved[f.key]) : f.placeholder} />
+            <Label htmlFor={`connection-${def.id}-${f.key}`} hint={f.optional ? 'optional' : undefined}>{f.label}</Label>
+            <Input id={`connection-${def.id}-${f.key}`} type={f.secret ? 'password' : 'text'} autoComplete="off" spellCheck={false} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} placeholder={saved[f.key] ? (f.secret ? '•••••••• (saved)' : saved[f.key]) : f.placeholder} />
           </div>
         ))}
       </div>
