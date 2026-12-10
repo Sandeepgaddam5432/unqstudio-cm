@@ -6,8 +6,8 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm'
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-fg text-bg font-semibold shadow-xs-surface hover:opacity-90 active:opacity-80',
-  accent: 'bg-accent text-accent-fg font-semibold shadow-xs-surface hover:bg-accent/90 active:bg-accent/80',
-  secondary: 'bg-panel text-fg border border-line shadow-xs-surface hover:border-line-strong hover:bg-raised',
+  accent: 'bg-accent text-accent-fg font-semibold shadow-xs-surface hover:bg-accent/92 hover:shadow-md-surface active:brightness-95',
+  secondary: 'bg-panel text-fg border border-line shadow-xs-surface hover:border-line-strong hover:bg-raised hover:shadow-md-surface',
   ghost: 'text-muted hover:text-fg hover:bg-subtle',
   danger: 'bg-danger/10 text-danger border border-danger/30 shadow-xs-surface hover:bg-danger/20',
 }

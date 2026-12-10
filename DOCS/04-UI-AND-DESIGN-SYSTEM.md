@@ -6,7 +6,7 @@ CSS variables drive Tailwind 4 theme colours: `bg`, `panel`, `subtle`, `fg`, `mu
 - **Paper Light**: warm white surfaces, same hairline rhythm.
 - Typography: Geist Variable (UI), Geist Mono Variable (code), with Inter / JetBrains Mono fallbacks. Micro-transitions stay brief and state-driven; popover `animate-pop`, sheet `animate-sheet`, backdrop `animate-fade`.
 - Focus: `focus-visible:ring-2 ring-accent/30`; inputs `focus-within:ring-accent/20`. The ring follows the active semantic accent, including the optional warm preset.
-- Current surfaces are solid and token-based: gradients, ambient page washes, glow shadows, routine hover lift, and staggered entrance motion are not part of the refreshed UI. Only popovers, sheets, and dialogs retain restrained overlay separation; loading shimmer and brief user-triggered transitions remain.
+- Surfaces retain UnQStudio's native Obsidian Dark / Paper Light OKLCH depth ladder, solid semantic `bg-accent` primary CTAs with tactile elevation, and Geist typography while adding refined layered depth: frosted `.glass-pill` / translucent headers (`Home`, `TopBar`, `AppSidebar`, `ChatPanel`, `PreviewToolbar`), sculpted `.composer-float` focus halos, pill-rail viewport switchers, `shadow-xl-surface` floating dialogs/drawers (`Modal`, `Drawer`, `PublishSheet`), gentle `.card-lift` (`-2px`) on cards, and reduced-motion-safe `.animate-rise` entrances.
 
 ## Adaptive Dual Workspace
 - **Studio Mode** (default): Chat | Preview/Theme/History (`SplitPane`, ratio persisted).

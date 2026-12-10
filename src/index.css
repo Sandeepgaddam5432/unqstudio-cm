@@ -252,19 +252,37 @@ input.color-hue::-moz-range-thumb { height: 14px; width: 14px; border-radius: 99
 html[data-nav-drag] [data-nav-indicator] { transition: none }
 @media (prefers-reduced-motion: reduce) { .animate-ws-in, .animate-ws-out { animation-duration: 1ms } [data-nav-indicator] { transition-duration: 1ms } }
 
-/* ── Whole-app craft pass compatibility utilities ───────────────────────────
-   Legacy class names render restrained semantic surfaces while older views are
-   refreshed; no ambient wash, gradient brand, glow, lift, or entrance effect. */
+/* ── Native UnQStudio depth & tactile elevation polish ───────────────────── */
 :root { --ring-focus: color-mix(in srgb, var(--c-accent) 72%, var(--c-fg)); }
 .dark { --ring-focus: color-mix(in srgb, var(--c-accent) 72%, var(--c-fg)); }
-.grad-accent { background-image: none; background-color: var(--c-accent); }
-.grad-soft { background-image: none; background-color: color-mix(in srgb, var(--c-accent) 10%, var(--c-panel)); }
-.text-grad { background: none; color: var(--c-accent); }
-.shadow-glow-accent { box-shadow: var(--shadow-surface-xs); }
-.card-lift { transition: box-shadow 150ms ease, border-color 150ms ease; }
-.card-lift:hover { transform: none; }
-.animate-rise { animation: none; }
-.rise-1, .rise-2, .rise-3, .rise-4 { animation-delay: 0s; }
+.grad-accent { background-color: var(--c-accent); background-image: linear-gradient(135deg, var(--c-accent) 0%, color-mix(in oklch, var(--c-accent) 78%, #a855f7) 100%); }
+.grad-soft { background-image: linear-gradient(180deg, color-mix(in srgb, var(--c-accent) 11%, var(--c-panel)), var(--c-panel)); }
+.text-grad { background-image: linear-gradient(135deg, var(--c-accent) 0%, color-mix(in oklch, var(--c-accent) 72%, #38bdf8) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shadow-glow-accent { box-shadow: var(--shadow-surface-xs), 0 6px 20px -6px color-mix(in srgb, var(--c-accent) 42%, transparent); }
+.glass-pill {
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  background: var(--bg-translucent);
+  border: 1px solid var(--c-line);
+  border-radius: 9999px;
+  box-shadow: var(--shadow-floating-md);
+}
+.composer-float {
+  border: 1px solid var(--c-line);
+  border-radius: 1.5rem;
+  background: var(--c-panel);
+  box-shadow: var(--shadow-surface-md);
+  transition: box-shadow 220ms var(--ease-spatial), border-color 180ms ease;
+}
+.composer-float:focus-within {
+  border-color: color-mix(in srgb, var(--c-accent) 48%, var(--c-line-strong));
+  box-shadow: var(--shadow-floating-md), 0 0 0 3px color-mix(in srgb, var(--c-accent) 14%, transparent);
+}
+.card-lift { transition: transform 200ms var(--ease-spatial), box-shadow 200ms var(--ease-spatial), border-color 160ms ease; }
+.card-lift:hover { transform: translateY(-2px); border-color: var(--c-line-strong); box-shadow: var(--shadow-surface-md); }
+@keyframes unq-rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: unq-rise 360ms var(--ease-spatial) both; }
+.rise-1 { animation-delay: 45ms; } .rise-2 { animation-delay: 90ms; } .rise-3 { animation-delay: 135ms; } .rise-4 { animation-delay: 180ms; }
 .t-headline { font-size: 27px; line-height: 1.18; letter-spacing: -0.02em; }
 @media (min-width: 768px) { .t-headline { font-size: 38px; line-height: 1.08; letter-spacing: -0.028em; } }
 :focus-visible { outline: 2px solid var(--ring-focus); outline-offset: 2px; }

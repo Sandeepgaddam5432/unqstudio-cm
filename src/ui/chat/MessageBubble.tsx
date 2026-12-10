@@ -14,7 +14,7 @@ export function ToolCard({ seg }: { seg: ToolSeg }) {
   const lines = seg.body ? seg.body.split('\n') : []
   const hasBody = seg.pairs.length > 0 || lines.length > 0
   return (
-    <div data-tool-card={seg.tool} className="glass my-2 overflow-hidden rounded-2xl text-xs">
+    <div data-tool-card={seg.tool} className="glass my-2 overflow-hidden rounded-2xl text-xs shadow-xs-surface transition-colors hover:border-line-strong">
       <button onClick={() => hasBody && setOpen((o) => !o)} aria-expanded={open} className="flex min-h-[40px] w-full items-center gap-2.5 px-3 py-2 text-left">
         <span className="text-muted">{ICON[seg.tool]}</span>
         <span className="font-medium">{seg.tool === 'Patch' ? 'Patch' : seg.tool}</span>

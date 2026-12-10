@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : 'Dialog'}
         className={cn(
-          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] glass-pop shadow-md-surface sm:rounded-[24px]',
+          'animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] glass-pop shadow-xl-surface sm:rounded-[24px]',
           sizes[size],
         )}
       >
@@ -85,7 +85,7 @@ export function Drawer({ open, onClose, title, children, width = 760 }: { open: 
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : 'Side panel'}
         style={{ width: `min(${width}px, 100vw)` }}
-        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0 shadow-md-surface"
+        className="animate-slide relative flex h-full flex-col glass-pop rounded-none border-y-0 border-r-0 shadow-xl-surface"
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-subtle/60 px-5">
           <h2 id={title ? titleId : undefined} className="text-[15px] font-semibold tracking-tight">{title}</h2>

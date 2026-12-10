@@ -134,7 +134,7 @@ function DesktopHome() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-panel">
+      <header className="sticky top-0 z-20 border-b border-line bg-panel/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Logo size={24} />
@@ -149,12 +149,12 @@ function DesktopHome() {
       <div data-home-content className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 sm:px-6 lg:px-8">
         <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-14 pt-14 text-center sm:-mx-6 sm:px-6 sm:pb-16 sm:pt-20 lg:-mx-8 lg:px-8" data-hero>
           <AuroraBackdrop className="-z-10" />
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-fg-tertiary">
+          <p className="animate-rise glass-pill mb-3.5 inline-flex items-center gap-2 px-3.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-fg-secondary">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />YOUR AI BUILD SPACE
           </p>
-          <h1 className="t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-accent">build</span> today?</h1>
-          <p className="t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
-          <div ref={composerWrap} className="composer-float mt-8 w-full max-w-[720px] text-left" data-hero-composer>{composerEl}</div>
+          <h1 className="animate-rise rise-1 t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-grad">build</span> today?</h1>
+          <p className="animate-rise rise-2 t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
+          <div ref={composerWrap} className="animate-rise rise-3 composer-float mt-8 w-full max-w-[720px] text-left" data-hero-composer>{composerEl}</div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
             <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-accent" />Private by design</span>
             <span className="flex items-center gap-1.5"><Zap size={14} className="text-accent" />Live preview in seconds</span>

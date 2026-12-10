@@ -167,7 +167,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
   const canSend = !!value.trim() || !!allowEmptySubmit
   return (
     <div
-      className={cn('relative min-w-0 rounded-2xl border border-line bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-accent/40 focus-within:ring-2 focus-within:ring-accent/20', hero ? 'composer-float p-3' : 'p-2.5', drag && 'ring-2 ring-accent')}
+      className={cn('relative min-w-0 rounded-2xl border border-line bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-accent/40 focus-within:ring-2 focus-within:ring-accent/20', hero ? 'composer-float p-3' : 'p-2.5 shadow-xs-surface focus-within:shadow-md-surface', drag && 'ring-2 ring-accent')}
       data-composer={variant}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
@@ -231,7 +231,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
           {onMode && (
             <Dropdown align="start" width={288} mobileSheet sheetTitle="Mode" triggerClassName="shrink-0"
-              trigger={<button type="button" aria-label="Mode" data-mode-trigger className="press flex h-8 items-center gap-1 rounded-lg border border-line bg-subtle px-2.5 text-[13px] font-medium text-fg-secondary hover:bg-raised">{MODE_LABEL[modeOf]}<ChevronDown size={13} className="text-muted" /></button>}
+              trigger={<button type="button" aria-label="Mode" data-mode-trigger className="press flex h-8 items-center gap-1 rounded-lg border border-line bg-subtle px-2.5 text-[13px] font-medium text-fg-secondary shadow-xs-surface transition-colors hover:bg-raised">{MODE_LABEL[modeOf]}<ChevronDown size={13} className="text-muted" /></button>}
               content={(close) => (
                 <div className="p-1" role="menu" data-mode-menu>
                   {MODES.map((m) => (
@@ -249,7 +249,7 @@ export function Composer({ value, onChange, images, onImages, onSubmit, busy, on
           {busy ? (
             <>{queueing && value.trim() && <button onClick={onSubmit} aria-label="Queue message" data-queue-send className="press flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-subtle text-fg-secondary hover:bg-raised"><ArrowUp size={17} /></button>}<button onClick={onStop} aria-label="Stop generating" className="press flex h-9 w-9 items-center justify-center rounded-lg bg-fg-primary text-bg"><Square size={13} fill="currentColor" /></button></>
           ) : (
-            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg transition-colors hover:bg-accent/90 disabled:opacity-35">{submitIcon ?? <ArrowUp size={17} />}</button>
+            <button onClick={onSubmit} disabled={!canSend} aria-label={submitLabel ?? 'Send'} data-composer-send {...(hero ? { 'data-hero-send': '' } : {})} className="press flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg shadow-xs-surface transition-all hover:bg-accent/92 hover:shadow-md-surface active:brightness-95 disabled:opacity-35 disabled:shadow-none">{submitIcon ?? <ArrowUp size={17} />}</button>
           )}
         </div>
       </div>

@@ -21,7 +21,7 @@ function Row({ p, active, onPick }: { p: ProjectMeta; active: boolean; onPick: (
   return (
     <li>
       <button onClick={onPick} data-sidebar-project={p.id} aria-current={active ? 'page' : undefined} className={cn('press group flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-all duration-200', active ? 'bg-accent/12 shadow-xs-surface ring-1 ring-accent/20' : 'hover:bg-subtle')}>
-        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-[12px] font-semibold text-accent">{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-[12px] font-semibold text-accent ring-1 ring-accent/15 transition-colors group-hover:bg-accent/15">{p.name.trim()[0]?.toUpperCase() ?? '?'}</span>
         <span className="min-w-0 flex-1">
           <span className={cn('flex items-center gap-1.5 truncate text-[13px]', active ? 'font-semibold text-fg' : 'font-medium text-fg-secondary group-hover:text-fg')}>{p.starred && <Star size={11} className="shrink-0 fill-accent text-accent" />}<span className="truncate">{p.name}</span></span>
           <span className="block truncate text-[11px] text-faint">{timeAgo(p.updatedAt)}</span>
@@ -67,7 +67,7 @@ function Content({ collapsed, close }: { collapsed: boolean; close?: () => void 
         <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent ring-1 ring-accent/20">v3.10</span>
       </div>
       <div className="space-y-2 px-3 pt-1">
-        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 text-[14px] font-semibold text-accent-fg shadow-xs-surface transition-colors hover:bg-accent/90 active:bg-accent/80"><Plus size={16} />New Project</button>
+        <button onClick={done(() => { navigateHome(); setTimeout(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus(), 150) })} className="press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 text-[14px] font-semibold text-accent-fg shadow-xs-surface transition-all hover:bg-accent/92 hover:shadow-md-surface active:brightness-95"><Plus size={16} />New Project</button>
         <div className="relative">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects in sidebar" className="h-10 w-full rounded-xl border border-line bg-subtle/70 pl-8 pr-2 text-[13px] shadow-xs-surface outline-none transition-all placeholder:text-fg-tertiary focus:border-accent/60 focus:ring-2 focus:ring-accent/25" />
@@ -141,7 +141,7 @@ export function AppSidebar() {
         {sidebarOpen && (
           <div className="fixed inset-0 z-[80]" data-sidebar-drawer role="dialog" aria-modal="true" aria-label="Navigation">
             <div className="animate-fade absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} data-sidebar-backdrop />
-            <aside onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY } }} onPointerMove={(e) => swipe(e, 'close')} onPointerUp={() => { start.current = null }} style={{ touchAction: 'pan-y' }} className="animate-slide-left absolute inset-y-0 left-0 flex w-[min(86vw,320px)] flex-col border-r border-line bg-panel shadow-pop">
+            <aside onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY } }} onPointerMove={(e) => swipe(e, 'close')} onPointerUp={() => { start.current = null }} style={{ touchAction: 'pan-y' }} className="animate-slide-left absolute inset-y-0 left-0 flex w-[min(86vw,320px)] flex-col border-r border-line bg-panel/95 backdrop-blur-xl shadow-xl-surface">
               <Content collapsed={false} close={() => setSidebarOpen(false)} />
             </aside>
           </div>
@@ -150,7 +150,7 @@ export function AppSidebar() {
     )
   }
   return (
-    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
+    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel/95 backdrop-blur-md transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
       <Content collapsed={sidebarCollapsed} />
       {!sidebarCollapsed && (
         <div role="separator" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset" data-sidebar-resize onPointerDown={startSidebarDrag} onDoubleClick={() => { setSideW(256); localStorage.setItem('unq.sidebarW', '256') }} className="group absolute inset-y-0 -right-[7px] z-20 w-[14px] cursor-col-resize touch-none select-none outline-none focus-visible:bg-accent/10">
@@ -160,7 +160,7 @@ export function AppSidebar() {
           </span>
         </div>
       )}
-      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-sm hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
+      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-xs-surface transition-all hover:border-line-strong hover:bg-raised hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
     </aside>
   )
 }

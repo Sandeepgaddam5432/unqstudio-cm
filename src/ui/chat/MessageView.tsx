@@ -46,7 +46,7 @@ function OpCard({ op, msgId }: { op: OpRecord; msgId: string }) {
   }
   const exists = vfs?.has(op.path)
   return (
-    <div className={cn('my-1.5 flex items-start gap-2.5 rounded-xl border px-3 py-2 text-xs', op.status === 'failed' ? 'border-danger/30 bg-danger/5' : op.status === 'skipped-locked' || op.status === 'interrupted' ? 'border-warn/30 bg-warn/5' : 'border-line bg-panel')}>
+    <div className={cn('my-1.5 flex items-start gap-2.5 rounded-xl border px-3 py-2 text-xs', op.status === 'failed' ? 'border-danger/30 bg-danger/5' : op.status === 'skipped-locked' || op.status === 'interrupted' ? 'border-warn/30 bg-warn/5' : 'border-line bg-panel shadow-xs-surface transition-colors hover:border-line-strong')}>
       <span className="mt-0.5 text-muted">{opIcon[op.op]}</span>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -115,7 +115,7 @@ export function MessageView({ m, isLast }: { m: ChatMessage; isLast: boolean }) 
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="min-w-0 max-w-[88%] rounded-[24px] rounded-br-[4px] border border-line bg-subtle px-4 py-3 text-[1em]">
+        <div className="min-w-0 max-w-[88%] rounded-[24px] rounded-br-[4px] border border-line bg-subtle/90 px-4 py-3 text-[1em] shadow-xs-surface">
           {m.images && m.images.length > 0 && <div className="mb-2 flex flex-wrap gap-1.5">{m.images.map((s, i) => <img key={i} src={s} alt="Attachment" className="h-16 w-16 rounded-lg border border-line object-cover" />)}</div>}
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p>
           {m.mode !== 'build' && <Badge className="mt-1.5">{m.mode} mode</Badge>}
@@ -130,7 +130,7 @@ export function MessageView({ m, isLast }: { m: ChatMessage; isLast: boolean }) 
   return (
     <div className="group t-prose min-w-0 max-w-[788px]">
       <div className="mb-1 flex min-w-0 items-center gap-2 text-[11px] text-faint">
-        <span aria-hidden data-brand-mark className="h-1.5 w-1.5 shrink-0 rounded-full bg-fg-primary/80 ring-2 ring-fg-primary/10" />
+        <span aria-hidden data-brand-mark className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent/90 ring-2 ring-accent/20" />
         <span className="font-medium tracking-tight text-fg-secondary">UnQStudio</span>
         {m.model && <span className="truncate text-fg-quaternary">· {m.model.split('/').pop()}</span>}
         {m.mode !== 'build' && <Badge tone="accent">{m.mode}</Badge>}
@@ -171,7 +171,7 @@ export function MessageView({ m, isLast }: { m: ChatMessage; isLast: boolean }) 
       {m.receipt && !m.streaming && <VerifyReceiptBadge receipt={m.receipt} onFix={(r) => void send({ text: `The automatic verification reported problems. Please fix them:\n${r.rows.filter((x) => x.state === 'fail').map((x) => `- ${x.label}: ${x.value}`).join('\n')}\nRe-check the build, TypeScript errors and the preview console.`, mode: 'build' })} />}
       <VersionCard m={m} />
       {m.mode === 'plan' && isLast && showFooter && !m.error && m.text.trim() && (
-        <div data-plan-card className="mt-2 rounded-2xl border border-accent/30 bg-accent/5 p-3">
+        <div data-plan-card className="mt-2 rounded-2xl border border-accent/30 grad-soft p-3 shadow-xs-surface">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent"><ListChecks size={12} />Plan ready for approval</p>
           <Button variant="accent" size="sm" className="min-h-[44px] w-full" disabled={busy} onClick={() => { useSettings.getState().set({ aiMode: 'build' }); haptic('send'); void send({ text: 'Implement the plan above exactly. Build every file now.', mode: 'build' }) }}><Sparkles size={14} />Implement the plan</Button>
         </div>
