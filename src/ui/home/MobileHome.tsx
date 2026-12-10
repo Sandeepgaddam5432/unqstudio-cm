@@ -47,10 +47,9 @@ export default function MobileHome() {
         <AccountAvatarButton />
       </header>
       <div className="flex min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingTop: 'calc(var(--sat, 0px) + 60px)', paddingBottom: 'calc(var(--sab, 0px) + 84px)' }}>
-        <div className="m-auto flex w-full max-w-[672px] flex-col items-center" data-launch-stack>
-          <p className="animate-rise glass-pill mb-3.5 inline-flex items-center gap-2 px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-fg-secondary"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />YOUR AI BUILD SPACE</p>
-          <h1 className="animate-rise rise-1 t-headline mb-5 max-w-[320px] text-balance text-center font-semibold">What should we <span className="text-grad">build</span> today?</h1>
-          <div className="animate-rise rise-2 composer-float w-full text-left" data-hero-composer>
+        <div className="animate-hero-in m-auto flex w-full max-w-[672px] flex-col items-center" data-launch-stack>
+          <h1 className="t-headline mb-6 max-w-[300px] text-balance text-center font-semibold text-fg-primary">What should we build today?</h1>
+          <div className="composer-float w-full text-left" data-hero-composer>
             <Composer variant="hero" value={prompt} onChange={setPrompt} images={images} onImages={setImages} onSubmit={() => void start()} busy={busy} allowEmptySubmit submitLabel="Create project" plusItems={plusItems}
               mode={aiMode} onMode={(m) => setSettings({ aiMode: m })} placeholder="Ask UnQStudio to build…" />
           </div>

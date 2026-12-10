@@ -141,7 +141,7 @@ export function AppSidebar() {
         {sidebarOpen && (
           <div className="fixed inset-0 z-[80]" data-sidebar-drawer role="dialog" aria-modal="true" aria-label="Navigation">
             <div className="animate-fade absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} data-sidebar-backdrop />
-            <aside onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY } }} onPointerMove={(e) => swipe(e, 'close')} onPointerUp={() => { start.current = null }} style={{ touchAction: 'pan-y' }} className="animate-slide-left absolute inset-y-0 left-0 flex w-[min(86vw,320px)] flex-col border-r border-line bg-panel/95 backdrop-blur-xl shadow-xl-surface">
+            <aside onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY } }} onPointerMove={(e) => swipe(e, 'close')} onPointerUp={() => { start.current = null }} style={{ touchAction: 'pan-y' }} className="animate-slide-left absolute inset-y-0 left-0 flex w-[min(86vw,320px)] flex-col border-r border-line bg-panel shadow-xl-surface">
               <Content collapsed={false} close={() => setSidebarOpen(false)} />
             </aside>
           </div>
@@ -150,7 +150,7 @@ export function AppSidebar() {
     )
   }
   return (
-    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel/95 backdrop-blur-md transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
+    <aside data-app-sidebar data-collapsed={sidebarCollapsed} style={sidebarCollapsed ? undefined : { width: sideW }} className={cn('relative hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:flex', sidebarCollapsed ? 'w-14' : '', sideDrag && 'transition-none')}>
       <Content collapsed={sidebarCollapsed} />
       {!sidebarCollapsed && (
         <div role="separator" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset" data-sidebar-resize onPointerDown={startSidebarDrag} onDoubleClick={() => { setSideW(256); localStorage.setItem('unq.sidebarW', '256') }} className="group absolute inset-y-0 -right-[7px] z-20 w-[14px] cursor-col-resize touch-none select-none outline-none focus-visible:bg-accent/10">
@@ -160,7 +160,7 @@ export function AppSidebar() {
           </span>
         </div>
       )}
-      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted shadow-xs-surface transition-all hover:border-line-strong hover:bg-raised hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
+      <button onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="press absolute -right-3 top-5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-panel text-muted transition-colors hover:border-line-strong hover:bg-raised hover:text-fg">{sidebarCollapsed ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}</button>
     </aside>
   )
 }

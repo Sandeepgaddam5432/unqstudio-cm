@@ -13,8 +13,8 @@ export const FAQ: { q: string; a: string }[] = [
 /** Minimal, collapsible About & FAQ footer (semantic landmark; also gives crawlers and answer engines readable text). */
 export function AboutFaq() {
   return (
-    <footer className="border-t border-line" aria-label="About UnQStudio">
-      <details className="group mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8" data-about-faq>
+    <footer className="border-t border-line bg-panel/50" aria-label="About UnQStudio">
+      <details className="group mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" data-about-faq>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs text-muted transition-colors duration-150 hover:text-fg [&::-webkit-details-marker]:hidden">
           <span>About &amp; FAQ — what is UnQStudio?</span>
           <ChevronDown size={14} className="transition-transform duration-150 group-open:rotate-180" />
@@ -31,11 +31,11 @@ export function AboutFaq() {
           </section>
           <section aria-labelledby="faq-h">
             <h2 id="faq-h" className="text-sm font-semibold tracking-tight">Frequently asked questions</h2>
-            <dl className="mt-2 space-y-3">
+            <dl className="mt-3 max-w-[68ch] space-y-4">
               {FAQ.map((f) => (
                 <div key={f.q}>
-                  <dt className="text-xs font-medium">{f.q}</dt>
-                  <dd className="mt-0.5 text-xs leading-relaxed text-muted">{f.a}</dd>
+                  <dt className="text-[13px] font-medium text-fg-primary">{f.q}</dt>
+                  <dd className="mt-1 text-xs leading-relaxed text-fg-tertiary">{f.a}</dd>
                 </div>
               ))}
             </dl>

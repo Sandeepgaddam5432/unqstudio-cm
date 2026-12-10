@@ -58,7 +58,7 @@ export function TemplatePreviewFrame({ template, interactive, className }: { tem
 /** Home "Templates & Showcase" card: live miniature + name + Preview / Remix. */
 export function TemplateCard({ item, busy, onPreview, onRemix }: { item: ShowcaseItem; busy: boolean; onPreview: () => void; onRemix: () => void }) {
   return (
-    <div data-showcase-card={item.category} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-primary">
+    <div data-showcase-card={item.category} className="card-lift flex flex-col overflow-hidden rounded-2xl border border-line bg-panel">
       <TemplatePreviewFrame template={item.template} className="w-full border-b border-line" />
       <div className="flex flex-1 flex-col gap-3 p-3.5">
         <div className="min-w-0">
@@ -66,8 +66,8 @@ export function TemplateCard({ item, busy, onPreview, onRemix }: { item: Showcas
           <p className="mt-1 line-clamp-2 text-xs text-muted">{item.template.description}</p>
         </div>
         <div className="mt-auto flex gap-2">
-          <Button size="sm" className="min-h-[40px] flex-1" onClick={onPreview}><Eye size={13} />Preview</Button>
-          <Button size="sm" variant="accent" className="min-h-[40px] flex-1" onClick={onRemix} disabled={busy}>Remix</Button>
+          <Button size="sm" variant="ghost" className="min-h-[38px] flex-1 border border-line" onClick={onPreview}><Eye size={13} />Preview</Button>
+          <Button size="sm" variant="accent" className="min-h-[38px] flex-1" onClick={onRemix} disabled={busy}>Remix</Button>
         </div>
       </div>
     </div>

@@ -20,10 +20,10 @@ export function ProjectCard({ p, onRename, onDelete }: { p: ProjectMeta; onRenam
     } catch (e) { toast.error('Export failed', e instanceof Error ? e.message : String(e)) }
   }
   return (
-    <article data-project-card className="card-lift group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-xs-surface">
+    <article data-project-card className="card-lift group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-panel">
       <button type="button" data-project-open onClick={() => navigateToProject(p.id)} aria-label={`Open project ${p.name}`} className="absolute inset-0 z-0 rounded-2xl" />
       <div className="pointer-events-none relative z-10 flex aspect-video items-center justify-center overflow-hidden border-b border-line bg-subtle">
-        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" /> : <span aria-hidden="true" className="text-5xl font-semibold tracking-tight text-accent">{initial}</span>}
+        {p.thumbnail ? <img src={p.thumbnail} alt={`${p.name} preview`} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" /> : <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-panel text-xl font-semibold tracking-tight text-fg-secondary">{initial}</span>}
         <button type="button" onClick={() => void projects.update(p.id, { starred: !p.starred, updatedAt: p.updatedAt })} aria-label={p.starred ? `Unstar ${p.name}` : `Star ${p.name}`} aria-pressed={!!p.starred} className="press pointer-events-auto absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-panel text-muted shadow-xs-surface ring-1 ring-line md:opacity-0 md:transition-opacity md:duration-150 md:focus-visible:opacity-100 md:group-hover:opacity-100"><Star size={15} className={p.starred ? 'fill-accent text-accent' : 'text-muted'} /></button>
       </div>
       <div className="pointer-events-none relative z-10 flex items-start justify-between gap-2 p-3.5">

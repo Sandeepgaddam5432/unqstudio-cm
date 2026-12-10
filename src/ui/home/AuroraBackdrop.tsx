@@ -15,7 +15,7 @@ export function AuroraBackdrop({ className }: { className?: string }) {
   const stop = (c: string, o: number) => <><stop offset="0%" stopColor={c} stopOpacity={o} /><stop offset="100%" stopColor={c} stopOpacity={0} /></>
   return (
     <div aria-hidden data-aurora data-aurora-preset={p.id} className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)} style={{ WebkitMaskImage: mask, maskImage: mask }}>
-      <svg className="absolute left-1/2 top-0 h-full min-h-[420px] w-[180%] max-w-none -translate-x-1/2 opacity-[.3] dark:opacity-[.22]" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <svg className="absolute left-1/2 top-0 h-full min-h-[420px] w-[180%] max-w-none -translate-x-1/2 opacity-[.18] dark:opacity-[.14]" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMin slice" focusable="false">
         <defs>
           <radialGradient id={`${id}a`}>{stop(p.a, 0.9)}</radialGradient>
           <radialGradient id={`${id}b`}>{stop(p.b, 0.85)}</radialGradient>

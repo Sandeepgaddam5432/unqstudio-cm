@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookText, Database, GitBranch, Search, ShieldCheck, Upload, Zap } from 'lucide-react'
+import { BookText, Database, GitBranch, Search, Upload } from 'lucide-react'
 import { Button, ConfirmModal, Input, Logo, Modal, Spinner, type MenuItem } from '@/ui/primitives'
 import { getConn, isConnected } from '@/store/connections'
 import { importGitHubRepo, parseRepoUrl } from '@/core/deploy/github'
@@ -134,7 +134,7 @@ function DesktopHome() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-panel/80 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-panel">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Logo size={24} />
@@ -147,22 +147,17 @@ function DesktopHome() {
       </header>
 
       <div data-home-content className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 sm:px-6 lg:px-8">
-        <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-14 pt-14 text-center sm:-mx-6 sm:px-6 sm:pb-16 sm:pt-20 lg:-mx-8 lg:px-8" data-hero>
+        <section className="relative isolate -mx-4 flex flex-col items-center overflow-hidden px-4 pb-20 pt-20 text-center sm:-mx-6 sm:px-6 sm:pb-24 sm:pt-28 lg:-mx-8 lg:px-8" data-hero>
           <AuroraBackdrop className="-z-10" />
-          <p className="animate-rise glass-pill mb-3.5 inline-flex items-center gap-2 px-3.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-fg-secondary">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />YOUR AI BUILD SPACE
-          </p>
-          <h1 className="animate-rise rise-1 t-headline max-w-3xl text-balance font-semibold">What should we <span className="text-grad">build</span> today?</h1>
-          <p className="animate-rise rise-2 t-label mt-4 max-w-xl text-balance leading-relaxed text-fg-tertiary">Describe an app and watch it appear. Bring your own model key — your code and keys never leave your device.</p>
-          <div ref={composerWrap} className="animate-rise rise-3 composer-float mt-8 w-full max-w-[720px] text-left" data-hero-composer>{composerEl}</div>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-fg-tertiary">
-            <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-accent" />Private by design</span>
-            <span className="flex items-center gap-1.5"><Zap size={14} className="text-accent" />Live preview in seconds</span>
-            <span className="flex items-center gap-1.5"><GitBranch size={14} className="text-accent" />Publish anywhere</span>
+          <div className="animate-hero-in flex w-full flex-col items-center">
+            <h1 className="t-headline max-w-2xl text-balance font-semibold text-fg-primary">What should we build today?</h1>
+            <p className="mt-4 max-w-[52ch] text-balance text-[15px] leading-relaxed text-fg-tertiary">Describe an app and watch it compile live in your browser. Bring your own model key — your code and keys stay on your device.</p>
+            <div ref={composerWrap} className="composer-float mt-9 w-full max-w-[700px] text-left" data-hero-composer>{composerEl}</div>
+            <p className="mt-5 text-[12px] text-fg-quaternary">Runs locally with esbuild-wasm · Press <kbd className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[11px] text-fg-tertiary">Enter</kbd> to start</p>
           </div>
         </section>
 
-        <section data-home-projects>
+        <section data-home-projects className="border-t border-line pt-12">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">Recent projects <span data-project-count className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-fg-tertiary ring-1 ring-line">{projects.projects.length}</span></h2>
@@ -195,7 +190,7 @@ function DesktopHome() {
           )}
         </section>
 
-        <section id="showcase" className="mt-14" data-showcase>
+        <section id="showcase" className="mt-16 border-t border-line pt-12" data-showcase>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">Templates &amp; Showcase</h2>

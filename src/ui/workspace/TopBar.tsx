@@ -57,7 +57,7 @@ function DesktopTopBar() {
   void setSidebarOpen
 
   return (
-    <header data-topbar className="flex h-14 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel/85 px-4 backdrop-blur-md">
+    <header data-topbar className="flex h-14 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-4">
       <div className="flex min-w-0 flex-none items-center gap-1.5">
         <Tooltip label="Toggle sidebar"><button onClick={toggleSidebarCollapsed} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-subtle" aria-label="Toggle sidebar"><PanelLeft size={16} /></button></Tooltip>
         <Tooltip label="All projects"><button onClick={navigateHome} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-subtle" aria-label="Back to projects"><Logo size={20} /></button></Tooltip>

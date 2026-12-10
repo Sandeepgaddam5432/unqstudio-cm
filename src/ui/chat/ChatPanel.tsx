@@ -38,7 +38,7 @@ function HealPill() {
   const n = Math.max(1, heal.attempt)
   const verifying = heal.attempt === 0
   return (
-    <div data-heal-pill className="flex min-w-0 shrink items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 py-0.5 pl-2 pr-1 text-[11px] font-medium text-accent shadow-xs-surface" role="status" aria-live="polite">
+    <div data-heal-pill className="flex min-w-0 shrink items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 py-0.5 pl-2 pr-1 text-[11px] font-medium text-accent" role="status" aria-live="polite">
       <RefreshCw size={11} className="shrink-0 animate-spin-fast" />
       <span className="min-w-0 truncate">{verifying ? 'Verifying build…' : <><span className="@lg:hidden">Healing {n}/{heal.max}</span><span className="hidden @lg:inline">Auto-healing build · Attempt {n}/{heal.max}</span></>}</span>
       <button onClick={stopHeal} aria-label="Stop auto-heal" className="shrink-0 rounded-full bg-accent/15 px-1.5 py-px hover:bg-accent/25">Stop</button>
@@ -113,7 +113,7 @@ export function ChatPanel() {
 
   return (
     <div className="@container grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-x-hidden bg-bg" data-chat-root>
-      <div className="flex h-12 min-w-0 items-center justify-between gap-2 border-b border-line bg-panel/85 px-3.5 backdrop-blur-md" data-chat-header>
+      <div className="flex h-12 min-w-0 items-center justify-between gap-2 border-b border-line bg-panel px-3.5" data-chat-header>
         <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-muted"><ModelIcon modelId={cfg.model} providerId={cfg.provider?.id ?? ''} providerName={cfg.provider?.name} providerLogo={cfg.provider?.logo} size={14} /><span className="truncate">Assistant</span><HealPill /></div>
         <div className="flex shrink-0 items-center gap-1">
           {meter && prefs.showBadges && (
@@ -139,11 +139,11 @@ export function ChatPanel() {
           </>
         ) : messages.length === 0 ? (
           <div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center text-center">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-line grad-soft shadow-xs-surface ring-1 ring-accent/15"><MessageSquarePlus size={18} className="text-accent" /></div>
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-panel"><MessageSquarePlus size={18} className="text-fg-secondary" /></div>
             <h3 className="text-sm font-semibold">What shall we build?</h3>
             <p className="mt-1 text-xs text-muted">Describe a change in plain language. Use <code className="rounded bg-subtle px-1">@file</code> to pin context, attach a screenshot, or switch to Plan / Ask mode.</p>
             <div className="mt-4 flex w-full flex-col gap-1.5">
-              {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="card-lift rounded-xl border border-line bg-panel px-3 py-2.5 text-left text-xs text-muted shadow-xs-surface hover:bg-raised hover:text-fg">{i}</button>)}
+              {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="rounded-xl border border-line bg-panel px-3 py-2.5 text-left text-xs text-muted transition-colors hover:border-line-strong hover:bg-raised hover:text-fg">{i}</button>)}
             </div>
           </div>
         ) : (

@@ -3655,7 +3655,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/Home.tsx`
 
 **Purpose:** Home entry: mobile renders the single-composer MobileHome; desktop uses a single-composer hero, recent projects, Templates & Showcase, and existing import/remix actions.  
-**Size:** 267 lines · React component module
+**Size:** 262 lines · React component module
 
 **Exports:**
 
@@ -3681,7 +3681,7 @@ Home screen (hero composer, templates, projects, About & FAQ).
 ### `src/ui/home/MobileHome.tsx`
 
 **Purpose:** Focused mobile Home: workspace pill + avatar, hero heading and solid composer over a restrained user-selected Aurora; no competing starter/template rows or duplicate FABs.  
-**Size:** 63 lines · React component module
+**Size:** 62 lines · React component module
 
 **Exports:**
 
