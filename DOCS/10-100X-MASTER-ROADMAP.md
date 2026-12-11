@@ -244,3 +244,7 @@ What an AI agent needs to behave like an engineer, and whether UnQStudio gives i
 | v4.0.0 | Flagship UI/UX pass, full e2e + visual QA, truth-sync of every doc | polish |
 | Later (Track B) | `IRuntimeEngine` container adapter, server cron/queues, Yjs, hosted metering | #21 #22 #30 #31 #34/#35 hosted halves |
 **30-day cadence:** the original week-by-week schedule is historical planning only, not a release commitment; no version is reserved for the current Milestone C handoff tranche. A release ships only after its full gate suite passes.
+
+## 8 · Sprint 1 execution tranche & Next-Level Blueprint
+- Full static-first ($0 server cost) platform expansion blueprint committed at `DOCS/11-NEXT-LEVEL-BLUEPRINT.md`.
+- **Sprint 1 shipped (unversioned, branch `gemini`):** wired all 4 dormant static core engines (`npmSearch`, `hunkDiff`, `a11yChecks`, `erd`) + visual `EnvEditor` (`leakScanner`) into production UI, and expanded the AI agent tool catalogue from 12 → 19 tools (`search_npm`, `install_package`, `remove_package`, `scan_secrets`, `audit_a11y`, `create_checkpoint`, `generate_migration`). Verified on Node v22.24.0: `verify:docs`, `tsc --noEmit`, `eslint src`, Vitest **63 files / 767 tests**, and `vite build`.

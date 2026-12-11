@@ -153,3 +153,11 @@ E2E (`npm run e2e`) captures `DOCS/screenshots/v31-{home-mobile,projects-mobile,
 - Keyboard and form-accessibility sweep: added hash-router-safe skip-to-main-content, higher-contrast shared focus rings, and shared roving arrow/Home/End navigation for tabs and single-select radio groups across Settings, model/provider/connector filters, appearance, and custom-provider choices. Edited form `Label`s now associate programmatically with their controls. Project/chat entries expose distinct named open buttons with sibling action controls, covered by regressions.
 - Home, Projects, Chats, cards, and FAQ use a more consistent editorial hierarchy and calmer spacing while preserving the mobile-first entry composer and all existing actions.
 - This is presentation-only: semantic color tokens, theme preference, sheet physics, Floating UI positioning, route/store/model contracts, project/chat actions, and persistence keys are unchanged.
+
+## Sprint 1 studio panels (unversioned, branch `gemini`)
+- Wired 5 studio surfaces using existing solid OKLCH primitives (`Button`, `Tabs`, `Segmented`, `SelectSheet`, `Badge`, `Input`) without raw `<select>` elements or decorative chrome:
+  - `CodeMode` → **Packages** sidebar tab (`PackageManager.tsx`): npm search, quick-install packages, installed `/package.json` list, esm.sh links, lock awareness.
+  - `DiffViewer` → **Hunks** mode: per-hunk Accept/Reject toggles and **Apply N/M** partial write with safety checkpoint.
+  - `PreviewToolbar` + `Preview` → **A11y** docked drawer (`A11yAudit.tsx`): WCAG score, contrast token pairs, custom hex contrast checker, and 1-click **Fix with AI**.
+  - `SupabaseTab` → **Table Explorer | Schema Designer** (`SchemaDesigner.tsx`): offline-ready relational table/column/FK/RLS/Realtime designer writing `/supabase/migrations/XXXX_*.sql` and `/supabase/seed.sql`.
+  - `ProjectSettings` → **Env** tab (`EnvEditor.tsx`): visual `/.env` editor with live `leakScanner` severity alerts and `/.env.example` sync.

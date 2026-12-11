@@ -132,3 +132,8 @@ Failure removed: a reply cut off by the output-token limit, a dropped connection
 
 ## Mid-run clarification (unversioned Milestone C tranche)
 `ask_user` pauses the native tool loop by awaiting `ChatState.askClarification()`. `ClarificationCard` renders 2–5 answer buttons when supplied, optional custom text and Skip; the answer becomes the tool result before the next model step. Stop/abort removes the signal listener and resolves the wait with a safe-default note. Pending questions are in-memory only; automatic timeout, reload/resume and live-provider behavior are not claimed.
+
+## Sprint 1 browser-native tool expansion (unversioned, branch `gemini`)
+- Expanded `TOOL_SPECS` from 12 to **19 browser-native agent tools** across all four wire protocols (`openai`, `anthropic`, `gemini`, `ollama`) plus XML fallback: added `search_npm`, `install_package`, `remove_package`, `scan_secrets`, `audit_a11y`, `create_checkpoint`, and `generate_migration`.
+- `toolExecutors.ts` executes every new tool with full dependency injection (`fetchImpl` for deterministic registry tests), VFS lock enforcement via `applyOp`, masked secret reporting (`leakScanner.ts`), static WCAG + CSS token contrast scoring (`a11yChecks.ts`), named manual checkpoints (`vfs.checkpoint`), and validated non-destructive sequential SQL migrations + optional `/supabase/seed.sql` (`erd.ts`).
+- `autoVerify.ts` maps `install_package`, `remove_package`, and `generate_migration` file writes into the turn timeline and diffs.

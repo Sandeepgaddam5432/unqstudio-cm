@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react'
-import { ArrowLeft, ArrowRight, Camera, ExternalLink, Maximize2, Minimize2, Monitor, MoreHorizontal, MousePointer2, RotateCw, Smartphone, Tablet, Terminal, ZoomIn } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, ExternalLink, Maximize2, Minimize2, Monitor, MoreHorizontal, MousePointer2, RotateCw, ShieldCheck, Smartphone, Tablet, Terminal, ZoomIn } from 'lucide-react'
 import { Dropdown, Input, Spinner } from '@/ui/primitives'
 import { DEVICE_SIZES, usePreview, type Device } from '@/store/preview'
 import { navigateCommand } from '@/core/runtime/routeBridge'
@@ -11,7 +11,7 @@ import { postToPreview } from './bridge'
 const VIEWPORTS: { id: Exclude<Device, 'custom'>; icon: React.ReactNode }[] = [{ id: 'desktop', icon: <Monitor size={14} /> }, { id: 'tablet', icon: <Tablet size={14} /> }, { id: 'mobile', icon: <Smartphone size={14} /> }]
 const control = 'press flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium'
 
-/** Mini browser chrome: back/forward/reload, editable route bar, viewport pills, Visual Edit, console badge, new tab and fullscreen. */
+/** Mini browser chrome: back/forward/reload, editable route bar, viewport pills, Visual Edit, A11y audit, console badge, new tab and fullscreen. */
 export function PreviewToolbar({ frame, onScreenshot, onPopout, fullscreen, onFullscreen, extra }: { frame: RefObject<HTMLIFrameElement | null>; onScreenshot: () => void; onPopout: () => void; fullscreen: boolean; onFullscreen: () => void; extra?: React.ReactNode }) {
   const p = usePreview()
   const mobile = useIsMobile()
@@ -42,6 +42,7 @@ export function PreviewToolbar({ frame, onScreenshot, onPopout, fullscreen, onFu
         </div>
       )}
       <button onClick={() => { haptic('select'); p.set({ inspectMode: !p.inspectMode, selected: null }) }} disabled={!p.html} aria-pressed={p.inspectMode} aria-label="Visual edit" data-visual-edit className={cn(control, p.inspectMode ? 'border-[#3B82F6]/50 bg-[#3B82F6]/12 text-[#3B82F6]' : 'border-line text-muted hover:bg-subtle hover:text-fg', 'disabled:opacity-40')}><MousePointer2 size={13} />{!mobile && 'Visual edit'}</button>
+      <button onClick={() => p.set({ a11yOpen: !p.a11yOpen })} aria-pressed={p.a11yOpen} aria-label="Accessibility audit" title="Accessibility & contrast audit" data-a11y-toggle className={cn(control, p.a11yOpen ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted hover:bg-subtle hover:text-fg')}><ShieldCheck size={13} />{!mobile && 'A11y'}</button>
       <button onClick={() => p.set({ consoleOpen: !p.consoleOpen })} aria-pressed={p.consoleOpen} aria-label="Console" className={cn(control, 'relative', p.consoleOpen ? 'border-line-strong bg-subtle text-fg' : 'border-line text-muted hover:bg-subtle hover:text-fg')}><Terminal size={13} />{errors > 0 && <span data-error-badge className="flex h-4 min-w-4 items-center justify-center rounded-md bg-danger px-1 text-[10px] font-bold text-white">{errors > 99 ? '99+' : errors}</span>}</button>
       {!mobile && <button aria-label="Pop out preview" title="Open in new tab" onClick={onPopout} disabled={!p.html} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle disabled:opacity-40"><ExternalLink size={14} /></button>}
       {!mobile && <button aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen preview'} onClick={onFullscreen} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle">{fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>}

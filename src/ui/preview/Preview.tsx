@@ -17,6 +17,7 @@ import { useProjects } from '@/store/projects'
 import { persistThumbnail, rasterizeThumbnail, snapshotToThumbnail, type ThumbSnapshot } from '@/core/preview/thumbnail'
 import { VisualInspector } from './VisualInspector'
 import { PreviewToolbar } from './PreviewToolbar'
+import { A11yAudit } from './A11yAudit'
 import { parseRouteMessage } from '@/core/runtime/routeBridge'
 import type { SerializedError } from '@/core/runtime/types'
 
@@ -237,6 +238,7 @@ export function Preview({ className, toolbarExtra }: { className?: string; toolb
           </div>
         )}
       </div>
+      {p.a11yOpen && <A11yAudit />}
       {p.consoleOpen && <ConsoleDrawer />}
     </div>
   )

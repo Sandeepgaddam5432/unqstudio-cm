@@ -139,7 +139,7 @@ export async function runAutoVerify(ctx: AutoVerifyCtx): Promise<AutoVerifyResul
         const op = r.call.name === 'create_file' ? 'create'
           : r.call.name === 'delete_file' ? 'delete'
           : r.call.name === 'patch_file' ? 'patch'
-          : r.call.name === 'update_rules' ? (r.before === undefined ? 'create' : 'update')
+          : (r.call.name === 'update_rules' || r.call.name === 'install_package' || r.call.name === 'remove_package' || r.call.name === 'generate_migration') ? (r.before === undefined ? 'create' : 'update')
           : 'update'
         ops.push({
           id: uid('op'), op, path: r.path, status: 'applied',

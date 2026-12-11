@@ -33,6 +33,7 @@
 | Milestone C immediate handoff tranche — interactive ask_user, persistent rules + Project Knowledge sync, Project Brain context ranking | ✅ done (unversioned) |
 | Whole-app UI craft pass (presentation-only; 3.10.0 unchanged) | ✅ implementation and runnable gates complete — Tasks 1–7 done; browser QA remains environment-limited because Chromium is unavailable |
 | Unversioned accessibility + landing/list continuation (3.10.0 unchanged) | ✅ skip/focus/keyboard/form associations, accessible project/chat controls, Home/Projects/Chats hierarchy; 62 files / 752 tests + typecheck, lint, docs and build pass; Chromium unavailable |
+| Unversioned Sprint 1 — Blueprint + 5 Studio Panels + 19 AI Agent Tools (branch `gemini`, 3.10.0 unchanged) | ✅ `DOCS/11-NEXT-LEVEL-BLUEPRINT.md`, PackageManager, per-hunk DiffViewer, A11yAudit, SchemaDesigner, EnvEditor, and 7 new AI agent tools (19 total); 63 files / 767 tests + verify:docs, tsc, lint, vite build pass; Chromium E2E unavailable |
 
 Historical Milestone C handoff gates: `verify:docs` · `tsc --noEmit` · `eslint src` · Vitest 61 files / 729 tests · production build (catalog fetch skipped; committed snapshot used). Chromium E2E and live-LLM runs were not performed for that tranche. Unit tests need Node ≥ 22.
 

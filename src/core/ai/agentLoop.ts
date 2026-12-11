@@ -15,6 +15,7 @@ import type { ToolResult } from './toolExecutors'
  */
 export type AgentTool = 'read_file' | 'list_files' | 'search_project' | 'verify_build' | 'create_file' | 'update_file' | 'patch_file' | 'delete_file'
   | 'grep_search' | 'find_symbols' | 'verify_project' | 'inspect_preview' | 'ask_user' | 'update_rules'
+  | 'search_npm' | 'install_package' | 'remove_package' | 'scan_secrets' | 'audit_a11y' | 'create_checkpoint' | 'generate_migration'
 export interface ToolCall { tool: 'read_file' | 'list_files' | 'search_project' | 'verify_build'; path?: string; query?: string }
 export interface AgentError { message: string; file?: string; line?: number }
 export type EditStatus = 'applied' | 'skipped-locked' | 'failed'
@@ -144,11 +145,11 @@ export function agentStepsToBuild(steps: AgentStep[]): BuildStep[] {
   return steps.filter((s) => s.tool !== 'model').map((s) => ({ id: s.id, label: s.label, state: s.state === 'active' ? 'active' : s.state === 'error' ? 'error' : 'done', path: s.tool.endsWith('_file') && s.state === 'done' ? s.path : undefined }))
 }
 
-/* ── v3.7 native tool loop ───────────────────────────────────────────────────────────────────────────────────────
+/* ── v3.7+ native tool loop ──────────────────────────────────────────────────────────────────────────────────────
  * ReAct-style loop over REAL provider tool calls (`streamChat({ tools })` → `StreamChunk{type:'tool-call'}`), executed by
  * `toolExecutors.executeToolCalls`. When an endpoint rejects tool schemas, `streamChat` falls back to the XML protocol and the
  * loop continues in text mode (assistant text + a user message carrying the results). Bounded, abortable, lock-aware. */
-export const NATIVE_TOOLS_SYSTEM = `You are in an autonomous verify-and-fix session. Automatic verification found the problems listed in the user message. Use the provided tools: read_file / grep_search / find_symbols to understand the code, patch_file / update_file / create_file / delete_file to fix it (locked files cannot be modified), and verify_project to confirm the build and TypeScript are green. Do NOT emit <create_file>-style artifact tags in this session — edit ONLY through tool calls. When everything is green, reply with a one-sentence summary and no tool calls.`
+export const NATIVE_TOOLS_SYSTEM = `You are in an autonomous verify-and-fix session. Automatic verification found the problems listed in the user message. Use the provided tools: read_file / grep_search / find_symbols to understand the code, patch_file / update_file / create_file / delete_file to fix it (locked files cannot be modified), search_npm / install_package / remove_package for missing dependencies, scan_secrets / audit_a11y for security and WCAG checks, create_checkpoint before large refactors, generate_migration for Supabase SQL schemas, and verify_project to confirm the build and TypeScript are green. Do NOT emit <create_file>-style artifact tags in this session — edit ONLY through tool calls. When everything is green, reply with a one-sentence summary and no tool calls.`
 
 export interface ToolLoopDeps {
   kind: WireKind

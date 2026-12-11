@@ -1,16 +1,19 @@
 /**
- * Agent tool layer (v3.5): ONE typed tool catalogue, serialised to each provider's native function-calling wire format
+ * Agent tool layer (v3.5+): ONE typed tool catalogue, serialised to each provider's native function-calling wire format
  * (openai · anthropic · gemini · ollama), parsed back from native streams/responses, with a universal XML fallback for
  * endpoints/models that reject tool schemas. Pure data + (de)serialisation — execution lives in the store/agent loop.
  *
- * v3.7: wired into `streamChat` (all four wire protocols, `StreamRequest.tools` → `StreamChunk{type:'tool-call'}`) with an automatic
- * XML fallback; executed by `toolExecutors.ts`. Unit-tested with scripted wire fixtures (no live provider calls).
+ * v3.7+: wired into `streamChat` (all four wire protocols, `StreamRequest.tools` → `StreamChunk{type:'tool-call'}`) with an automatic
+ * XML fallback; executed by `toolExecutors.ts`. Sprint 1 expands the catalogue to 19 browser-native tools (packages, secrets, a11y,
+ * checkpoints, Supabase schema migrations).
  */
 export type WireKind = 'openai' | 'anthropic' | 'gemini' | 'ollama'
 export type ToolName =
   | 'list_files' | 'read_file' | 'grep_search' | 'find_symbols'
   | 'patch_file' | 'create_file' | 'update_file' | 'delete_file'
   | 'verify_project' | 'inspect_preview' | 'ask_user' | 'update_rules'
+  | 'search_npm' | 'install_package' | 'remove_package'
+  | 'scan_secrets' | 'audit_a11y' | 'create_checkpoint' | 'generate_migration'
 
 export interface JsonSchema { type: 'object'; properties: Record<string, Record<string, unknown>>; required?: string[] }
 export interface ToolSpec { name: ToolName; description: string; /** read-only tools may run in parallel within one step */ readOnly: boolean; parameters: JsonSchema }
@@ -33,6 +36,23 @@ export const TOOL_SPECS: ToolSpec[] = [
   { name: 'inspect_preview', readOnly: true, description: 'Collect console errors, failed network calls, the DOM/layout health audit and (vision models) a screenshot from the live preview.', parameters: obj({ screenshot: { type: 'boolean', description: 'Capture a screenshot when the model supports vision' }, observeMs: int('Observation window, default 4000, max 10000') }) },
   { name: 'ask_user', readOnly: false, description: 'Pause and ask the user a clarifying multiple-choice question. Only when genuinely ambiguous.', parameters: obj({ question: str('The question'), options: { type: 'array', items: { type: 'string' }, description: '2-5 suggested answers' }, allowCustom: { type: 'boolean', description: 'Let the user type a custom answer (default true)' } }, ['question']) },
   { name: 'update_rules', readOnly: false, description: 'Append a VERIFIED project convention to /.unq/rules.md (stack decision, brand voice, pitfall).', parameters: obj({ rule: str('One concise rule'), section: { type: 'string', enum: ['Conventions', 'Stack', 'Brand', 'Pitfalls'], description: 'Default Conventions' } }, ['rule']) },
+  { name: 'search_npm', readOnly: true, description: 'Search the public npm registry for packages (name, latest version, description) before installing.', parameters: obj({ query: str('Package name or keywords'), size: int('Max results (1-25, default 8)') }, ['query']) },
+  { name: 'install_package', readOnly: false, description: 'Add or update an npm dependency in /package.json (lock-aware) for instant esm.sh resolution.', parameters: obj({ name: str('Valid npm package name, e.g. lucide-react or @tanstack/react-query'), version: str('Semver range or exact version (default latest)'), dev: { type: 'boolean', description: 'Add to devDependencies when true (default false)' } }, ['name']) },
+  { name: 'remove_package', readOnly: false, description: 'Remove an npm dependency from /package.json (lock-aware).', parameters: obj({ name: str('Package name to remove') }, ['name']) },
+  { name: 'scan_secrets', readOnly: true, description: 'Scan all project files and .env* files for leaked API keys, tokens, Supabase service_role JWTs, and client-exposed VITE_ secrets.', parameters: obj({}) },
+  { name: 'audit_a11y', readOnly: true, description: 'Audit project CSS contrast ratios (WCAG AA/AAA) and HTML/JSX accessibility (alt text, button labels, inputs, touch targets).', parameters: obj({}) },
+  { name: 'create_checkpoint', readOnly: false, description: 'Save a named manual VFS snapshot checkpoint before a large refactor so the user can restore safely.', parameters: obj({ label: str('Short descriptive checkpoint label') }, ['label']) },
+  {
+    name: 'generate_migration',
+    readOnly: false,
+    description: 'Validate a relational Postgres schema (tables, columns, PKs, FKs, owner RLS, Realtime) and write a versioned migration under /supabase/migrations/ (plus optional /supabase/seed.sql).',
+    parameters: obj({
+      name: str('Short migration slug, e.g. create_tasks_table'),
+      tables: { type: 'array', items: { type: 'object', description: 'Table {name, columns:[{name,type,pk?,notNull?,unique?,default?,references?}], rls?:"owner"|"none", ownerColumn?, realtime?}' }, description: 'Relational table definitions' },
+      includeSeed: { type: 'boolean', description: 'Also write deterministic idempotent seed SQL to /supabase/seed.sql (default false)' },
+      seedRows: int('Number of seed rows per table when includeSeed is true (default 5, max 20)'),
+    }, ['name', 'tables']),
+  },
 ]
 export const toolSpec = (name: string): ToolSpec | undefined => TOOL_SPECS.find((t) => t.name === name)
 
@@ -127,7 +147,7 @@ export function isToolUnsupportedError(status: number | undefined, message: stri
   return /tools?\b.*(not support|unsupported|invalid|unknown|not allowed|not available)|(does not|doesn't) support (tool|function)|function[_ ]call.*(not|unsupported)|unrecognized (request )?argument.*tool|tool_choice|unknown field.*tools?/i.test(message)
 }
 
-const XML_SELF = /<(list_files|read_file|grep_search|search_project|find_symbols|verify_build|verify_project|inspect_preview)\b([^>]*?)\/?>/g
+const XML_SELF = /<(list_files|read_file|grep_search|search_project|find_symbols|verify_build|verify_project|inspect_preview|scan_secrets|audit_a11y)\b([^>]*?)\/?>/g
 const attr = (a: string, n: string) => new RegExp(`${n}\\s*=\\s*["']([^"']*)["']`).exec(a)?.[1]
 /**
  * Universal fallback: models without native tools emit `<tool name="grep_search">{"pattern":"x"}</tool>` or the legacy

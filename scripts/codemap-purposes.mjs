@@ -335,5 +335,10 @@ Object.assign(PURPOSES, {
   "src/ui/home/NewProjectSheet.tsx": "Projects tab + New project flow: Blank, From template (every built-in/plugin template) or Import.",
   "src/ui/home/MobileHome.tsx": "Focused mobile Home: workspace pill + avatar, hero heading and solid composer over a restrained user-selected Aurora; no competing starter/template rows or duplicate FABs.",
   "src/ui/layout/MobileShell.tsx": "Mobile (<768px) 3-tab shell on SwipePager: Home \u21c4 Projects \u21c4 Chats; PaneActive context gates floating CTAs, publishes --nav-progress for the nav pill and commits the route when the spring settles.",
-  "src/ui/home/Home.tsx": "Home entry: mobile renders the single-composer MobileHome; desktop uses a single-composer hero, recent projects, Templates & Showcase, and existing import/remix actions."
+  "src/ui/home/Home.tsx": "Home entry: mobile renders the single-composer MobileHome; desktop uses a single-composer hero, recent projects, Templates & Showcase, and existing import/remix actions.",
+  "src/ui/code/PackageManager.tsx": "Code sidebar Packages tab: terminal-free npm registry search, quick-install list, /package.json dependency editor, and esm.sh warm-up.",
+  "src/ui/preview/A11yAudit.tsx": "Docked preview accessibility drawer: WCAG contrast token audit, markup issue checks, live hex contrast tester, and 1-click Fix with AI.",
+  "src/ui/publish/SchemaDesigner.tsx": "Offline-capable visual Supabase schema designer: tables, SQL types, PK/FK/RLS/Realtime toggles, deterministic migration + seed.sql generator.",
+  "src/ui/project/EnvEditor.tsx": "Project Settings Env tab: visual /.env editor with live leakScanner secret protection and 1-click /.env.example key sync.",
+  "src/ui/sprint1-features.test.tsx": "Integration tests for Sprint 1 UI features: PackageManager, per-hunk DiffViewer, A11yAudit, SchemaDesigner, and EnvEditor."
 })

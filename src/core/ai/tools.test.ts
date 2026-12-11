@@ -6,9 +6,15 @@ import {
 } from './tools'
 
 describe('tool catalogue', () => {
-  it('declares all 12 agent tools with unique names; mutations are not read-only', () => {
-    expect(TOOL_SPECS.map((t) => t.name).sort()).toEqual(['ask_user', 'create_file', 'delete_file', 'find_symbols', 'grep_search', 'inspect_preview', 'list_files', 'patch_file', 'read_file', 'update_file', 'update_rules', 'verify_project'])
-    expect(TOOL_SPECS.filter((t) => t.readOnly).map((t) => t.name).sort()).toEqual(['find_symbols', 'grep_search', 'inspect_preview', 'list_files', 'read_file', 'verify_project'])
+  it('declares all 19 agent tools with unique names; mutations are not read-only', () => {
+    expect(TOOL_SPECS.map((t) => t.name).sort()).toEqual([
+      'ask_user', 'audit_a11y', 'create_checkpoint', 'create_file', 'delete_file', 'find_symbols', 'generate_migration',
+      'grep_search', 'inspect_preview', 'install_package', 'list_files', 'patch_file', 'read_file', 'remove_package',
+      'scan_secrets', 'search_npm', 'update_file', 'update_rules', 'verify_project',
+    ])
+    expect(TOOL_SPECS.filter((t) => t.readOnly).map((t) => t.name).sort()).toEqual([
+      'audit_a11y', 'find_symbols', 'grep_search', 'inspect_preview', 'list_files', 'read_file', 'scan_secrets', 'search_npm', 'verify_project',
+    ])
   })
 })
 
@@ -17,20 +23,25 @@ describe('native serialisation — 4 wire protocols', () => {
     const w = toolsForWire('openai') as any
     expect(w.tool_choice).toBe('auto')
     expect(w.tools[0]).toMatchObject({ type: 'function', function: { name: 'list_files', parameters: { type: 'object' } } })
-    expect(w.tools).toHaveLength(12)
+    expect(w.tools).toHaveLength(19)
   })
   it('anthropic: input_schema', () => {
     const w = toolsForWire('anthropic') as any
     const read = w.tools.find((t: any) => t.name === 'read_file')
     expect(read.input_schema.required).toEqual(['path'])
     expect(read.parameters).toBeUndefined()
+    const mig = w.tools.find((t: any) => t.name === 'generate_migration')
+    expect(mig.input_schema.required).toEqual(['name', 'tables'])
   })
   it('gemini: one functionDeclarations group; parameterless tools omit `parameters`', () => {
     const w = toolsForWire('gemini') as any
     expect(w.tools).toHaveLength(1)
     const decl = w.tools[0].functionDeclarations
     expect(decl.find((d: any) => d.name === 'list_files').parameters).toBeUndefined()
+    expect(decl.find((d: any) => d.name === 'scan_secrets').parameters).toBeUndefined()
+    expect(decl.find((d: any) => d.name === 'audit_a11y').parameters).toBeUndefined()
     expect(decl.find((d: any) => d.name === 'grep_search').parameters.required).toEqual(['pattern'])
+    expect(decl.find((d: any) => d.name === 'install_package').parameters.required).toEqual(['name'])
   })
   it('ollama: openai-style function tools', () => {
     expect((toolsForWire('ollama') as any).tools[1].function.name).toBe('read_file')
@@ -91,8 +102,15 @@ describe('native tool-call parsing (stream + final) incl. PARALLEL calls', () =>
 
 describe('XML fallback + batching + validation', () => {
   it('parses <tool> JSON blocks and legacy self-closing tags', () => {
-    const calls = parseXmlToolCalls('<tool name="grep_search">{"pattern":"useState"}</tool> then <read_file path="/a.ts" /> <search_project query="x" /> <verify_build />')
-    expect(calls.map((c) => [c.name, c.args])).toEqual([['grep_search', { pattern: 'useState' }], ['read_file', { path: '/a.ts' }], ['grep_search', { pattern: 'x' }], ['verify_project', {}]])
+    const calls = parseXmlToolCalls('<tool name="grep_search">{"pattern":"useState"}</tool> then <read_file path="/a.ts" /> <search_project query="x" /> <verify_build /> <scan_secrets /> <audit_a11y />')
+    expect(calls.map((c) => [c.name, c.args])).toEqual([
+      ['grep_search', { pattern: 'useState' }],
+      ['read_file', { path: '/a.ts' }],
+      ['grep_search', { pattern: 'x' }],
+      ['verify_project', {}],
+      ['scan_secrets', {}],
+      ['audit_a11y', {}],
+    ])
   })
   it('detects "endpoint does not support tools" so the loop can fall back', () => {
     expect(isToolUnsupportedError(400, 'This model does not support tools')).toBe(true)
@@ -102,7 +120,10 @@ describe('XML fallback + batching + validation', () => {
   })
   it('runs read-only calls in parallel and keeps mutations ordered', () => {
     const { parallel, sequential } = partitionCalls([
-      { id: '1', name: 'read_file', args: { path: '/a' } }, { id: '2', name: 'patch_file', args: {} }, { id: '3', name: 'grep_search', args: { pattern: 'x' } }, { id: '4', name: 'create_file', args: {} },
+      { id: '1', name: 'read_file', args: { path: '/a' } },
+      { id: '2', name: 'install_package', args: { name: 'zod' } },
+      { id: '3', name: 'scan_secrets', args: {} },
+      { id: '4', name: 'create_checkpoint', args: { label: 'Before' } },
     ])
     expect(parallel.map((c) => c.id)).toEqual(['1', '3'])
     expect(sequential.map((c) => c.id)).toEqual(['2', '4'])
@@ -111,5 +132,6 @@ describe('XML fallback + batching + validation', () => {
     expect(validateToolArgs({ id: '1', name: 'nope', args: {} })).toMatch(/Unknown tool/)
     expect(validateToolArgs({ id: '1', name: 'read_file', args: { path: '/a', startLine: 1.5 } })).toMatch(/integer/)
     expect(validateToolArgs({ id: '1', name: 'read_file', args: { path: '/a', startLine: 2 } })).toBeNull()
+    expect(validateToolArgs({ id: '1', name: 'generate_migration', args: { name: 'init', tables: 'bad' } })).toMatch(/array/)
   })
 })

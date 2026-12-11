@@ -191,3 +191,101 @@ describe('observePreview fast settle', () => {
     expect(o.observedMs).toBeGreaterThanOrEqual(1200); expect(o.observedMs).toBeLessThan(1500); expect(o.earlyExit).toBe(false)
   })
 })
+
+describe('Sprint 1 browser-native tools: npm, secrets, a11y, checkpoints, migrations', () => {
+  it('search_npm queries registry via injected fetchImpl and install/remove_package update /package.json lock-aware', async () => {
+    const fakeFetch = (async () => new Response(JSON.stringify({
+      objects: [{ package: { name: 'zod', version: '3.24.1', description: 'TypeScript-first schema validation' } }],
+    }), { status: 200 })) as unknown as typeof fetch
+
+    const { vfs, deps } = await setup({ fetchImpl: fakeFetch })
+    const found = await executeToolCall(call('search_npm', { query: 'zod' }), deps)
+    expect(found.ok).toBe(true)
+    expect(found.content).toContain('zod@3.24.1')
+
+    const inst = await executeToolCall(call('install_package', { name: 'zod', version: '3.24.1' }), deps)
+    expect(inst.ok).toBe(true)
+    expect(inst.edit).toBe('applied')
+    expect(vfs.read('/package.json')).toContain('"zod": "^3.24.1"')
+
+    await vfs.lock('/package.json')
+    const blocked = await executeToolCall(call('remove_package', { name: 'zod' }), deps)
+    expect(blocked.ok).toBe(false)
+    expect(blocked.edit).toBe('skipped-locked')
+
+    await vfs.unlock('/package.json')
+    const removed = await executeToolCall(call('remove_package', { name: 'zod' }), deps)
+    expect(removed.ok).toBe(true)
+    expect(removed.edit).toBe('applied')
+    expect(vfs.read('/package.json')).not.toContain('"zod"')
+  })
+
+  it('scan_secrets masks leaked credentials and flags publish blockers', async () => {
+    const { vfs, deps } = await setup()
+    const clean = await executeToolCall(call('scan_secrets'), deps)
+    expect(clean.ok).toBe(true)
+    expect(clean.content).toContain('Secret scan clean')
+
+    const fakeKey = 'sk-ant-api03-1234567890abcdefghijklmnop'
+    await vfs.write('/.env', `VITE_ADMIN_SECRET=${fakeKey}\n`, { actor: 'user' })
+    const dirty = await executeToolCall(call('scan_secrets'), deps)
+    expect(dirty.ok).toBe(false)
+    expect(dirty.content).toContain('anthropic-key')
+    expect(dirty.content).toContain('client-env-secret')
+    expect(dirty.content).not.toContain(fakeKey)
+  })
+
+  it('audit_a11y catches low-contrast CSS tokens, missing img alt, and unlabeled icon buttons', async () => {
+    const { vfs, deps } = await setup()
+    await vfs.write('/src/index.css', ':root { --bg: #ffffff; --fg: #e5e5e5; }\n', { actor: 'user' })
+    await vfs.write('/src/Bad.tsx', 'export function Bad() { return <div><img src="/a.png" /><button><Trash2 /></button></div> }\n', { actor: 'user' })
+    const res = await executeToolCall(call('audit_a11y'), deps)
+    expect(res.ok).toBe(false)
+    expect(res.content).toContain('contrast:fail')
+    expect(res.content).toContain('img-alt')
+    expect(res.content).toContain('button-label')
+  })
+
+  it('create_checkpoint saves a named manual checkpoint', async () => {
+    const { vfs, deps } = await setup()
+    const before = vfs.listCheckpoints().length
+    const res = await executeToolCall(call('create_checkpoint', { label: 'Before checkout refactor' }), deps)
+    expect(res.ok).toBe(true)
+    expect(vfs.listCheckpoints().length).toBe(before + 1)
+    expect(vfs.listCheckpoints().at(-1)?.label).toBe('Before checkout refactor')
+  })
+
+  it('generate_migration validates schema, writes sequential SQL + optional seed, and respects locks', async () => {
+    const { vfs, deps } = await setup()
+    const invalid = await executeToolCall(call('generate_migration', {
+      name: 'bad',
+      tables: [{ name: 'posts', columns: [{ name: 'title', type: 'text' }] }],
+    }), deps)
+    expect(invalid.ok).toBe(false)
+    expect(invalid.content).toContain('no primary key')
+
+    const tables = [
+      {
+        name: 'notes',
+        rls: 'owner',
+        ownerColumn: 'user_id',
+        realtime: true,
+        columns: [
+          { name: 'id', type: 'uuid', pk: true },
+          { name: 'user_id', type: 'uuid', notNull: true },
+          { name: 'title', type: 'text', notNull: true },
+        ],
+      },
+    ]
+    const first = await executeToolCall(call('generate_migration', { name: 'create notes', tables, includeSeed: true, seedRows: 3 }), deps)
+    expect(first.ok).toBe(true)
+    expect(first.path).toBe('/supabase/migrations/0001_create_notes.sql')
+    expect(vfs.read('/supabase/migrations/0001_create_notes.sql')).toContain('enable row level security')
+    expect(vfs.read('/supabase/migrations/0001_create_notes.sql')).toContain('supabase_realtime')
+    expect(vfs.read('/supabase/seed.sql')).toContain('insert into public."notes"')
+
+    const second = await executeToolCall(call('generate_migration', { name: 'more notes', tables }), deps)
+    expect(second.ok).toBe(true)
+    expect(second.path).toBe('/supabase/migrations/0002_more_notes.sql')
+  })
+})

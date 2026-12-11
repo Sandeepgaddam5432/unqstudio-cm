@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Bookmark, Copy, Download, GitBranch, History, Image as ImageIcon, RotateCcw, SlidersHorizontal, Trash2, Database, GitFork, RefreshCw } from 'lucide-react'
+import { BookOpen, Bookmark, Copy, Download, GitBranch, History, Image as ImageIcon, KeyRound, RotateCcw, SlidersHorizontal, Trash2, Database, GitFork, RefreshCw } from 'lucide-react'
 import { Badge, Button, ConfirmModal, Input, Label, Modal, Tabs, Textarea } from '@/ui/primitives'
 import { navigateHome, navigateToProject, useApp } from '@/store/app'
 import { useVfsVersion, useWorkspace } from '@/store/workspace'
@@ -16,8 +16,9 @@ import { haptic } from '@/lib/haptics'
 import { toast } from '@/store/toast'
 import { cn } from '@/lib/cn'
 import type { CheckpointMeta, FileDiff } from '@/core/vfs/types'
+import { EnvEditor } from './EnvEditor'
 
-type Tab = 'overview' | 'knowledge' | 'versions' | 'integrations'
+type Tab = 'overview' | 'knowledge' | 'env' | 'versions' | 'integrations'
 
 export const KNOWLEDGE_SNIPPETS = [
   { id: 'mobile', label: 'Mobile-First Polish', text: '## Mobile-first polish\n- Design for 375px first, then scale up with sm:/md:/lg:.\n- Touch targets at least 44px; no horizontal scrolling.\n- Respect safe-area insets and use 100dvh instead of 100vh.' },
@@ -165,10 +166,12 @@ export function ProjectSettings() {
     <Modal open={projectSettingsOpen} onClose={closeProjectSettings} title="Project settings" description={vfs.meta.name} size="lg">
       <Tabs size="sm" className="-mx-1 mb-4 border-b border-line" value={tab} onChange={setTab} items={[
         { id: 'overview', label: 'Overview', icon: <SlidersHorizontal size={13} /> }, { id: 'knowledge', label: 'Knowledge', icon: <BookOpen size={13} /> },
+        { id: 'env', label: 'Env', icon: <KeyRound size={13} /> },
         { id: 'versions', label: 'Versions', icon: <History size={13} /> }, { id: 'integrations', label: 'Integrations', icon: <GitBranch size={13} /> },
       ]} />
       {tab === 'overview' && <Overview close={closeProjectSettings} />}
       {tab === 'knowledge' && <Knowledge />}
+      {tab === 'env' && <EnvEditor />}
       {tab === 'versions' && <Versions close={closeProjectSettings} />}
       {tab === 'integrations' && <Integrations close={closeProjectSettings} />}
     </Modal>

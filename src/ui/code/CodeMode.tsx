@@ -3,6 +3,7 @@ import { Code2, Eye, FolderTree, MessageSquare } from 'lucide-react'
 import { SplitPane, Tabs } from '@/ui/primitives'
 import { FileTree } from './FileTree'
 import { SearchPanel } from './SearchPanel'
+import { PackageManager } from './PackageManager'
 import { EditorPane } from './EditorPane'
 import { HistoryPanel } from '@/ui/workspace/HistoryPanel'
 import { RightPanel } from '@/ui/workspace/RightPanel'
@@ -13,14 +14,26 @@ import { useIsMobile } from '@/lib/useMedia'
 import { cn } from '@/lib/cn'
 
 function Sidebar() {
-  const [tab, setTab] = useState<'files' | 'search' | 'history'>('files')
+  const [tab, setTab] = useState<'files' | 'search' | 'packages' | 'history'>('files')
   const showDiff = useWorkspace((s) => s.showDiff)
   return (
     <div className="flex h-full flex-col bg-panel">
-      <Tabs size="sm" className="shrink-0 border-b border-line px-1" value={tab} onChange={setTab} items={[{ id: 'files', label: 'Files' }, { id: 'search', label: 'Search' }, { id: 'history', label: 'History' }]} />
+      <Tabs
+        size="sm"
+        className="shrink-0 border-b border-line px-1"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: 'files', label: 'Files' },
+          { id: 'search', label: 'Search' },
+          { id: 'packages', label: 'Packages' },
+          { id: 'history', label: 'History' },
+        ]}
+      />
       <div className="min-h-0 flex-1">
         {tab === 'files' && <FileTree />}
         {tab === 'search' && <SearchPanel />}
+        {tab === 'packages' && <PackageManager />}
         {tab === 'history' && <HistoryPanel onOpenDiff={(path, before, after, label) => showDiff({ path, before, after, label })} />}
       </div>
     </div>

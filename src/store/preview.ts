@@ -40,6 +40,7 @@ interface PreviewState {
   zoom: 'fit' | number
   appearance: 'light' | 'dark'
   consoleOpen: boolean
+  a11yOpen: boolean
   inspectMode: boolean
   selected: ElementInfo | null
   reloadKey: number
@@ -56,7 +57,7 @@ interface PreviewState {
 export const usePreview = create<PreviewState>((set) => ({
   status: 'idle', progress: null, html: null, lastHash: null, buildErrors: [], runtimeErrors: [], warnings: [], durationMs: null, logs: [], network: [],
   addNetwork: (n) => set((st) => ({ network: [...st.network.slice(-199), { ...n, ts: n.ts ?? Date.now() }] })),
-  device: 'desktop', customW: 1024, customH: 768, rotated: false, zoom: 'fit', appearance: 'light', consoleOpen: false,
+  device: 'desktop', customW: 1024, customH: 768, rotated: false, zoom: 'fit', appearance: 'light', consoleOpen: false, a11yOpen: false,
   inspectMode: false, selected: null, reloadKey: 0, route: '/', errorDismissed: false,
   set: (p) => set(p),
   addLog: (level, text, ts) => set((s) => ({ logs: [...s.logs.slice(-299), { id: uid('l'), level, text, ts: ts ?? Date.now() }] })),

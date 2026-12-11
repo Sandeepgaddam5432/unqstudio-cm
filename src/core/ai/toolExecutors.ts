@@ -1,5 +1,5 @@
 /**
- * v3.7 real tool executors for the 12 `TOOL_SPECS` — pure, dependency-injected and lock-aware.
+ * Real tool executors for the 19 `TOOL_SPECS` — pure, dependency-injected and lock-aware.
  * Reads run against the VFS; mutations route through `applyOp` (AI locks ⇒ `skipped-locked`); `verify_project` and
  * `inspect_preview` call injected ports (esbuild-wasm build, the lazy TypeScript worker, the preview bridge) so the same
  * code runs against the real app and against scripted fakes in unit tests. `executeToolCalls` batches read-only calls in
@@ -10,6 +10,10 @@ import { buildSymbolGraph, type SymbolKind } from './repoMap'
 import { resolveExports, usedBy } from './projectBrain'
 import { formatObservation, type PreviewObservation } from '@/core/runtime/previewAudit'
 import { formatTsDiagnostics, summarizeTs, type TsDiagnostic } from '@/core/runtime/tsCheck'
+import { addDependency, esmWarmUrl, removeDependency, searchNpm } from '@/core/runtime/npmSearch'
+import { auditProjectA11y, formatA11yReport } from '@/core/runtime/a11yChecks'
+import { formatLeaks, publishBlockers, scanFiles } from '@/core/security/leakScanner'
+import { generateSeedSql, generateSql, isDestructiveSql, migrationPath, validateModel, type SchemaModel, type Table } from '@/services/supabase/erd'
 import { normalizePath, type VirtualFileSystem } from '@/core/vfs/vfs'
 import { partitionCalls, toolSpec, validateToolArgs, type ToolCall } from './tools'
 import { appendProjectRule, PROJECT_RULES_MAX, PROJECT_RULES_PATH, PROJECT_RULE_SECTIONS } from './projectRules'
@@ -32,6 +36,8 @@ export interface ToolExecDeps {
   build?: () => Promise<BuildPort>
   typecheck?: (files: Record<string, string>) => Promise<TypecheckPort>
   preview?: PreviewPort
+  /** Override fetch for deterministic npm registry tests; defaults to global `fetch`. */
+  fetchImpl?: typeof fetch
   signal?: AbortSignal
   onAskUser?: (q: { question: string; options?: string[]; allowCustom?: boolean }, signal?: AbortSignal) => Promise<string>
   isAborted?: () => boolean
@@ -172,7 +178,7 @@ async function mutate(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
   }
   const r = await apply(d.vfs, op, path, content)
   const verb = op === 'create' ? (exists ? 'Overwrote' : 'Created') : op === 'delete' ? 'Deleted' : op === 'patch' ? 'Patched' : 'Updated'
-  if (r.status === 'applied') return ok(call, `${verb} ${path}`, `${verb} ${path}${op === 'delete' ? '' : ` (+${r.added} −${r.removed})`}${r.detail ? ` — ${r.detail}` : ''}`, { path, edit: 'applied' })
+  if (r.status === 'applied') return ok(call, `${verb} ${path}`, `${verb} ${path}${op === 'delete' ? '' : ` (+${r.added} −${r.removed})`}${r.detail ? ` — ${r.detail}` : ''}`, { path, edit: 'applied', added: r.added, removed: r.removed, before: r.before, after: r.after })
   if (r.status === 'skipped-locked') return fail(call, `Skipped locked ${path}`, `EDIT REJECTED: ${path} is LOCKED and cannot be modified. Do not retry; work around it.`, { path, edit: 'skipped-locked' })
   return fail(call, `Failed ${path}`, `EDIT FAILED for ${path}: ${r.detail ?? 'unknown error'}`, { path, edit: 'failed' })
 }
@@ -259,6 +265,130 @@ async function updateRules(call: ToolCall, d: ToolExecDeps): Promise<ToolResult>
   })
 }
 
+async function searchNpmTool(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
+  const query = str(call.args.query).trim()
+  if (query.length < 2) return fail(call, 'npm search query too short', 'search_npm requires at least 2 characters.')
+  const size = Math.min(25, Math.max(1, int(call.args.size) ?? 8))
+  const pkgs = (await searchNpm(query, d.fetchImpl ?? fetch, d.signal)).slice(0, size)
+  if (!pkgs.length) return ok(call, `npm search “${query}” (0)`, `(no npm packages matched "${query}")`)
+  const rows = pkgs.map((p) => `- ${p.name}@${p.version}${p.description ? ` — ${p.description.slice(0, 120)}` : ''}`)
+  return ok(call, `npm search “${query}” (${pkgs.length})`, rows.join('\n'))
+}
+
+async function installPackageTool(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
+  const name = str(call.args.name).trim()
+  const version = str(call.args.version).trim() || 'latest'
+  const dev = call.args.dev === true
+  const pkgPath = '/package.json'
+  const exists = d.vfs.has(pkgPath)
+  const current = d.vfs.read(pkgPath) ?? '{}'
+  let next: string
+  try { next = addDependency(current, name, version, dev) } catch (e) {
+    return fail(call, `Invalid package ${name}`, e instanceof Error ? e.message : String(e), { path: pkgPath, edit: 'failed' })
+  }
+  const apply = d.applyOp ?? realApplyOp
+  const r = await apply(d.vfs, exists ? 'update' : 'create', pkgPath, next)
+  if (r.status === 'applied') {
+    const warm = esmWarmUrl(name, version)
+    return ok(call, `Installed ${name}@${version}`, `Added ${name} (${version}) to ${dev ? 'devDependencies' : 'dependencies'} in ${pkgPath} (+${r.added} −${r.removed}). ESM URL: ${warm}`, {
+      path: pkgPath, edit: 'applied', added: r.added, removed: r.removed, before: r.before, after: r.after, detail: `Install ${name}@${version}`,
+    })
+  }
+  if (r.status === 'skipped-locked') return fail(call, `Skipped locked ${pkgPath}`, `EDIT REJECTED: ${pkgPath} is LOCKED and cannot be modified.`, { path: pkgPath, edit: 'skipped-locked' })
+  return fail(call, `Failed to install ${name}`, r.detail ?? 'Could not update /package.json.', { path: pkgPath, edit: 'failed' })
+}
+
+async function removePackageTool(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
+  const name = str(call.args.name).trim()
+  const pkgPath = '/package.json'
+  const current = d.vfs.read(pkgPath)
+  if (!current) return fail(call, `No /package.json`, `Cannot remove ${name}: ${pkgPath} does not exist.`, { path: pkgPath, edit: 'failed' })
+  let next: string
+  try { next = removeDependency(current, name) } catch (e) {
+    return fail(call, `Failed to parse ${pkgPath}`, e instanceof Error ? e.message : String(e), { path: pkgPath, edit: 'failed' })
+  }
+  if (next === current || next.trim() === current.trim()) {
+    return ok(call, `${name} not installed`, `${name} was not listed in ${pkgPath}.`, { path: pkgPath })
+  }
+  const apply = d.applyOp ?? realApplyOp
+  const r = await apply(d.vfs, 'update', pkgPath, next)
+  if (r.status === 'applied') {
+    return ok(call, `Removed ${name}`, `Removed ${name} from ${pkgPath} (+${r.added} −${r.removed}).`, {
+      path: pkgPath, edit: 'applied', added: r.added, removed: r.removed, before: r.before, after: r.after, detail: `Remove ${name}`,
+    })
+  }
+  if (r.status === 'skipped-locked') return fail(call, `Skipped locked ${pkgPath}`, `EDIT REJECTED: ${pkgPath} is LOCKED and cannot be modified.`, { path: pkgPath, edit: 'skipped-locked' })
+  return fail(call, `Failed to remove ${name}`, r.detail ?? 'Could not update /package.json.', { path: pkgPath, edit: 'failed' })
+}
+
+function scanSecretsTool(call: ToolCall, d: ToolExecDeps): ToolResult {
+  const findings = scanFiles(d.vfs.textFiles())
+  const blockers = publishBlockers(findings)
+  if (!findings.length) return ok(call, 'Secret scan — clean', 'Secret scan clean: 0 leaks or risky env variables found.')
+  const summary = `Secret scan found ${findings.length} issue${findings.length === 1 ? '' : 's'} (${blockers.length} publish blocker${blockers.length === 1 ? '' : 's'}):\n${formatLeaks(findings)}`
+  return blockers.length
+    ? fail(call, `Secret scan — ${blockers.length} blocker${blockers.length === 1 ? '' : 's'}`, summary)
+    : ok(call, `Secret scan — ${findings.length} warning${findings.length === 1 ? '' : 's'}`, summary)
+}
+
+function auditA11yTool(call: ToolCall, d: ToolExecDeps): ToolResult {
+  const report = auditProjectA11y(d.vfs.textFiles())
+  const text = formatA11yReport(report)
+  const label = report.errors
+    ? `A11y audit — ${report.score}/100 (${report.errors} error${report.errors === 1 ? '' : 's'})`
+    : `A11y audit — ${report.score}/100`
+  return { call, ok: report.errors === 0, label, content: text }
+}
+
+async function createCheckpointTool(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
+  const label = str(call.args.label).trim().slice(0, 120)
+  if (!label) return fail(call, 'Checkpoint label missing', 'create_checkpoint requires a non-empty label.')
+  const cp = await d.vfs.checkpoint(label, 'manual')
+  return ok(call, `Checkpoint saved: ${label}`, `Saved checkpoint "${cp.label}" (${cp.fileCount} files).`)
+}
+
+async function generateMigrationTool(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
+  const name = str(call.args.name).trim()
+  const rawTables = call.args.tables
+  if (!Array.isArray(rawTables) || rawTables.length === 0) {
+    return fail(call, 'Invalid schema', 'generate_migration requires a non-empty tables array.')
+  }
+  const model: SchemaModel = { tables: rawTables as Table[] }
+  const errs = validateModel(model)
+  if (errs.length) {
+    return fail(call, 'Schema validation failed', `Schema validation errors:\n${errs.map((e) => `- ${e}`).join('\n')}`)
+  }
+  const sql = generateSql(model)
+  if (isDestructiveSql(sql)) {
+    return fail(call, 'Blocked destructive SQL', 'Generated SQL contains destructive statements (DROP/TRUNCATE/unbounded DELETE) and was not written automatically.')
+  }
+  const existingNums = d.vfs.paths()
+    .map((p) => /^\/supabase\/migrations\/(\d+)_/.exec(p)?.[1])
+    .filter((x): x is string => Boolean(x))
+    .map((x) => Number.parseInt(x, 10))
+  const nextNum = (existingNums.length ? Math.max(...existingNums) : 0) + 1
+  const migPath = migrationPath(nextNum, name)
+  const apply = d.applyOp ?? realApplyOp
+  const r = await apply(d.vfs, d.vfs.has(migPath) ? 'update' : 'create', migPath, sql)
+  if (r.status === 'skipped-locked') {
+    return fail(call, `Skipped locked ${migPath}`, `EDIT REJECTED: ${migPath} is LOCKED.`, { path: migPath, edit: 'skipped-locked' })
+  }
+  if (r.status !== 'applied') {
+    return fail(call, `Failed to write ${migPath}`, r.detail ?? 'Could not write migration file.', { path: migPath, edit: 'failed' })
+  }
+  let seedNote = ''
+  if (call.args.includeSeed === true) {
+    const seedRows = Math.min(20, Math.max(1, int(call.args.seedRows) ?? 5))
+    const seedSql = generateSeedSql(model, seedRows)
+    const seedPath = '/supabase/seed.sql'
+    const sr = await apply(d.vfs, d.vfs.has(seedPath) ? 'update' : 'create', seedPath, seedSql)
+    seedNote = sr.status === 'applied' ? ` Also wrote ${seedPath} (${seedRows} rows/table).` : ` Warning: could not write ${seedPath} (${sr.status}).`
+  }
+  return ok(call, `Migration written: ${migPath}`, `Wrote ${migPath} (${model.tables.length} table${model.tables.length === 1 ? '' : 's'}, +${r.added} −${r.removed}).${seedNote}`, {
+    path: migPath, edit: 'applied', added: r.added, removed: r.removed, before: r.before, after: r.after, detail: `Migration · ${name}`,
+  })
+}
+
 export async function executeToolCall(call: ToolCall, d: ToolExecDeps): Promise<ToolResult> {
   const bad = validateToolArgs(call)
   if (bad) return fail(call, `Invalid ${call.name} call`, `TOOL ARGUMENT ERROR: ${bad}`)
@@ -274,6 +404,13 @@ export async function executeToolCall(call: ToolCall, d: ToolExecDeps): Promise<
       case 'inspect_preview': return await inspectPreview(call, d)
       case 'ask_user': return await askUser(call, d)
       case 'update_rules': return await updateRules(call, d)
+      case 'search_npm': return await searchNpmTool(call, d)
+      case 'install_package': return await installPackageTool(call, d)
+      case 'remove_package': return await removePackageTool(call, d)
+      case 'scan_secrets': return scanSecretsTool(call, d)
+      case 'audit_a11y': return auditA11yTool(call, d)
+      case 'create_checkpoint': return await createCheckpointTool(call, d)
+      case 'generate_migration': return await generateMigrationTool(call, d)
       default: return fail(call, `Unknown tool ${call.name}`, `Unknown tool "${call.name}".`)
     }
   } catch (e) {

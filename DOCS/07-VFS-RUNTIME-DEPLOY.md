@@ -63,3 +63,10 @@ AI turns call `checkpoint('…','auto')` before applying ops (`checkpointBefore`
 ## v3.7 Runtime contracts
 - **TypeScript worker:** `typecheckWorker.ts` is emitted by Vite as a separate lazy chunk (`dist/assets/typecheckWorker-*.js`, 7,354.62 kB at v3.7.0 incl. `typescript` + lib.d.ts); the main `index-*.js` (626.49 kB) contains no TypeScript compiler (Chromium e2e asserts both). Protocol unchanged: `{id, files}` → `{id, diagnostics, ms} | {id, error}`; `typecheckProject` never throws (timeout / no Worker ⇒ `skipped`).
 - **Bridge:** `ui/preview/bridge.ts` `requestScreenshot(timeoutMs)` (existing `screenshot` message → `string | null`) next to `requestAudit`; no new bridge event types. `store/previewPorts.ts` is the store-side port. `observePreview` gained `settleMs` (exit early on a clean render; instant exit on the first console/network error).
+
+## Sprint 1 static engines wired to UI & AI tools (unversioned, branch `gemini`)
+- `src/core/runtime/npmSearch.ts` is now wired into `PackageManager.tsx` and the `search_npm`/`install_package`/`remove_package` AI tools.
+- `src/core/vfs/hunkDiff.ts` is now wired into `DiffViewer.tsx` (`Hunks` view with per-hunk Accept/Reject and partial VFS merge).
+- `src/core/runtime/a11yChecks.ts` gained `auditProjectA11y` and `formatA11yReport`, wired into `A11yAudit.tsx` and the `audit_a11y` AI tool.
+- `src/services/supabase/erd.ts` is now wired into `SchemaDesigner.tsx` (offline-ready inside `SupabaseTab.tsx`) and the `generate_migration` AI tool.
+- `src/core/security/leakScanner.ts` is additionally wired into `EnvEditor.tsx` (Project Settings → Env) and the `scan_secrets` AI tool.
